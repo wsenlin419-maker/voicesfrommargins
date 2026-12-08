@@ -1,0 +1,21 @@
+name: Magazine browser smoke test
+on:
+  push:
+    branches: [feature/living-magazine]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test desktop and mobile reader with Chrome
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/mm-server.log 2>&1 &
+          sleep 2
+          for viewport in 1280,900 390,844; do
+            google-chrome --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --no-first-run --window-size="$viewport" --virtual-time-budget=20000 --run-all-compositor-stages-before-draw --dump-dom 'http://127.0.0.1:8765/tests/magazine-smoke.html?magazine-preview=1' > "/tmp/mm-${viewport}.html"
+            grep -o '<pre id="test-result">[^<]*' "/tmp/mm-${viewport}.html" || true
+            grep -q 'data-test="pass"' "/tmp/mm-${viewport}.html"
+          done

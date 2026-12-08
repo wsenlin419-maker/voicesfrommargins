@@ -75,3 +75,32 @@
 .mm-mag-reader [hidden] {display:none!important;}
 .mm-mag-home p.mm-mag-kicker {font:600 11px/1.5 Arial,sans-serif;letter-spacing:.12em;color:#a33a2b;}
 .mm-mag-toolbar button:focus-visible,.mm-mag-toc-link:focus-visible,.mm-mag-original:focus-visible,.mm-mag-stage:focus-visible {outline:2px solid #a33a2b;outline-offset:3px;}
+
+/* The gutter and hinged incoming leaf make the transition feel like paper. */
+.mm-mag-stage {perspective:1800px;touch-action:pan-y pinch-zoom;}
+.mm-mag-spread {transform-style:preserve-3d;}
+.mm-mag-spread:has(.mm-mag-page:nth-child(2))::after {content:"";position:absolute;left:420px;top:0;bottom:0;width:18px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#00000012 46%,#00000020 50%,#00000005 65%,transparent);pointer-events:none;}
+.mm-mag-spread.mm-mag-turn {animation:none;}
+.mm-mag-spread.mm-mag-turn .mm-mag-page:last-child {transform-origin:left center;animation:mm-mag-leaf .32s ease-out;}
+.mm-mag-spread.mm-mag-turn.mm-mag-turn-back .mm-mag-page:first-child {transform-origin:right center;animation:mm-mag-leaf-back .32s ease-out;}
+.mm-mag-spread.mm-mag-turn.mm-mag-turn-back .mm-mag-page:last-child:not(:first-child){animation:none;}
+@keyframes mm-mag-leaf {from{transform:rotateY(-18deg);filter:brightness(.91);opacity:.7;}to{transform:rotateY(0);filter:brightness(1);opacity:1;}}
+@keyframes mm-mag-leaf-back {from{transform:rotateY(18deg);filter:brightness(.91);opacity:.7;}to{transform:rotateY(0);filter:brightness(1);opacity:1;}}
+@media(prefers-reduced-motion:reduce){.mm-mag-spread.mm-mag-turn .mm-mag-page{animation:none!important}}
+.mm-mag-continuation {text-indent:0;}
+.mm-mag-page .mm-mag-original {background:transparent;color:#003d5c;}
+@media print {
+    body:has(#view-magazine.active){display:block!important;background:white!important;color:black!important;}
+    body:has(#view-magazine.active)>:not(main){display:none!important;}
+    body:has(#view-magazine.active)>main>:not(#view-magazine){display:none!important;}
+    #view-magazine.active{padding:0!important;background:white!important;color:black!important;}
+    #view-magazine.active .page-header{background:white!important;margin:0 0 12pt!important;padding:0 0 12pt!important;border-bottom:1px solid #003d5c;}
+    #view-magazine.active .page-header *{color:#151515!important;}
+    #view-magazine.active .mm-mag-toolbar,#view-magazine.active .mm-mag-stage,#view-magazine.active .mm-mag-original,#view-magazine.active .mm-mag-reader>p{display:none!important;}
+    #view-magazine.active #mm-mag-reading{display:block!important;max-width:none;}
+    #view-magazine.active .mm-mag-reading-article{font-size:11pt;line-height:1.45;color:#151515!important;padding:14pt 0;border-color:#aaa;}
+    #view-magazine.active .mm-mag-reading-article h2{font-size:22pt;break-after:avoid;}
+    #view-magazine.active .mm-mag-reading-article h3{font-size:15pt;break-after:avoid;}
+    #view-magazine.active .mm-mag-reading-article img{max-height:90mm;break-inside:avoid;}
+    #view-magazine.active .mm-mag-reading-article p{orphans:3;widows:3;}
+}

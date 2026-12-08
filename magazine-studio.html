@@ -38,8 +38,8 @@ button.primary{background:#373b32;border-color:#373b32}
 <main>
 <div>
 <section>
-<p class="notice hint">Draft workspace only. Nothing you change here is published automatically. Export the settings and publish them through GitHub or Contentful. No private credentials are required.</p>
-<div id="source-status" class="source-status" role="status">Checking published configuration…</div><p id="status" role="status" aria-live="polite">Loading published settings and articles…</p>
+<p class="notice hint">Changes are drafts until explicitly published. In the authenticated admin workspace you can publish directly; the public editor remains a local preview and JSON export tool.</p>
+<div id="source-status" class="source-status" role="status">Checking published configuration…</div><div id="publish-panel" class="source-status" hidden><strong id="admin-status">Checking administrator session…</strong><p id="publish-message" role="status"></p><button id="publish" class="primary" disabled>Publish Changes</button> <a href="https://marginsmeaning.org/" target="_blank" rel="noopener noreferrer">View live website ↗</a></div><p id="status" role="status" aria-live="polite">Loading published settings and articles…</p>
 <div class="actions"><button id="apply" class="primary" disabled>Apply to preview</button><button id="download" disabled>Export JSON</button><button id="copy" disabled>Copy CMS JSON</button><a class="file-label" href="https://app.contentful.com/" target="_blank" rel="noopener noreferrer">Open Contentful ↗</a><button id="save-local">Save local draft</button><button id="restore-local">Restore local draft</button><label class="file-label" style="margin:3px 0">Import JSON<input id="import" type="file" accept=".json,application/json" hidden></label></div>
 </section>
 <section>
@@ -181,7 +181,37 @@ $('import').onchange=async()=>{const f=$('import').files[0];if(f)importText(awai
 $('load-json').onclick=()=>importText($('advanced').value);
 $('save-local').onclick=()=>{try{readForm();localStorage.setItem('mm-magazine-editor-draft-v1',JSON.stringify(draft));status('Draft saved in this browser only.');}catch(e){status('Unable to save locally: '+e.message);}};
 $('restore-local').onclick=()=>{try{const raw=localStorage.getItem('mm-magazine-editor-draft-v1');if(!raw){status('No local draft found.');return;}importText(raw);}catch(e){status('Unable to restore: '+e.message);}};
-writeForm();setInterval(refresh,900);$('preview').addEventListener('load',refresh);
+let adminVersion=null,adminBusy=false,adminReady=false;
+const isAdmin=location.hostname!=='marginsmeaning.org'&&location.hostname.endsWith('.workers.dev');
+async function adminSession(){
+ if(!isAdmin)return;
+ $('publish-panel').hidden=false;
+ try{
+  const response=await fetch('/api/session',{credentials:'same-origin',cache:'no-store'});
+  const data=await response.json();if(!response.ok)throw Error(data.error||'Administrator login required.');
+  $('admin-status').textContent='Signed in as '+data.email;
+  if(data.hasUnpublishedChanges){$('publish-message').textContent='Contentful has unpublished changes. Review and publish them there, then reload this editor.';return;}
+  adminVersion=data.version;adminReady=true;
+  if(!edited){draft=clean(data.configuration);edited=true;writeForm();schedulePreview();}
+  $('publish-message').textContent='Ready to publish the selected articles and editorial settings.';
+  $('publish').disabled=!loaded;
+ }catch(e){$('publish-message').textContent=e.message+' You can still export your draft.';}
+}
+$('publish').onclick=async()=>{
+ if(!adminReady||adminBusy||!loaded)return;
+ readForm();if(!$('title').value.trim()||!$('issue').value.trim()){status('Enter a magazine title and issue.');return;}
+ if(!confirm('Publish these changes to the live magazine?'))return;
+ adminBusy=true;$('publish').disabled=true;$('publish-message').textContent='Publishing to Contentful…';
+ try{
+  const response=await fetch('/api/publish',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Magazine-Publish':'1'},body:JSON.stringify({configuration:draft,version:adminVersion})});
+  const data=await response.json();
+  if(!response.ok||!data.published){if(response.status===409||response.status===502)adminReady=false;throw Error(data.error||'Publication not confirmed.');}
+  adminVersion=data.version;$('publish-message').textContent='Published successfully. The website will pick up the new configuration after Contentful delivery cache refreshes.';
+  status('Published successfully.');try{localStorage.removeItem('mm-magazine-editor-draft-v1');}catch{}
+ }catch(e){$('publish-message').textContent=e.message;status('Publication not confirmed.');}
+ finally{adminBusy=false;$('publish').disabled=!adminReady;}
+};
+writeForm();setInterval(()=>{refresh();if(adminReady&&!adminBusy)$('publish').disabled=!loaded;},900);$('preview').addEventListener('load',refresh);adminSession();
 })();
 </script>
 </body>

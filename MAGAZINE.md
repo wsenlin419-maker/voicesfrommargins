@@ -35,3 +35,7 @@ The branch-only workflow also runs a read-only browser check against published C
 ## Editor workspace and publishing
 
 Studio now has a reader-only iframe, automatic draft previews (debounced, optional), page cards and page jump/zoom controls. Select existing published artwork for cover or contents, or enter a public HTTPS image URL. The source status distinguishes GitHub fallback from the published Contentful configuration. The Open Contentful link opens the dashboard; it does not authenticate or publish on the editor's behalf. No management access token is stored. To enable CMS publishing, create the magazineSettings model and its non-localized Object field configuration, then create and publish an entry containing exported JSON. Changes are read on reload. The studio is a local draft workspace, not an authenticated content editor.
+
+## Final edition audit
+
+The live check verifies whether published magazineSettings is adopted, then visits every generated page at desktop and mobile sizes and reports clipping, explicitly scrollable content, title-width problems and aggregate image availability. Geometry checks do not substitute for human editorial review; large tables and other indivisible blocks may scroll. No article text or credentials are logged.

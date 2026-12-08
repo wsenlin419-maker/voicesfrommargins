@@ -35,6 +35,49 @@ const base='http://127.0.0.1:8765';
   assert.ok(state.body>0,'Live reading edition is populated');
   await page.locator('#mm-mag-next').click();
   assert.ok(await page.locator('#mm-mag-spread .mm-mag-page').count()>0,'Live next spread');
+  // Verify the actual configuration, not merely a successful HTTP response.
+  const configCheck=await page.evaluate(()=>{
+    const state=window.mmMagazine.editorState();
+    return {source:state.settingsSource,titleMatches:state.config.title===document.querySelector('#mm-mag-title').textContent,autoSync:state.config.autoSync!==false,coverConfigured:!!state.config.coverImage,contentsConfigured:!!state.config.contentsImage};
+  });
+  console.log('LIVE CONFIG: '+JSON.stringify(configCheck));
+  if(statuses.magazineSettings===200&&configCheck.source==='contentful'){
+    assert.ok(configCheck.titleMatches,'Published configuration title applied');
+    console.log('PASS: published Contentful configuration adopted');
+  }else console.log('WARN: no published configuration entry was adopted; using repository fallback.');
+  // Walk the full edition on desktop and mobile. Report only geometry and counts.
+  for(const width of [1440,390]){
+    await page.setViewportSize({width,height:1000});
+    const audit=await page.evaluate(async()=>{
+      const api=window.mmMagazine,all=api.previewPages(),seen=new Set(),issues=[],images=new Set();
+      for(const item of all){
+        api.previewJump(item.number-1);
+        const spread=document.querySelector('#mm-mag-spread');
+        for(const p of spread.children){
+          const n=p.querySelector('.mm-mag-num')?.textContent||'cover';if(seen.has(n))continue;seen.add(n);
+          const cover=p.classList.contains('mm-mag-cover');
+          const cells=[...p.querySelectorAll('.mm-mag-feature-column,.mm-mag-body')];
+          for(const cell of cells){
+            if(cell.scrollHeight>cell.clientHeight+3){
+              const allowed=cell.classList.contains('mm-mag-overflow')||getComputedStyle(cell).overflowY==='auto'||getComputedStyle(cell).overflowY==='scroll';
+              issues.push({page:n,type:allowed?'scrollable':'clipped',delta:cell.scrollHeight-cell.clientHeight});
+            }
+          }
+          for(const image of p.querySelectorAll('img'))if(image.getAttribute('src'))images.add(image.src);
+          const headline=p.querySelector('.mm-mag-feature-title,.mm-mag-cover-masthead');
+          if(headline&&headline.scrollWidth>headline.clientWidth+3)issues.push({page:n,type:'headline-width'});
+          if(cover&&!p.querySelector('.mm-mag-cover-art'))issues.push({page:n,type:'cover-fallback'});
+        }
+      }
+      const results=await Promise.all([...images].map(src=>new Promise(resolve=>{
+        const image=new Image(),timer=setTimeout(()=>resolve(false),6000);
+        image.onload=()=>{clearTimeout(timer);resolve(true);};image.onerror=()=>{clearTimeout(timer);resolve(false);};image.src=src;
+      })));
+      return {pages:all.length,visited:seen.size,images:images.size,loadedImages:results.filter(Boolean).length,issues};
+    });
+    console.log('LIVE PAGE AUDIT '+width+': '+JSON.stringify(audit));
+    assert.equal(audit.visited,audit.pages,'Every page reachable at '+width+'px');
+  }
   console.log('PASS: published Contentful data and live reader');
   if(fonts.every(f=>f.loaded))console.log('PASS: all three requested web-font faces actually loaded');
   else console.log('WARN: some requested fonts could not be verified; fallback remains in place.');

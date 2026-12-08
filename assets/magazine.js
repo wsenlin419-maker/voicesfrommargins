@@ -5,7 +5,7 @@
     let config=defaults, pages=[], index=0, readMode=false, revision='', queued=false, settingsReady=false;
     const previewMode=new URLSearchParams(location.search).get('magazine-preview')==='1';
     let zoom=1, panelMode='', pageQuery='';
-    const pageLabel=(p,i)=>i===0?config.title:(p.querySelector('.mm-mag-body h2')?.textContent||p.querySelector('.mm-mag-running span:last-child')?.textContent||t('Page','页')+' '+(i+1));
+    const pageLabel=(p,i)=>i===0?config.title:(p.querySelector('.mm-mag-body h2')?.getAttribute('aria-label')||p.querySelector('.mm-mag-body h2')?.textContent||p.querySelector('.mm-mag-running span:last-child')?.textContent||t('Page','页')+' '+(i+1));
     const $=id=>document.getElementById(id);
     const zh=()=>typeof currentLang!=='undefined' && currentLang==='zh';
     const t=(en,cn)=>zh()?cn:en;
@@ -89,8 +89,11 @@
         const title=el(small?'strong':'h2','mm-mag-cover-masthead',mast);
         title.setAttribute('aria-label',config.title);
         c.style.setProperty('--mm-mast-size',Math.max(21,Math.min(47,Math.floor(730/Math.max(1,mast.length))))+'px');
-        top.append(el('span','mm-mag-cover-publisher',parts?parts[1]:'MARGINS & MEANING'),el('span','mm-mag-cover-volume',[config.volume,config.number].filter(Boolean).join(' · ')||config.issue));
-        const meta=el('div','mm-mag-cover-meta');meta.append(el('span','',config.date||config.issue),el('span','',config.number||''));
+        const issueBlock=el('div','mm-mag-cover-issue-block');
+        issueBlock.append(el('span','mm-mag-cover-volume',text(config.volume)||config.issue));
+        if(config.number)issueBlock.append(el('span','mm-mag-cover-number',text(config.number)));
+        top.append(el('span','mm-mag-cover-publisher',parts?parts[1]:'MARGINS & MEANING'),issueBlock);
+        const meta=el('div','mm-mag-cover-meta');meta.append(el('span','',config.date||config.issue),el('span','',config.volume&&config.number?'':config.volume||''));
         front.append(top,title,meta);c.append(front);
         if(!image)c.append(el('div','mm-mag-cover-fallback',loc(config.subtitle)));
         return c;
@@ -264,7 +267,7 @@
         const q=pageQuery.trim().toLocaleLowerCase();
         let count=0;
         for(let i=0;i<pages.length;i++){
-            const p=pages[i],body=p.querySelector('.mm-mag-body')?.textContent||p.textContent||'';
+            const p=pages[i],body=(p.querySelector('.mm-mag-body')?.textContent||p.textContent||'')+' '+pageLabel(p,i);
             if(panelMode==='search'&&(!q||!body.toLocaleLowerCase().includes(q)))continue;
             const b=button('', 'mm-mag-page-tile',()=>jump(i));
             b.setAttribute('aria-label',t('Go to page ','跳转至第 ')+(i+1));b.setAttribute('aria-current',String(i===index||(!single()&&index!==0&&i===index+1)));

@@ -1,7 +1,7 @@
 /* Living digital edition. No CMS writes or secret management tokens. */
 (function () {
     'use strict';
-    const defaults = {title:'The Margins Review',issue:'Living Edition',subtitle:{en:'An interdisciplinary publication by Margins & Meaning',zh:'Margins & Meaning 跨学科数字刊物'},coverImage:'',accent:'#003d5c',autoSync:true,includeVoices:true,order:[],exclude:[],overrides:{},editorial:{en:'',zh:''}};
+    const defaults = {title:'The Margins Review',issue:'Living Edition',subtitle:{en:'An interdisciplinary publication by Margins & Meaning',zh:'Margins & Meaning 跨学科数字刊物'},coverImage:'',contentsImage:'',volume:'',number:'',date:'',accent:'#8c9380',autoSync:true,includeVoices:true,order:[],exclude:[],overrides:{},editorial:{en:'',zh:''}};
     let config=defaults, pages=[], index=0, readMode=false, revision='', queued=false, settingsReady=false;
     const previewMode=new URLSearchParams(location.search).get('magazine-preview')==='1';
     let zoom=1, panelMode='', pageQuery='';
@@ -78,17 +78,23 @@
         link.addEventListener('click',e=>{e.preventDefault();if(a.voice){if(typeof openVoiceItem==='function')openVoiceItem(a.id.slice(6));}else if(typeof openArticle==='function')openArticle(a.id);});
         return link;
     }
-    function cover(small) {
-        const c=el('div',small?'mm-mag-mini':'mm-mag-page mm-mag-cover');
-        c.append(el('small','','MARGINS & MEANING'),el(small?'strong':'h2','',config.title));
-        const image=img(config.coverImage,'',config.title);if(image)c.append(image);
-        else {const mark=el('div','mm-mag-cover-mark');mark.setAttribute('aria-hidden','true');mark.textContent='M / M';c.append(mark);}
-        if(!small)c.append(el('p','',loc(config.subtitle)));
-        c.append(el('small','',config.issue));return c;
+    function editorialImage(list){return list.find(a=>a.layout==='photo'&&safeUrl(a.image,true))?.image||list.find(a=>safeUrl(a.image,true))?.image||'';}
+    function cover(small,list=collection()) {
+        const c=el('div',small?'mm-mag-mini mm-mag-editorial-cover':'mm-mag-page mm-mag-cover mm-mag-editorial-cover');
+        const image=img(config.coverImage||editorialImage(list),'mm-mag-cover-art','');
+        if(image)c.append(image);
+        const front=el('div','mm-mag-cover-front');
+        const top=el('div','mm-mag-cover-top');
+        const title=el(small?'strong':'h2','mm-mag-cover-masthead',config.title);
+        top.append(el('span','mm-mag-cover-publisher','MARGINS & MEANING'),el('span','mm-mag-cover-volume',[config.volume,config.number].filter(Boolean).join(' · ')||config.issue));
+        const meta=el('div','mm-mag-cover-meta');meta.append(el('span','',config.date||config.issue),el('span','',config.number||''));
+        front.append(top,title,meta);c.append(front);
+        if(!image)c.append(el('div','mm-mag-cover-fallback',loc(config.subtitle)));
+        return c;
     }
     function renderHome(list) {
         const c=$('mm-mag-home-cover');if(!c)return;
-        c.replaceChildren(cover(true));$('mm-mag-home-title').textContent=config.title;
+        c.replaceChildren(cover(true,list));$('mm-mag-home-title').textContent=config.title;
         $('mm-mag-home-subtitle').textContent=loc(config.subtitle);
         $('mm-mag-home-count').textContent=config.issue+' · '+list.length+' '+t('contributions','篇内容');
     }
@@ -156,15 +162,53 @@
         if(current.body.childNodes.length)finish();
         return out;
     }
-    function tocPage(entries,part) {
-        const p=paper(t('Contents','目录'));
-        p.body.append(el('div','mm-mag-kicker',config.issue),el('h2','',t('Contents','目录')+(part?' / '+(part+1):'')));
-        for(const a of entries){
+    function tocPage(entries,part,list) {
+        const p=paper(t('Contents','目录'));p.page.classList.add('mm-mag-contents-page');
+        const image=img(config.contentsImage||editorialImage(list),'mm-mag-contents-image','');
+        if(image&&part===0)p.body.append(image);
+        p.body.append(el('h2','mm-mag-contents-title',t('CONTENTS','目录')+(part?' / '+(part+1):'')));
+        for(const [i,a] of entries.entries()){
             const b=button('', 'mm-mag-toc-link',()=>{index=a.start;show(true);});
-            b.append(el('span','',a.title),el('span','',String(a.start+1).padStart(2,'0')));p.body.append(b);
+            b.append(el('span','mm-mag-toc-number',String(part*5+i+1).padStart(2,'0')),el('span','mm-mag-toc-category',a.section),el('span','mm-mag-toc-title',a.title),el('span','mm-mag-toc-page','P.'+(a.start+1)));p.body.append(b);
         }
         if(!entries.length)p.body.append(el('p','',t('Published content will appear here when available.','已发布的内容加载后将在此显示。')));
         return p.page;
+    }
+    // A feature opener uses a full-height left text column and a two-column
+    // image above the remaining two columns. Continuations use three equal
+    // columns. Each slot is measured in the actual layout, not by word count.
+    function paginateArticle(a,measure){
+        const blocks=[...markdown(a.body),original(a)];
+        if(a.excerpt)blocks.unshift(el('p','mm-mag-feature-deck',a.excerpt));
+        const out=[];let first=true,block=blocks.shift();
+        while(first||block){
+            const p=paper(category(a));p.page.classList.add('mm-mag-feature-page');
+            const head=el('div','mm-mag-feature-heading');
+            head.append(el('div','mm-mag-feature-kicker',category(a)));
+            if(first){
+                head.append(el('h2','mm-mag-feature-title',a.title));
+                const by=[a.author,a.date].filter(Boolean).join(' · ');if(by)head.append(el('p','mm-mag-feature-byline',by));
+            }else head.append(el('h2','mm-mag-feature-cont-title',a.title));
+            const grid=el('div','mm-mag-feature-grid'),hasPhoto=first&&a.layout!=='text'&&!!safeUrl(a.image,true);
+            if(hasPhoto){grid.classList.add('has-photo');const image=img(a.image,'mm-mag-feature-image',a.title);if(image)grid.append(image);}
+            const slots=[0,1,2].map(i=>{const c=el('div','mm-mag-feature-column col-'+(i+1));grid.append(c);return c;});
+            p.body.append(head,grid);measure.replaceChildren(p.page);
+            for(const slot of slots){
+                while(block){
+                    slot.append(block);
+                    if(slot.scrollHeight<=slot.clientHeight+2){block=blocks.shift();continue;}
+                    block.remove();
+                    const split=splitTextBlock(block,slot);
+                    if(split){slot.append(split[0]);block=split[1];break;}
+                    if(slot.childNodes.length)break;
+                    // An indivisible block is scrollable instead of silently lost.
+                    slot.append(block);slot.classList.add('mm-mag-overflow');block=blocks.shift();break;
+                }
+                if(!block)break;
+            }
+            out.push(p.page);p.page.remove();first=false;
+        }
+        return out;
     }
     function rebuild(list) {
         const measure=el('div','mm-mag-measure');measure.setAttribute('aria-hidden','true');document.body.append(measure);
@@ -173,14 +217,14 @@
         const perToc=5; // Reserve space for long bilingual titles.
         const count=Math.max(1,Math.ceil((list.length+(editor?1:0))/perToc));
         function add(title,blocks,section){
-            contents.push({title,start:1+count+interior.length});
+            contents.push({title,section,start:1+count+interior.length});
             interior.push(...paginate(blocks,section,measure));
         }
         if(editor)add(t('From the editors','编辑寄语'),[el('h2','',t('From the editors','编辑寄语')),...markdown(editor)],t('Editorial','卷首语'));
-        list.forEach(a=>add(a.title,articleBlocks(a),category(a)));
+        list.forEach(a=>{contents.push({title:a.title,section:category(a),start:1+count+interior.length});interior.push(...paginateArticle(a,measure));});
         measure.remove();
-        pages=[cover(false)];
-        for(let i=0;i<count;i++)pages.push(tocPage(contents.slice(i*perToc,(i+1)*perToc),i));
+        pages=[cover(false,list)];
+        for(let i=0;i<count;i++)pages.push(tocPage(contents.slice(i*perToc,(i+1)*perToc),i,list));
         pages.push(...interior);
         pages.forEach((p,i)=>{const n=p.querySelector('.mm-mag-num');if(n)n.textContent=String(i+1).padStart(2,'0');});
         index=Math.min(index,pages.length-1);show(false);

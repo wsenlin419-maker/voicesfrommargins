@@ -354,3 +354,12 @@ body.mm-mag-studio-preview .mm-mag-reader>p{display:none!important}
 .mm-mag-adaptive-grid.adaptive-split .mm-mag-feature-image{max-height:100%!important}
 .mm-mag-adaptive-grid .mm-mag-feature-image[hidden]{display:none!important}
 .mm-mag-feature-page .mm-mag-adaptive-grid .mm-mag-feature-column .mm-mag-original{overflow-wrap:anywhere}
+
+/* Physical page tracks: all dimensions are frozen by the paginator. */
+.mm-mag-feature-grid.mm-mag-fixed-grid{flex:0 0 auto!important;min-height:0;max-width:100%;overflow:visible;align-content:start;justify-content:start}
+.mm-mag-fixed-grid .mm-mag-feature-column{box-sizing:border-box;min-height:0!important;min-width:0!important;line-height:var(--mm-leading,1.46);overflow:hidden}
+.mm-mag-fixed-grid .mm-mag-feature-column.mm-mag-overflow{overflow:auto!important;overscroll-behavior:contain}
+.mm-mag-feature-page .mm-mag-body{overflow:auto!important}
+.mm-mag-feature-page .mm-mag-feature-heading{box-sizing:border-box;max-width:100%;overflow-wrap:anywhere}
+.mm-mag-feature-page .mm-mag-body .mm-mag-fixed-grid.adaptive-split .mm-mag-feature-image{max-height:none!important}
+.mm-mag-fixed-grid.adaptive-banner .mm-mag-feature-image{grid-row:1;grid-column:1/-1}

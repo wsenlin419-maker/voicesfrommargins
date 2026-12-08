@@ -16,7 +16,7 @@
 <section>
 <p class="notice hint">Draft workspace only. Nothing you change here is published automatically. Export the settings and publish them through GitHub or Contentful. No private credentials are required.</p>
 <p id="status" role="status" aria-live="polite">Loading published settings and articles…</p>
-<div class="actions"><button id="apply" class="primary" disabled>Apply to preview</button><button id="download" disabled>Export JSON</button><button id="copy" disabled>Copy CMS JSON</button><label class="file-label" style="margin:3px 0">Import JSON<input id="import" type="file" accept=".json,application/json" hidden></label></div>
+<div class="actions"><button id="apply" class="primary" disabled>Apply to preview</button><button id="download" disabled>Export JSON</button><button id="copy" disabled>Copy CMS JSON</button><button id="save-local">Save local draft</button><button id="restore-local">Restore local draft</button><label class="file-label" style="margin:3px 0">Import JSON<input id="import" type="file" accept=".json,application/json" hidden></label></div>
 </section>
 <section>
 <div class="kicker">01 / Identity</div><h2>Cover &amp; issue</h2>
@@ -121,6 +121,8 @@ $('copy').onclick=async()=>{readForm();updateJSON();try{await navigator.clipboar
 function importText(text){try{draft=clean(JSON.parse(text));edited=true;writeForm();status('Draft loaded. Apply to preview when ready.');}catch(e){status('Invalid JSON: '+e.message);}}
 $('import').onchange=async()=>{const f=$('import').files[0];if(f)importText(await f.text());$('import').value='';};
 $('load-json').onclick=()=>importText($('advanced').value);
+$('save-local').onclick=()=>{try{readForm();localStorage.setItem('mm-magazine-editor-draft-v1',JSON.stringify(draft));status('Draft saved in this browser only.');}catch(e){status('Unable to save locally: '+e.message);}};
+$('restore-local').onclick=()=>{try{const raw=localStorage.getItem('mm-magazine-editor-draft-v1');if(!raw){status('No local draft found.');return;}importText(raw);}catch(e){status('Unable to restore: '+e.message);}};
 writeForm();setInterval(refresh,900);$('preview').addEventListener('load',refresh);
 })();
 </script>

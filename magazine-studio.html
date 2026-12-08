@@ -6,6 +6,7 @@
 <title>Magazine Studio | Margins &amp; Meaning</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gupter:wght@400;700&family=Inter:wght@400;700&display=swap">
 <style>
+input[type=file][hidden],img[hidden]{display:none!important}
 *{box-sizing:border-box}body{margin:0;background:#f6f7f8;color:#151515;font:14px/1.5 Arial,sans-serif}header{padding:24px clamp(20px,4vw,55px);background:white;border-bottom:1px solid #d1d5db;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}h1,h2,h3{font-family:Spectral,"Noto Serif SC",Georgia,serif;font-weight:500;margin:0}h1{font-size:32px}h2{font-size:23px}h3{font-size:17px}a{color:#003d5c}small,.hint{color:#5f6872}.kicker{text-transform:uppercase;letter-spacing:.14em;font-size:10px;font-weight:bold;color:#a33a2b}main{display:grid;grid-template-columns:minmax(320px,440px) minmax(0,1fr);gap:24px;padding:24px clamp(16px,3vw,40px);max-width:1600px;margin:auto}section{background:white;border:1px solid #d1d5db;padding:20px;margin-bottom:16px}label{display:block;font-size:12px;font-weight:600;margin-top:12px}input:not([type=checkbox]):not([type=color]),textarea,select{display:block;width:100%;border:1px solid #c5cbd0;background:white;border-radius:0;color:#151515;font:inherit;padding:9px;margin:4px 0}textarea{min-height:65px;resize:vertical}button,.file-label{display:inline-block;background:white;border:1px solid #003d5c;color:#003d5c;padding:9px 12px;font:600 12px Arial,sans-serif;cursor:pointer;text-decoration:none;margin:3px 0}button.primary{background:#003d5c;color:white}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #a33a2b;outline-offset:2px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.checks label{display:flex;gap:8px;align-items:center}.preview{position:sticky;top:16px;align-self:start}.preview iframe{width:100%;height:75vh;border:1px solid #d1d5db;background:white}.entry{padding:12px 0;border-top:1px solid #d1d5db;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.entry strong{font-family:Spectral,Georgia,serif;font-size:16px}.entry small{display:block;overflow-wrap:anywhere}.entry button{padding:6px 8px}.entry-details{grid-column:1/-1;padding:10px;background:#f6f7f8}.entry-details label{margin-top:6px}.count{font-variant-numeric:tabular-nums}#entries{max-height:560px;overflow:auto}#status{min-height:1.5em;color:#003d5c}#advanced{font:12px/1.4 monospace;min-height:130px}.notice{border-left:3px solid #a33a2b;padding-left:12px}.compact{display:flex;align-items:center;gap:10px}.compact input{width:auto}@media(max-width:900px){main{grid-template-columns:1fr}.preview{position:static}.preview iframe{height:650px}}
 /* Editorial workspace, distinct from public site navigation. */
 body{font:400 13px/1.5 Inter,Arial,sans-serif;background:#eeefeb;color:#373b32}
@@ -38,17 +39,17 @@ button.primary{background:#373b32;border-color:#373b32}
 <main>
 <div>
 <section>
-<p class="notice hint">Draft workspace only. Nothing you change here is published automatically. Export the settings and publish them through GitHub or Contentful. No private credentials are required.</p>
-<div id="source-status" class="source-status" role="status">Checking published configuration…</div><p id="status" role="status" aria-live="polite">Loading published settings and articles…</p>
+<p class="notice hint">Changes are drafts until explicitly published. In the authenticated admin workspace you can publish directly; the public editor remains a local preview and JSON export tool.</p>
+<div id="source-status" class="source-status" role="status">Checking published configuration…</div><div id="publish-panel" class="source-status" hidden><strong id="admin-status">Checking administrator session…</strong><p id="publish-message" role="status"></p><button id="publish" class="primary" disabled>Publish Changes</button> <a href="https://marginsmeaning.org/" target="_blank" rel="noopener noreferrer">View live website ↗</a></div><p id="status" role="status" aria-live="polite">Loading published settings and articles…</p>
 <div class="actions"><button id="apply" class="primary" disabled>Apply to preview</button><button id="download" disabled>Export JSON</button><button id="copy" disabled>Copy CMS JSON</button><a class="file-label" href="https://app.contentful.com/" target="_blank" rel="noopener noreferrer">Open Contentful ↗</a><button id="save-local">Save local draft</button><button id="restore-local">Restore local draft</button><label class="file-label" style="margin:3px 0">Import JSON<input id="import" type="file" accept=".json,application/json" hidden></label></div>
 </section>
 <section>
-<div class="kicker">01 / Identity</div><h2>Cover &amp; issue</h2>
+<div class="kicker">01 / Identity</div><h2>Cover &amp; issue</h2><div class="actions"><button id="view-cover" type="button">Preview cover</button><button id="view-contents" type="button">Preview contents</button></div>
 <label for="title">Magazine title</label><input id="title">
 <label for="issue">Issue name or number</label><input id="issue">
 <label for="subtitle-en">Subtitle</label><input id="subtitle-en">
-<label for="cover">Cover image URL (HTTPS)</label><div class="inline-field"><input id="cover" type="url"><button id="pick-cover" type="button">Use article image</button></div><img id="cover-thumb" class="asset-preview" alt="Cover image preview" hidden>
-<label for="contents-image">Contents banner image URL (HTTPS)</label><div class="inline-field"><input id="contents-image" type="url"><button id="pick-contents" type="button">Use article image</button></div><img id="contents-thumb" class="asset-preview" alt="Contents image preview" hidden><label for="artwork">Published article artwork</label><select id="artwork"><option value="">Select a published article image</option></select><p class="hint">Uses an existing public article image. You may also paste your own HTTPS image URL.</p>
+<label for="cover">Cover image URL (HTTPS)</label><div class="inline-field"><input id="cover" type="url"><button id="pick-cover" type="button">Use article image</button></div><input id="cover-file" type="file" accept="image/jpeg,image/png,image/webp" hidden><button type="button" id="upload-cover">Upload local image</button><label>Cover image crop</label><select id="cover-fit"><option value="cover">Fill</option><option value="contain">Fit entire image</option></select><select id="cover-position"><option>center</option><option>top</option><option>bottom</option><option>left</option><option>right</option></select><img id="cover-thumb" class="asset-preview" alt="Cover image preview" hidden>
+<label for="contents-image">Contents banner image URL (HTTPS)</label><div class="inline-field"><input id="contents-image" type="url"><button id="pick-contents" type="button">Use article image</button></div><input id="contents-file" type="file" accept="image/jpeg,image/png,image/webp" hidden><button type="button" id="upload-contents">Upload local image</button><label>Contents image crop &amp; height</label><select id="contents-fit"><option value="cover">Fill</option><option value="contain">Fit entire image</option></select><select id="contents-position"><option>center</option><option>top</option><option>bottom</option><option>left</option><option>right</option></select><select id="contents-height"><option value="medium">Medium</option><option value="small">Small</option><option value="large">Large</option></select><img id="contents-thumb" class="asset-preview" alt="Contents image preview" hidden><label for="artwork">Published article artwork</label><select id="artwork"><option value="">Select a published article image</option></select><p class="hint">Uses an existing public article image. You may also paste your own HTTPS image URL.</p>
 <label for="volume">Volume (optional)</label><input id="volume" placeholder="Vol. 1">
 <label for="number">Number (optional)</label><input id="number" placeholder="No. 1">
 <label for="date">Cover date (optional)</label><input id="date" placeholder="December 2026">
@@ -61,7 +62,7 @@ button.primary{background:#373b32;border-color:#373b32}
 </section>
 <section>
 <div class="kicker">03 / Contents</div><h2>Article selection</h2>
-<p class="hint">Use ↑ / ↓ to set the selected order. Expand Edit to change the magazine-only title, excerpt, image or layout. The website's original articles are not edited.</p>
+<p class="hint">Sections are fixed: Research, Writing, Field Notes, Blog. Use ↑ / ↓ to reorder within a section. Expand Edit to change the magazine-only title, excerpt, image or layout. The website's original articles are not edited.</p>
 <label for="search">Find a contribution</label><input id="search" placeholder="Title, section or slug">
 <p id="entry-count" class="hint count"></p><div id="entries"></div>
 </section>
@@ -72,14 +73,14 @@ button.primary{background:#373b32;border-color:#373b32}
 <button id="load-json">Load JSON draft</button>
 </section>
 </div>
-<div class="preview"><section><div class="kicker">Live draft preview</div><h2>Magazine reader</h2><p class="hint">Uses the actual magazine reader, without the website's navigation. Changes are previewed automatically and never published here.</p><div class="preview-tools"><label style="margin:0;display:flex;align-items:center;gap:5px"><input id="auto-preview" type="checkbox" checked> Live preview</label><button id="preview-prev" type="button" disabled>←</button><button id="preview-next" type="button" disabled>→</button><select id="preview-page" aria-label="Jump to page" disabled><option>Loading pages…</option></select><select id="preview-zoom" aria-label="Preview zoom"><option value="1">Fit</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></div><div id="page-strip" class="page-strip" aria-label="Magazine page navigation"></div><iframe id="preview" src="./?magazine-preview=1&amp;magazine-studio=1" title="Magazine draft preview"></iframe></section></div>
+<div class="preview"><section><div class="kicker">Live draft preview</div><h2>Magazine reader</h2><p id="pagination-audit" role="status" class="hint">Checking pagination…</p><p id="contents-audit" role="status" class="hint">Checking contents…</p><p class="hint">Uses the actual magazine reader, without the website's navigation. Changes are previewed automatically and never published here.</p><div class="preview-tools"><label style="margin:0;display:flex;align-items:center;gap:5px"><input id="auto-preview" type="checkbox" checked> Live preview</label><button id="preview-prev" type="button" disabled>←</button><button id="preview-next" type="button" disabled>→</button><select id="preview-page" aria-label="Jump to page" disabled><option>Loading pages…</option></select><select id="preview-zoom" aria-label="Preview zoom"><option value="1">Fit</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></div><div id="page-strip" class="page-strip" aria-label="Magazine page navigation"></div><iframe id="preview" src="./?magazine-preview=1&amp;magazine-studio=1&amp;edition-build=20261209-contents-v3" title="Magazine draft preview"></iframe></section></div>
 </main>
 <script>
 (function(){
 'use strict';
 const $=id=>document.getElementById(id), status=message=>$('status').textContent=message;
-const base={title:'The Margins Review',issue:'Living Edition',subtitle:'',coverImage:'',contentsImage:'',volume:'',number:'',date:'',accent:'#8d9581',autoSync:true,includeVoices:true,order:[],exclude:[],overrides:{},editorial:''};
-let draft=JSON.parse(JSON.stringify(base)),entries=[],loaded=false,edited=false,opened=new Set(),previewTimer=null,lastPages="",lastAssets="";
+const base={coverFit:'cover',coverPosition:'center',contentsFit:'cover',contentsPosition:'center',contentsHeight:'medium',title:'The Margins Review',issue:'Living Edition',subtitle:'',coverImage:'',contentsImage:'',volume:'',number:'',date:'',accent:'#8d9581',autoSync:true,includeVoices:true,order:[],exclude:[],overrides:{},editorial:''};
+let draft=JSON.parse(JSON.stringify(base)),entries=[],loaded=false,edited=false,opened=new Set(),previewTimer=null,lastPages="",lastAssets="",previewTarget=null;
 const copy=x=>JSON.parse(JSON.stringify(x));
 const str=x=>typeof x==='string'?x:'';
 const lang=(x,k)=>typeof x==='string'?x:str(x?.[k]);
@@ -90,15 +91,17 @@ if(!x||typeof x!=='object'||Array.isArray(x))throw Error('Settings must be a JSO
 return {...copy(base),...x,subtitle:lang(x.subtitle,'en'),editorial:lang(x.editorial,'en'),order:Array.isArray(x.order)?x.order.filter(v=>typeof v==='string'):[],exclude:Array.isArray(x.exclude)?x.exclude.filter(v=>typeof v==='string'):[],overrides:x.overrides&&typeof x.overrides==='object'&&!Array.isArray(x.overrides)?x.overrides:{},accent:/^#[0-9a-f]{6}$/i.test(x.accent||'')?x.accent:base.accent};
 }
 function writeForm(){
-for(const [id,val] of Object.entries({title:draft.title,issue:draft.issue,'subtitle-en':draft.subtitle,cover:draft.coverImage,'contents-image':draft.contentsImage,volume:draft.volume,number:draft.number,date:draft.date,accent:draft.accent,'editor-en':draft.editorial}))$(id).value=str(val);
+for(const [id,val] of Object.entries({'cover-fit':draft.coverFit,'cover-position':draft.coverPosition,'contents-fit':draft.contentsFit,'contents-position':draft.contentsPosition,'contents-height':draft.contentsHeight,title:draft.title,issue:draft.issue,'subtitle-en':draft.subtitle,cover:draft.coverImage,'contents-image':draft.contentsImage,volume:draft.volume,number:draft.number,date:draft.date,accent:draft.accent,'editor-en':draft.editorial}))$(id).value=str(val);
 $('auto').checked=draft.autoSync!==false;$('voices').checked=draft.includeVoices!==false;renderEntries();updateJSON();updateArtwork();
 }
 function readForm(){
-draft={...draft,title:$('title').value.trim(),issue:$('issue').value.trim(),subtitle:$('subtitle-en').value,editorial:$('editor-en').value,coverImage:$('cover').value.trim(),contentsImage:$('contents-image').value.trim(),volume:$('volume').value.trim(),number:$('number').value.trim(),date:$('date').value.trim(),accent:$('accent').value,autoSync:$('auto').checked,includeVoices:$('voices').checked};return draft;
+draft={...draft,coverFit:$('cover-fit').value,coverPosition:$('cover-position').value,contentsFit:$('contents-fit').value,contentsPosition:$('contents-position').value,contentsHeight:$('contents-height').value,title:$('title').value.trim(),issue:$('issue').value.trim(),subtitle:$('subtitle-en').value,editorial:$('editor-en').value,coverImage:$('cover').value.trim(),contentsImage:$('contents-image').value.trim(),volume:$('volume').value.trim(),number:$('number').value.trim(),date:$('date').value.trim(),accent:$('accent').value,autoSync:$('auto').checked,includeVoices:$('voices').checked};return draft;
 }
 function updateJSON(){$('advanced').value=JSON.stringify(draft,null,2);}
-function dirty(){edited=true;readForm();updateJSON();updateArtwork();schedulePreview();}
-function sorted(){const order=new Map(draft.order.map((v,i)=>[v,i]));return [...entries].sort((a,b)=>(order.get(a.id)??Infinity)-(order.get(b.id)??Infinity));}
+function dirty(event){edited=true;readForm();updateJSON();updateArtwork();const id=event?.target?.id;if(id?.startsWith('cover')||['title','issue','volume','number','date','accent'].includes(id))previewTarget='cover';if(id?.startsWith('contents'))previewTarget='contents';schedulePreview();}
+const sectionOrder=['Research','Writing','Field Notes','Blog'];
+function sectionOf(e){return e?(draft.overrides[e.id]?.section||e.category):'';}
+function sorted(){const order=new Map(draft.order.map((v,i)=>[v,i]));return [...entries].sort((a,b)=>sectionOrder.indexOf(sectionOf(a))-sectionOrder.indexOf(sectionOf(b))||(order.get(a.id)??Infinity)-(order.get(b.id)??Infinity));}
 function included(e){return !draft.exclude.includes(e.id)&& (draft.autoSync!==false||draft.order.includes(e.id))&& (draft.includeVoices!==false||!e.id.startsWith('voice:'));}
 function changeSelection(e,on){
 draft.exclude=draft.exclude.filter(v=>v!==e.id);
@@ -107,16 +110,17 @@ edited=true;updateJSON();renderEntries();schedulePreview();
 }
 function move(id,delta){
 const order=sorted().filter(included).map(e=>e.id),i=order.indexOf(id),j=i+delta;
-if(i<0||j<0||j>=order.length)return;
+if(i<0||j<0||j>=order.length||sectionOf(entries.find(e=>e.id===order[i]))!==sectionOf(entries.find(e=>e.id===order[j])))return;
 [order[i],order[j]]=[order[j],order[i]];const unknown=draft.order.filter(x=>!entries.some(e=>e.id===x));draft.order=[...order,...unknown];edited=true;updateJSON();renderEntries();schedulePreview();
 }
+function articleChanged(id){edited=true;previewTarget=id;updateJSON();schedulePreview();}
 function overrideField(root,id,label,key,language,placeholder){
 const old=draft.overrides[id]||{};
 const l=make('label',label);const inp=make(key==='excerpt'?'textarea':'input');
 inp.value=language?lang(old[key],language):str(old[key]);inp.placeholder=placeholder||'';
 inp.addEventListener('input',()=>{const record={...(draft.overrides[id]||{})};
 if(language){record[key]=inp.value;}else record[key]=inp.value;
-draft.overrides={...draft.overrides,[id]:record};edited=true;updateJSON();schedulePreview();});
+draft.overrides={...draft.overrides,[id]:record};articleChanged(id);});
 l.append(inp);root.append(l);
 }
 function renderEntries(){
@@ -124,11 +128,14 @@ const root=$('entries'),query=$('search').value.toLowerCase(),ordered=sorted(),s
 $('entry-count').textContent=selected.length+' selected / '+entries.length+' available';root.replaceChildren();
 for(const e of ordered){
 if(query&&![e.title,e.category,e.id].join(' ').toLowerCase().includes(query))continue;
-const row=make('div',undefined,'entry'),desc=make('div'),label=make('label'),check=make('input');check.type='checkbox';check.checked=included(e);check.disabled=e.id.startsWith('voice:')&&!draft.includeVoices;check.onchange=()=>changeSelection(e,check.checked);label.append(check,document.createTextNode(' '),make('strong',e.title));desc.append(label,make('small',e.category+' · '+e.id));row.append(desc);
-const controls=make('div');const up=btn('↑',()=>move(e.id,-1)),down=btn('↓',()=>move(e.id,1));up.setAttribute('aria-label','Move up: '+e.title);down.setAttribute('aria-label','Move down: '+e.title);const i=selected.findIndex(x=>x.id===e.id);up.disabled=i<=0;down.disabled=i<0||i===selected.length-1;
-controls.append(up,down,btn(opened.has(e.id)?'Close':'Edit',()=>{if(opened.has(e.id))opened.delete(e.id);else opened.add(e.id);renderEntries();}));row.append(controls);
+const row=make('div',undefined,'entry'),desc=make('div'),label=make('label'),check=make('input');check.type='checkbox';check.checked=included(e);check.disabled=e.id.startsWith('voice:')&&!draft.includeVoices;check.onchange=()=>changeSelection(e,check.checked);label.append(check,document.createTextNode(' '),make('strong',e.title));desc.append(label,make('small',sectionOf(e)+' · '+e.id));row.append(desc);
+const controls=make('div');const up=btn('↑',()=>move(e.id,-1)),down=btn('↓',()=>move(e.id,1));up.setAttribute('aria-label','Move up: '+e.title);down.setAttribute('aria-label','Move down: '+e.title);const i=selected.findIndex(x=>x.id===e.id);up.disabled=i<=0||sectionOf(selected[i-1])!==sectionOf(e);down.disabled=i<0||i===selected.length-1||sectionOf(selected[i+1])!==sectionOf(e);
+controls.append(up,down,btn(opened.has(e.id)?'Close':'Edit',()=>{if(opened.has(e.id))opened.delete(e.id);else {opened.add(e.id);previewTarget=e.id;api()?.previewArticle(e.id);}renderEntries();}));row.append(controls);
 if(opened.has(e.id)){const details=make('div',undefined,'entry-details');overrideField(details,e.id,'Magazine title','title','en',e.title);overrideField(details,e.id,'Excerpt','excerpt','en',e.excerpt);overrideField(details,e.id,'Image URL','coverImage',null,'https://');overrideField(details,e.id,'Headline prefix','headlinePrefix','en');overrideField(details,e.id,'Large headline','headlineDisplay','en');
-const lab=make('label','Layout'),select=make('select');for(const [v,t] of [['','Automatic'],['text','Text-led'],['photo','Photo-led']]){const option=make('option',t);option.value=v;select.append(option);}select.value=draft.overrides[e.id]?.layout||'';select.onchange=()=>{draft.overrides={...draft.overrides,[e.id]:{...(draft.overrides[e.id]||{}),layout:select.value}};edited=true;updateJSON();schedulePreview();};lab.append(select);details.append(lab,btn('Clear overrides',()=>{delete draft.overrides[e.id];edited=true;updateJSON();renderEntries();schedulePreview();}));row.append(details);}
+function choice(label,key,choices){const l=make('label',label),s=make('select');for(const [v,t] of choices){const o=make('option',t);o.value=v;s.append(o);}s.value=draft.overrides[e.id]?.[key]||'';s.onchange=()=>{draft.overrides={...draft.overrides,[e.id]:{...(draft.overrides[e.id]||{}),[key]:s.value}};articleChanged(e.id);};l.append(s);details.append(l);}choice('Section','section',[['','Automatic'],...sectionOrder.map(x=>[x,x])]);choice('Text columns','columns',[['','Automatic'],['1','One'],['2','Two'],['3','Three']]);choice('Title size','titleSize',[['','Automatic'],['small','Small'],['large','Large']]);choice('Text size','bodySize',[['','Automatic'],['small','Small'],['large','Large']]);choice('Image size','imageSize',[['','Automatic'],['small','Small'],['large','Large']]);choice('Image fit','imageFit',[['','Automatic'],['cover','Fill'],['contain','Fit entire image']]);choice('Image position','imagePosition',[['','Center'],...['top','bottom','left','right'].map(x=>[x,x])]);const fine=make('details');fine.append(make('summary','Fine typography & geometry'));
+function numeric(label,key,min,max,step){const l=make('label',label),n=make('input');n.type='number';n.min=min;n.max=max;n.step=step;n.placeholder='Auto';n.value=draft.overrides[e.id]?.[key]??'';n.oninput=()=>{if(n.value!==''&&!n.validity.valid){status(label+' must be between '+min+' and '+max+'.');return;}const record={...(draft.overrides[e.id]||{})};if(n.value==='')delete record[key];else record[key]=Number(n.value);draft.overrides={...draft.overrides,[e.id]:record};articleChanged(e.id);};l.append(n);fine.append(l);}
+numeric('Headline font (px; overrides Title size)','titlePx',18,54,1);numeric('Body font (px; overrides Text size)','bodyPx',7,15,.1);numeric('Line spacing','leading',1.15,1.9,.05);numeric('Column gap (px)','columnGap',6,24,1);numeric('Image height (px; overrides Image size)','imagePx',60,320,5);numeric('Side image width (%)','imageWidth',20,55,1);fine.append(make('p','Clear a number to return to automatic sizing. Side image width applies to Side image only. Image controls do not apply to Text only.','hint'));details.append(fine);
+const file=make('input');file.type='file';file.accept='image/jpeg,image/png,image/webp';file.hidden=true;file.onchange=()=>uploadImage(file, url=>{draft.overrides={...draft.overrides,[e.id]:{...(draft.overrides[e.id]||{}),coverImage:url}};articleChanged(e.id);renderEntries();});details.append(file,btn('Upload local image',()=>file.click()));const lab=make('label','Layout'),select=make('select');for(const [v,t] of [['','Automatic'],['feature','Image feature'],['banner','Wide banner'],['split','Side image'],['text','Text only']]){const option=make('option',t);option.value=v;select.append(option);}select.value=draft.overrides[e.id]?.layout||'';select.onchange=()=>{draft.overrides={...draft.overrides,[e.id]:{...(draft.overrides[e.id]||{}),layout:select.value}};articleChanged(e.id);};lab.append(select);details.append(lab,btn('Preview this article',()=>{previewTarget=e.id;apply();}),btn('Clear overrides',()=>{delete draft.overrides[e.id];articleChanged(e.id);renderEntries();}));row.append(details);}
 root.append(row);}
 }
 function api(){try{return $('preview').contentWindow.mmMagazine;}catch(e){return null;}}
@@ -136,18 +143,28 @@ function updateArtwork(){
  for(const [field,thumb] of [['cover','cover-thumb'],['contents-image','contents-thumb']]){
   const image=$(thumb),url=$(field).value.trim();if(!/^https:\/\//i.test(url)){image.hidden=true;image.removeAttribute('src');continue;}
   if(image.getAttribute('src')!==url){image.hidden=false;image.src=url;}
-  image.onerror=()=>image.hidden=true;
+  image.onload=()=>image.hidden=false;image.onerror=()=>{image.hidden=true;status('Image URL could not be loaded. Use a direct public HTTPS image URL or upload a local image.');};
  }
  const images=entries.filter(e=>e.image&&/^https:\/\//i.test(e.image));
  const signature=JSON.stringify(images.map(e=>[e.id,e.image,e.title]));
  if(signature!==lastAssets){lastAssets=signature;const selected=$('artwork').value;const first=make('option','Select a published article image');first.value='';$('artwork').replaceChildren(first);for(const e of images){const o=make('option',e.title);o.value=e.image;$('artwork').append(o);}$('artwork').value=selected;}
 }
+async function uploadImage(input,done){
+ const file=input.files[0];input.value='';if(!file)return;
+ if(!isAdmin||!adminReady){status('Sign in to the administrator workspace before uploading.');return;}
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){status('Choose a JPEG, PNG or WebP image up to 5 MB.');return;}
+ if(!confirm('Upload this image to Contentful Media? The image will have a public URL, but the magazine itself will not be published.'))return;
+ status('Uploading image to Contentful…');
+ try{const r=await fetch('/api/upload-image',{method:'POST',credentials:'same-origin',headers:{'Content-Type':file.type,'X-Magazine-Publish':'1'},body:file});const d=await r.json();if(!r.ok||!d.url)throw Error(d.error||'Upload failed.');done(d.url);status('Image uploaded. Draft updated; magazine not published.');}catch(e){status(e.message);}
+}
+for(const [buttonId,inputId,field] of [['upload-cover','cover-file','cover'],['upload-contents','contents-file','contents-image']]){$(buttonId).onclick=()=>$(inputId).click();$(inputId).onchange=()=>uploadImage($(inputId),url=>{$(field).value=url;previewTarget=field==='cover'?'cover':'contents';dirty();});}
 function schedulePreview(){
- clearTimeout(previewTimer);if(!loaded||!$('auto-preview').checked)return;
- previewTimer=setTimeout(()=>apply(true),450);
+ clearTimeout(previewTimer);if(!loaded||!$('auto-preview').checked){status('Draft changed. Click Apply to update the preview.');return;}
+ status('Updating draft preview…');previewTimer=setTimeout(()=>apply(true),250);
 }
 function renderPageControls(service){
- const pages=service.previewPages?.()||[],signature=JSON.stringify(pages);
+ const toc=service.previewContentsAudit?.();$('contents-audit').textContent=toc?'Contents · '+toc.entries+'/'+toc.expected+' article titles & page numbers · '+toc.pages+' page(s) · '+(toc.correct?'Verified':'CHECK REQUIRED'):'Contents check unavailable — reload the updated Studio.';$('contents-audit').style.color=toc&&!toc.correct?'#a33a2b':'#5f6872';
+ const pages=service.previewPages?.()||[],audit=service.previewAudit?.()||[],failed=audit.filter(a=>!a.complete);$('pagination-audit').textContent='Reader '+(service.version||'legacy')+' · '+pages.length+' pages · '+(audit.length?audit.length-failed.length+'/'+audit.length+' articles text verified':'Waiting for article audit')+(failed.length?' · CHECK: '+failed.map(a=>a.title).join('; '):'');$('pagination-audit').style.color=failed.length?'#a33a2b':'#5f6872';const signature=JSON.stringify(pages);
  if(signature===lastPages)return;lastPages=signature;
  const current=pages.find(p=>p.active)?.number||1;
  $('preview-page').replaceChildren(...pages.map(p=>{const o=make('option',p.number+' · '+p.title);o.value=String(p.number);return o;}));
@@ -165,15 +182,16 @@ const data=service.editorState();
 if(data.ready&&!loaded){loaded=true;if(!edited){draft=clean(data.config);writeForm();}for(const id of ['apply','download','copy'])$(id).disabled=false;status('Draft ready. No changes have been published.');showSource(data);}
 if(JSON.stringify(entries)!==JSON.stringify(data.entries)){entries=data.entries;renderEntries();updateArtwork();}renderPageControls(service);
 }
-function apply(automatic=false){try{readForm();if(!$('title').value.trim())throw Error('Enter a magazine title.');if(draft.coverImage&&(!/^https:\/\//i.test(draft.coverImage)||!$('cover').validity.valid))throw Error('Cover image must use a valid HTTPS URL.');if(draft.contentsImage&&(!/^https:\/\//i.test(draft.contentsImage)||!$('contents-image').validity.valid))throw Error('Contents image must use a valid HTTPS URL.');if(!api()?.previewSettings(draft))throw Error('Preview is still loading.');edited=true;updateJSON();status(automatic?'Live preview updated. Not published.':'Preview updated. Export to publish elsewhere.');}catch(e){status(e.message);}}
-for(const id of ['title','issue','subtitle-en','cover','contents-image','volume','number','date','accent','editor-en'])$(id).addEventListener('input',dirty);
+function apply(automatic=false){try{readForm();if(!$('title').value.trim())throw Error('Enter a magazine title.');if(draft.coverImage&&(!/^https:\/\//i.test(draft.coverImage)||!$('cover').validity.valid))throw Error('Cover image must use a valid HTTPS URL.');if(draft.contentsImage&&(!/^https:\/\//i.test(draft.contentsImage)||!$('contents-image').validity.valid))throw Error('Contents image must use a valid HTTPS URL.');const service=api();if(!service?.previewSettings(draft))throw Error('Preview is still loading.');edited=true;updateJSON();const target=previewTarget;previewTarget=null;requestAnimationFrame(()=>{if(target==='cover')service.previewJump(0);else if(target==='contents')service.previewJump(1);else if(target&&!service.previewArticle(target)){status('Draft updated. Select this article to see its preview.');return;}const pages=service.previewPages();const count=target&&target!=='cover'&&target!=='contents'?pages.filter(p=>p.articleId===target).length:0;status('Preview updated · '+(count?count+' article page(s) · ':'')+pages.length+' edition pages · Not published.');renderPageControls(service);});}catch(e){status(e.message);}}
+for(const id of ['title','issue','subtitle-en','cover','contents-image','volume','number','date','accent','editor-en','cover-fit','cover-position','contents-fit','contents-position','contents-height'])$(id).addEventListener('input',dirty);
 for(const id of ['auto','voices'])$(id).addEventListener('change',()=>{dirty();renderEntries();});
 $('search').addEventListener('input',renderEntries);$('apply').onclick=()=>apply();$('auto-preview').onchange=schedulePreview;
+$('view-cover').onclick=()=>{apply(true);requestAnimationFrame(()=>api()?.previewJump(0));};$('view-contents').onclick=()=>{apply(true);requestAnimationFrame(()=>api()?.previewJump(1));};
 $('preview-page').onchange=e=>api()?.previewJump(Number(e.target.value)-1);
 $('preview-zoom').onchange=e=>api()?.previewZoom(Number(e.target.value));
 $('preview-prev').onclick=()=>{const pages=api()?.previewPages()||[],current=pages.find(p=>p.active)?.number||1;api()?.previewJump(Math.max(0,current-3));};
 $('preview-next').onclick=()=>{const pages=api()?.previewPages()||[],current=pages.find(p=>p.active)?.number||1,next=pages.find(p=>p.number>current&&!p.active);if(next)api()?.previewJump(next.number-1);};
-for(const [id,field] of [['pick-cover','cover'],['pick-contents','contents-image']])$(id).onclick=()=>{if(!$('artwork').value){status('Choose a published article image first.');return;}$(field).value=$('artwork').value;dirty();};
+for(const [id,field] of [['pick-cover','cover'],['pick-contents','contents-image']])$(id).onclick=()=>{if(!$('artwork').value){status('Choose a published article image first.');return;}$(field).value=$('artwork').value;previewTarget=field==='cover'?'cover':'contents';dirty();};
 $('download').onclick=()=>{readForm();updateJSON();const url=URL.createObjectURL(new Blob([$('advanced').value+'\n'],{type:'application/json'}));const a=make('a');a.href=url;a.download='magazine.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status('JSON exported. Upload it to your repository to publish.');};
 $('copy').onclick=async()=>{readForm();updateJSON();try{await navigator.clipboard.writeText($('advanced').value);status('Copied JSON. Paste into Contentful configuration.');}catch(e){$('advanced').select();status('Clipboard blocked; copy the selected JSON manually.');}};
 function importText(text){try{draft=clean(JSON.parse(text));edited=true;writeForm();updateArtwork();schedulePreview();status('Draft loaded. Not published.');}catch(e){status('Invalid JSON: '+e.message);}}
@@ -181,7 +199,37 @@ $('import').onchange=async()=>{const f=$('import').files[0];if(f)importText(awai
 $('load-json').onclick=()=>importText($('advanced').value);
 $('save-local').onclick=()=>{try{readForm();localStorage.setItem('mm-magazine-editor-draft-v1',JSON.stringify(draft));status('Draft saved in this browser only.');}catch(e){status('Unable to save locally: '+e.message);}};
 $('restore-local').onclick=()=>{try{const raw=localStorage.getItem('mm-magazine-editor-draft-v1');if(!raw){status('No local draft found.');return;}importText(raw);}catch(e){status('Unable to restore: '+e.message);}};
-writeForm();setInterval(refresh,900);$('preview').addEventListener('load',refresh);
+let adminVersion=null,adminBusy=false,adminReady=false;
+const isAdmin=location.hostname!=='marginsmeaning.org'&&location.hostname.endsWith('.workers.dev');
+async function adminSession(){
+ if(!isAdmin)return;
+ $('publish-panel').hidden=false;
+ try{
+  const response=await fetch('/api/session',{credentials:'same-origin',cache:'no-store'});
+  const data=await response.json();if(!response.ok)throw Error(data.error||'Administrator login required.');
+  $('admin-status').textContent='Signed in as '+data.email;
+  if(data.hasUnpublishedChanges){$('publish-message').textContent='Contentful has unpublished changes. Review and publish them there, then reload this editor.';return;}
+  adminVersion=data.version;adminReady=true;
+  if(!edited){draft=clean(data.configuration);edited=true;writeForm();schedulePreview();}
+  $('publish-message').textContent='Ready to publish the selected articles and editorial settings.';
+  $('publish').disabled=!loaded;
+ }catch(e){$('publish-message').textContent=e.message+' You can still export your draft.';}
+}
+$('publish').onclick=async()=>{
+ if(!adminReady||adminBusy||!loaded)return;
+ readForm();if(!$('title').value.trim()||!$('issue').value.trim()){status('Enter a magazine title and issue.');return;}
+ if(!confirm('Publish these changes to the live magazine?'))return;
+ adminBusy=true;$('publish').disabled=true;$('publish-message').textContent='Publishing to Contentful…';
+ try{
+  const response=await fetch('/api/publish',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Magazine-Publish':'1'},body:JSON.stringify({configuration:draft,version:adminVersion})});
+  const data=await response.json();
+  if(!response.ok||!data.published){if(response.status===409||response.status===502)adminReady=false;throw Error(data.error||'Publication not confirmed.');}
+  adminVersion=data.version;$('publish-message').textContent='Published successfully. The website will pick up the new configuration after Contentful delivery cache refreshes.';
+  status('Published successfully.');try{localStorage.removeItem('mm-magazine-editor-draft-v1');}catch{}
+ }catch(e){$('publish-message').textContent=e.message;status('Publication not confirmed.');}
+ finally{adminBusy=false;$('publish').disabled=!adminReady;}
+};
+writeForm();setInterval(()=>{refresh();if(adminReady&&!adminBusy)$('publish').disabled=!loaded;},900);$('preview').addEventListener('load',refresh);adminSession();
 })();
 </script>
 </body>

@@ -1,0 +1,15 @@
+/* Only applied to the exported, offline-review wrapper. */
+html{height:auto!important;overflow:auto!important}
+body.mm-review{display:block!important;min-height:100vh!important;overflow:auto!important;margin:0;background:#eeefeb;color:#373b32;font:14px/1.5 Inter,Arial,sans-serif}
+.mm-review .review-header{background:white;padding:22px clamp(16px,4vw,54px);border-bottom:1px solid #d7d9d2;position:static!important}
+.mm-review .review-header h1{font:700 36px/1.1 Gupter,Georgia,serif;margin:7px 0}
+.mm-review .review-header p{margin:0;font:400 13px/1.5 Arial,sans-serif}
+.mm-review .review-header .review-kicker{font:700 10px Inter,Arial,sans-serif;letter-spacing:.12em;color:#747d69}
+.mm-review #view-magazine{display:block!important;margin:0 auto;padding:16px!important;max-width:1440px;min-height:0}
+.mm-review .review-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px;font:13px Arial,sans-serif}
+.mm-review .review-controls button,.mm-review .review-controls select{border:1px solid #a2a799;background:white;color:#373b32;padding:7px 10px;font:inherit}
+.mm-review .review-controls button:disabled{opacity:.4;cursor:default}
+.mm-review .review-controls label{display:flex;align-items:center;gap:6px}
+.mm-review #page-select{max-width:min(340px,55vw)}
+.mm-review .review-note{color:#5f6872;font:12px Arial,sans-serif;text-align:center;padding:12px}
+.mm-review #review-stage{overflow:auto;min-height:0}

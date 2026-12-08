@@ -2273,6 +2273,7 @@
     </style>
     <script src="https://cdn.bootcdn.net/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="assets/magazine.css">
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col relative">
 
@@ -2364,7 +2365,7 @@
                 <button data-target="view-writing" onclick="navigateTo('view-writing')" class="nav-item py-3" data-en="WRITING" data-zh="观点评论">WRITING</button>
                 <button data-target="view-field" onclick="navigateTo('view-field')" class="nav-item py-3" data-en="FIELD NOTES" data-zh="田野笔记">FIELD NOTES</button>
                 <button data-target="view-voices" onclick="navigateTo('view-voices')" class="nav-item py-3" data-en="VOICES ARCHIVE" data-zh="声音档案">VOICES ARCHIVE</button>
-                <button data-target="view-data" onclick="navigateTo('view-data')" class="nav-item py-3" data-en="DATA & INSIGHTS" data-zh="数据洞察">DATA & INSIGHTS</button>
+                <button data-target="view-magazine" onclick="navigateTo('view-magazine')" class="nav-item py-3">MAGAZINE</button>
                 <button data-target="view-blog" onclick="navigateTo('view-blog')" class="nav-item py-3" data-en="BLOG" data-zh="动态博客">BLOG</button>
                 <button data-target="view-downloads" onclick="navigateTo('view-downloads')" class="nav-item py-3" data-en="DOWNLOADS" data-zh="下载中心">DOWNLOADS</button>
                 <button data-target="view-about" onclick="navigateTo('view-about')" class="nav-item py-3" data-en="ABOUT US" data-zh="关于我们">ABOUT US</button>
@@ -2382,7 +2383,7 @@
         <button onclick="mobileNavTo('view-writing')" data-en="WRITING" data-zh="观点评论">WRITING</button>
         <button onclick="mobileNavTo('view-field')" data-en="FIELD NOTES" data-zh="田野笔记">FIELD NOTES</button>
         <button onclick="mobileNavTo('view-voices')" data-en="VOICES ARCHIVE" data-zh="声音档案">VOICES ARCHIVE</button>
-        <button onclick="mobileNavTo('view-data')" data-en="DATA & INSIGHTS" data-zh="数据洞察">DATA & INSIGHTS</button>
+        <button onclick="mobileNavTo('view-magazine')">MAGAZINE</button>
         <button onclick="mobileNavTo('view-blog')" data-en="BLOG" data-zh="动态博客">BLOG</button>
         <button onclick="mobileNavTo('view-downloads')" data-en="DOWNLOADS" data-zh="下载中心">DOWNLOADS</button>
         <button onclick="mobileNavTo('view-about')" data-en="ABOUT US" data-zh="关于我们">ABOUT US</button>
@@ -2436,6 +2437,27 @@
                     <p class="text-[12px] text-gray-400 mt-10 font-sans text-center reveal" data-en="Hover over regions for details." data-zh="悬停区域查看详情。"></p>
                 </div>
             </div>
+            <!-- LIVING MAGAZINE -->
+            <section id="home-magazine-section" lang="en" class="mm-mag-home py-16 md:py-24">
+                <div class="max-w-7xl mx-auto px-6 lg:px-12">
+                    <div class="home-section-head-with-action">
+                        <div class="rand-section-heading">
+                            <div class="rand-eyebrow">Our Digital Magazine</div>
+                        </div>
+                    </div>
+                    <div class="mm-mag-feature">
+                        <div id="mm-mag-home-cover" aria-hidden="true"></div>
+                        <div>
+                            <p id="mm-mag-home-count" class="mm-mag-kicker mb-4">Living Edition</p>
+                            <h2 id="mm-mag-home-title" class="mb-4">The Margins Review</h2>
+                            <p id="mm-mag-home-subtitle" class="mb-5">An interdisciplinary publication by Margins &amp; Meaning</p>
+                            <p class="mb-7">Research, commentary, field notes and voices brought together in an evolving digital edition.</p>
+                            <button type="button" onclick="navigateTo('view-magazine')" class="rand-button secondary"><span>Read the Magazine</span> <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
 <!-- RECENT BLOG PREVIEW -->
             <div class="max-w-7xl mx-auto px-6 lg:px-12 py-20 md:py-24">
                 <div class="home-section-head-with-action reveal">
@@ -2495,7 +2517,53 @@
             </div>
         </div>
 
-        <!-- ===== VIEW: DATA & INSIGHTS ===== -->
+        <!-- ===== VIEW: MAGAZINE ===== -->
+        <div id="view-magazine" lang="en" class="page-view pb-24">
+            <div class="page-header py-28 px-6 lg:px-12 mb-12 md:mb-20">
+                <div class="max-w-5xl mx-auto">
+                    <div class="rand-eyebrow mb-4">Magazine / Living Edition</div>
+                    <h2 id="mm-mag-title" class="font-serif text-5xl md:text-7xl font-light text-pew-dark">The Margins Review</h2>
+                    <p id="mm-mag-subtitle" class="font-serif text-xl mt-5">An interdisciplinary publication by Margins &amp; Meaning</p>
+                </div>
+            </div>
+            <div class="max-w-7xl mx-auto px-6 lg:px-12">
+                <div class="mm-mag-reader">
+                    <div class="mm-mag-toolbar">
+                        <div class="mm-mag-tools">
+                            <button id="mm-mag-contents" type="button">Contents</button>
+                            <button id="mm-mag-thumbnails" type="button" aria-expanded="false">Pages</button>
+                            <button id="mm-mag-search-toggle" type="button" aria-expanded="false">Search</button>
+                        </div>
+                        <div class="mm-mag-navigation">
+                            <button id="mm-mag-prev" type="button" aria-label="Previous page" disabled>←</button>
+                            <span id="mm-mag-page-count" aria-live="polite">1 / 1</span>
+                            <button id="mm-mag-next" type="button" aria-label="Next page" disabled>→</button>
+                            <input id="mm-mag-page-jump" type="number" min="1" max="1" value="1" aria-label="Go to page" class="mm-mag-page-jump">
+                        </div>
+                        <div class="mm-mag-tools">
+                            <button id="mm-mag-zoom-out" type="button" aria-label="Zoom out">−</button>
+                            <button id="mm-mag-zoom-reset" type="button" aria-label="Reset zoom">100%</button>
+                            <button id="mm-mag-zoom-in" type="button" aria-label="Zoom in">+</button>
+                            <button id="mm-mag-fullscreen" type="button">Full screen</button>
+                            <button id="mm-mag-reading-toggle" type="button">Reading view</button>
+                        </div>
+                        <button id="mm-mag-print" type="button">Print / Save PDF</button>
+                    </div>
+                    <aside id="mm-mag-panel" class="mm-mag-panel" hidden>
+                        <div class="mm-mag-panel-head"><h3 id="mm-mag-panel-title">Page thumbnails</h3><button id="mm-mag-panel-close" type="button" aria-label="Close panel">×</button></div>
+                        <input id="mm-mag-search" type="search" placeholder="Search this edition" aria-label="Search magazine" hidden>
+                        <div id="mm-mag-panel-results" class="mm-mag-panel-results"></div>
+                    </aside>
+                    <div id="mm-mag-stage" class="mm-mag-stage" tabindex="0" role="region" aria-label="Magazine pages">
+                        <div id="mm-mag-spread" class="mm-mag-spread"></div>
+                    </div>
+                    <div id="mm-mag-reading" class="mm-mag-reading" hidden></div>
+                    <p class="font-serif text-sm mt-5 text-center">The living edition reflects the website's published content. Page numbers may change as new contributions appear.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== VIEW: DATA & INSIGHTS (retained, not in navigation) ===== -->
         <div id="view-data" class="page-view pb-24">
             <div class="page-header py-28 px-6 lg:px-12 mb-20">
                 <div class="max-w-5xl mx-auto">
@@ -2900,7 +2968,7 @@
                     <li><a href="#" onclick="navigateTo('view-research')" class="hover:text-white transition-colors" data-en="Research Briefs" data-zh="研究简报">Research Briefs</a></li>
                     <li><a href="#" onclick="navigateTo('view-writing')" class="hover:text-white transition-colors" data-en="Writing & Opinion" data-zh="学术评论与观点">Writing & Opinion</a></li>
                     <li><a href="#" onclick="navigateTo('view-field')" class="hover:text-white transition-colors" data-en="Field Notes" data-zh="田野笔记">Field Notes</a></li>
-                    <li><a href="#" onclick="navigateTo('view-data')" class="hover:text-white transition-colors" data-en="Data & Insight" data-zh="数据与洞察">Data & Insight</a></li>
+                    <li><a href="#" onclick="navigateTo('view-magazine')" class="hover:text-white transition-colors">Magazine</a></li>
                     <li><a href="#" onclick="navigateTo('view-voices')" class="hover:text-white transition-colors" data-en="Voices Archive" data-zh="边缘声音档案库">Voices Archive</a></li>
                     <li><a href="#" onclick="navigateTo('view-blog')" class="hover:text-white transition-colors" data-en="Blog & Updates" data-zh="动态博客">Blog & Updates</a></li>
                 </ul>
@@ -3279,6 +3347,7 @@
 
             setTimeout(() => checkReveal(), 100);
 
+            if (viewId === 'view-magazine' && window.mmMagazine) window.mmMagazine.open();
             if (viewId === 'view-data') {
                 setTimeout(animateBars, 400);
             }
@@ -4013,6 +4082,7 @@
         }
 
         function renderCards() {
+            if (window.mmMagazine) window.mmMagazine.sync();
             renderHeroSection();
             renderHomeBlog();
             updateBlogCounts();
@@ -4279,6 +4349,7 @@
         }
 
         function renderVoiceGallery() {
+            if (window.mmMagazine) window.mmMagazine.sync();
             var container = document.getElementById('voice-gallery');
             renderHomeVoiceFeature();
             if (!container) return;
@@ -5044,6 +5115,7 @@
 
         // ─── LANGUAGE ───
         function updateLanguage() {
+            if (window.mmMagazine) window.mmMagazine.sync();
             document.querySelectorAll('[data-en][data-zh]').forEach(el => {
                 const val = el.dataset[currentLang];
                 if (val && val.includes('<')) el.innerHTML = val;
@@ -5120,5 +5192,6 @@
             bar.style.width = total > 0 ? Math.min(100, (scrollTop / total) * 100) + '%' : '0%';
         }, { passive: true });
     </script>
+    <script src="assets/magazine.js"></script>
 </body>
 </html>

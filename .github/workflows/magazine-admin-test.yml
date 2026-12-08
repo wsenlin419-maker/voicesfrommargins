@@ -26,4 +26,7 @@ jobs:
             google-chrome --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --no-first-run --window-size="$viewport" --virtual-time-budget=30000 --run-all-compositor-stages-before-draw --dump-dom 'http://127.0.0.1:8765/tests/magazine-smoke.html?magazine-preview=1' > "/tmp/mm-${viewport}.html"
             grep -o '<pre id="test-result">[^<]*' "/tmp/mm-${viewport}.html" || true
             grep -q 'data-test="pass"' "/tmp/mm-${viewport}.html"
+            google-chrome --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --no-first-run --window-size="$viewport" --virtual-time-budget=30000 --run-all-compositor-stages-before-draw --dump-dom 'http://127.0.0.1:8765/tests/magazine-smoke.html?magazine-preview=1&magazine-studio=1' > "/tmp/mm-studio-${viewport}.html"
+            grep -o '<pre id="test-result">[^<]*' "/tmp/mm-studio-${viewport}.html" || true
+            grep -q 'data-test="pass"' "/tmp/mm-studio-${viewport}.html"
           done

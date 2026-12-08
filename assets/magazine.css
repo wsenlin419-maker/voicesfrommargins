@@ -299,7 +299,7 @@
 
 /* Only the editor iframe uses this clean publication canvas. */
 body.mm-mag-studio-preview{background:#e4e5e4!important;min-height:0!important}
-body.mm-mag-studio-preview> :not(main){display:none!important}
+body.mm-mag-studio-preview> :not(main):not(.mm-mag-measure){display:none!important}
 body.mm-mag-studio-preview main> :not(#view-magazine){display:none!important}
 body.mm-mag-studio-preview #view-magazine.active{display:block!important;padding:12px!important}
 body.mm-mag-studio-preview #view-magazine .page-header{display:none!important}
@@ -369,3 +369,6 @@ body.mm-mag-studio-preview .mm-mag-reader>p{display:none!important}
 .mm-mag-contents-page .mm-mag-toc-group .mm-mag-toc-link{grid-template-columns:minmax(0,1fr) 36px;gap:5px;text-align:left}
 .mm-mag-contents-page .mm-mag-toc-title{font-size:10px;line-height:1.38}
 .mm-mag-contents-page .mm-mag-toc-page{white-space:nowrap;text-align:right}
+
+/* Keep the offscreen pagination rack measurable even in Studio's stripped canvas. */
+body.mm-mag-studio-preview>.mm-mag-measure,.mm-mag-measure{display:block!important;position:fixed!important;left:-10000px!important;top:0!important;width:420px!important;visibility:hidden!important;pointer-events:none!important;contain:layout style;}

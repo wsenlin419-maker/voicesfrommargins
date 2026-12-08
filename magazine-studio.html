@@ -73,7 +73,7 @@ button.primary{background:#373b32;border-color:#373b32}
 <button id="load-json">Load JSON draft</button>
 </section>
 </div>
-<div class="preview"><section><div class="kicker">Live draft preview</div><h2>Magazine reader</h2><p class="hint">Uses the actual magazine reader, without the website's navigation. Changes are previewed automatically and never published here.</p><div class="preview-tools"><label style="margin:0;display:flex;align-items:center;gap:5px"><input id="auto-preview" type="checkbox" checked> Live preview</label><button id="preview-prev" type="button" disabled>←</button><button id="preview-next" type="button" disabled>→</button><select id="preview-page" aria-label="Jump to page" disabled><option>Loading pages…</option></select><select id="preview-zoom" aria-label="Preview zoom"><option value="1">Fit</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></div><div id="page-strip" class="page-strip" aria-label="Magazine page navigation"></div><iframe id="preview" src="./?magazine-preview=1&amp;magazine-studio=1" title="Magazine draft preview"></iframe></section></div>
+<div class="preview"><section><div class="kicker">Live draft preview</div><h2>Magazine reader</h2><p id="pagination-audit" role="status" class="hint">Checking pagination…</p><p class="hint">Uses the actual magazine reader, without the website's navigation. Changes are previewed automatically and never published here.</p><div class="preview-tools"><label style="margin:0;display:flex;align-items:center;gap:5px"><input id="auto-preview" type="checkbox" checked> Live preview</label><button id="preview-prev" type="button" disabled>←</button><button id="preview-next" type="button" disabled>→</button><select id="preview-page" aria-label="Jump to page" disabled><option>Loading pages…</option></select><select id="preview-zoom" aria-label="Preview zoom"><option value="1">Fit</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></div><div id="page-strip" class="page-strip" aria-label="Magazine page navigation"></div><iframe id="preview" src="./?magazine-preview=1&amp;magazine-studio=1" title="Magazine draft preview"></iframe></section></div>
 </main>
 <script>
 (function(){
@@ -163,7 +163,7 @@ function schedulePreview(){
  status('Updating draft preview…');previewTimer=setTimeout(()=>apply(true),250);
 }
 function renderPageControls(service){
- const pages=service.previewPages?.()||[],signature=JSON.stringify(pages);
+ const pages=service.previewPages?.()||[],audit=service.previewAudit?.()||[],failed=audit.filter(a=>!a.complete);$('pagination-audit').textContent='Reader '+(service.version||'legacy')+' · '+pages.length+' pages · '+(audit.length?audit.length-failed.length+'/'+audit.length+' articles text verified':'Waiting for article audit')+(failed.length?' · CHECK: '+failed.map(a=>a.title).join('; '):'');$('pagination-audit').style.color=failed.length?'#a33a2b':'#5f6872';const signature=JSON.stringify(pages);
  if(signature===lastPages)return;lastPages=signature;
  const current=pages.find(p=>p.active)?.number||1;
  $('preview-page').replaceChildren(...pages.map(p=>{const o=make('option',p.number+' · '+p.title);o.value=String(p.number);return o;}));

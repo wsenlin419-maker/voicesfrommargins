@@ -2,6 +2,8 @@
 (function () {
     'use strict';
     const defaults = {title:'The Margins Review',issue:'Living Edition',subtitle:'An interdisciplinary publication by Margins & Meaning',coverImage:'',contentsImage:'',volume:'',number:'',date:'',accent:'#8c9380',autoSync:true,includeVoices:true,order:[],exclude:[],overrides:{},editorial:''};
+    const readerVersion='20261209-studio-pagination-v2';
+    let paginationAudit=[];
     let config=defaults, pages=[], index=0, readMode=false, revision='', queued=false, settingsReady=false,settingsSource='github';
     const previewMode=new URLSearchParams(location.search).get('magazine-preview')==='1';
     const studioMode=previewMode&&new URLSearchParams(location.search).get('magazine-studio')==='1';
@@ -237,6 +239,8 @@
     function paginateArticle(a,measure){
         const blocks=[...markdown(a.body),original(a)];
         if(a.excerpt)blocks.unshift(el('p','mm-mag-feature-deck',a.excerpt));
+        const contentText=node=>{const copy=node.cloneNode(true);copy.querySelectorAll('thead').forEach(n=>n.remove());return copy.textContent.replace(/\s+/g,'');};
+        const expected=blocks.map(contentText).join('');
         const out=[];let first=true,block=blocks.shift(),wideNext=false,part=0;
         while(first||block){
             const p=paper(category(a));p.page.classList.add('mm-mag-feature-page');p.page.dataset.articleId=a.id;p.page.dataset.articlePart=String(part);
@@ -276,6 +280,7 @@
             // Freeze paper and column geometry before adding any text.
             p.body.append(head,grid);measure.replaceChildren(p.page);
             const bodyHeight=p.body.clientHeight;
+            if(bodyHeight<100||p.body.clientWidth<100){p.page.remove();throw Error('Magazine pagination measurement unavailable: check Studio canvas styles.');}
             head.style.maxHeight=Math.max(80,Math.floor(bodyHeight*.43))+'px';
             head.style.overflow='auto';
             const height=Math.max(32,Math.floor(bodyHeight-head.offsetHeight));
@@ -318,11 +323,14 @@
             if(block&&!advanced)wideNext=true;
             p.page.remove();first=false;
         }
+        const actual=out.flatMap(p=>[...p.querySelectorAll('.mm-mag-feature-column')]).map(contentText).join('');
+        paginationAudit.push({id:a.id,title:a.title,pages:out.length,sourceChars:expected.length,renderedChars:actual.length,complete:expected===actual});
         return out;
     }
     function rebuild(list) {
         const anchor=pages[index]?.dataset.articleId,anchorPart=Number(pages[index]?.dataset.articlePart||0);
-        const measure=el('div','mm-mag-measure');measure.setAttribute('aria-hidden','true');document.body.append(measure);
+        paginationAudit=[];
+        const measure=el('div','mm-mag-measure');measure.setAttribute('aria-hidden','true');measure.style.setProperty('display','block','important');document.body.append(measure);
         const contents=[], interior=[];
         const editor=loc(config.editorial);
         function add(title,blocks,section){
@@ -472,9 +480,10 @@
         if(studioMode)document.body.classList.add('mm-mag-studio-preview');
         if(previewMode&&typeof navigateTo==='function')navigateTo('view-magazine',false);
     }
-    window.mmMagazine={sync,open(){sync();},...(previewMode?{
+    window.mmMagazine={version:readerVersion,sync,open(){sync();},...(previewMode?{
         editorState(){return {ready:settingsReady,settingsSource,config:JSON.parse(JSON.stringify(config)),entries:collection({...defaults,includeVoices:true}).map(({id,title,category,author,excerpt,image})=>({id,title,category,author,excerpt,image}))};},
         previewSettings(value){if(!settingsReady)return false;config=normalize(value);revision='';sync();return true;},
+        previewAudit(){return paginationAudit.map(x=>({...x}));},
         previewPages(){return pages.map((p,i)=>({number:i+1,title:pageLabel(p,i)+(Number(p.dataset.articlePart)>0?' · continued '+(Number(p.dataset.articlePart)+1):''),articleId:p.dataset.articleId||'',active:i===index||(!single()&&index>0&&i===index+1)}));},
         previewJump(i){jump(i);},
         previewArticle(id){const i=pages.findIndex(p=>p.dataset.articleId===id);if(i>=0)jump(i,false);return i>=0;},

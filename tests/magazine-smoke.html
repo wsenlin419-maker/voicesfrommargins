@@ -2,9 +2,9 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Magazine smoke test</title>
 <link rel="stylesheet" href="../assets/magazine.css">
 <style>:root{--blue:#003d5c;--dark:#151515;--subtle:#5f6872;--bg-alt:#f6f7f8;--bg-card:white}body{margin:0}.mm-mag-stage{width:calc(100% - 40px);box-sizing:border-box;margin:auto}</style></head><body>
-<div id="home-magazine-section"><div id="mm-mag-home-cover"></div><div id="mm-mag-home-title"></div><div id="mm-mag-home-subtitle"></div><div id="mm-mag-home-count"></div></div>
+<main><div id="home-magazine-section"><div id="mm-mag-home-cover"></div><div id="mm-mag-home-title"></div><div id="mm-mag-home-subtitle"></div><div id="mm-mag-home-count"></div></div>
 <div id="view-magazine" class="active"><h1 id="mm-mag-title"></h1><p id="mm-mag-subtitle"></p><div class="mm-mag-reader"><div class="mm-mag-toolbar"><button id="mm-mag-prev">Prev</button><button id="mm-mag-next">Next</button><button id="mm-mag-contents">Contents</button><span id="mm-mag-page-count"></span><button id="mm-mag-reading-toggle">Reading view</button><button id="mm-mag-print">Print</button></div><div id="mm-mag-stage" class="mm-mag-stage" tabindex="0"><div id="mm-mag-spread" class="mm-mag-spread"></div></div><div id="mm-mag-reading" hidden></div></div></div>
-<pre id="test-result">RUNNING</pre>
+</main><pre id="test-result">RUNNING</pre>
 <script>
 let currentLang='en';
 const words=Array.from({length:1000},(_,i)=>'token'+i).join(' ');
@@ -25,6 +25,7 @@ const assert=(x,m)=>{if(!x)throw Error(m);};
 try{
  for(let i=0;i<100&&!window.mmMagazine?.editorState?.().ready;i++)await pause(50);
  assert(window.mmMagazine.editorState().ready,'Settings did not load');
+ if(new URLSearchParams(location.search).has('magazine-studio'))assert(document.body.classList.contains('mm-mag-studio-preview'),'Studio canvas mode active');
  await pause(250);
  assert($('mm-mag-title').textContent==='Test Review','Cover title');
  assert($('mm-mag-home-count').textContent.includes('2 contributions'),'Home count');
@@ -66,12 +67,15 @@ try{
  currentLang='zh';window.mmMagazine.sync();await pause(250);
  assert($('mm-mag-reading').textContent.includes('Edited field article')&&!$('mm-mag-reading').textContent.includes('田野文章'),'Magazine stays English on site language change');
  const service=window.mmMagazine;
+ assert(service.version==='20261209-studio-pagination-v2','Correct reader version');
+ assert(service.previewAudit().every(a=>a.complete),'Current article text audit');
  for(const [layout,columns] of [['text','1'],['banner','2'],['split','3']]){
    articlesDB.a.coverUrl='https://example.com/fixture.jpg';
    service.previewSettings({title:'Regression',autoSync:false,order:['a'],includeVoices:false,overrides:{a:{layout,columns,titlePx:34,bodyPx:12,leading:1.6,columnGap:18,imagePx:120,imageWidth:25}}});
    await pause(180);
    const article=service.previewPages().filter(p=>p.articleId==='a');
    assert(article.length>1,'Long story must paginate for '+layout);
+   assert(service.previewAudit().find(a=>a.id==='a')?.complete,'Exact text audit passes for '+layout);
    const seen=new Map();
    for(const page of article){service.previewJump(page.number-1);for(const p of sp.querySelectorAll('[data-article-id="a"]')){seen.set(p.dataset.articlePart,[...p.querySelectorAll('.mm-mag-feature-column')].map(s=>s.textContent).join(' '));for(const slot of p.querySelectorAll('.mm-mag-feature-column')){assert(slot.scrollHeight<=slot.clientHeight+2||slot.classList.contains('mm-mag-overflow'),'No clipped content '+layout);assert(slot.getBoundingClientRect().bottom<=p.getBoundingClientRect().bottom+1,'Fixed page bounds');}}}
    const tokens=[...seen.values()].join(' ').match(/token\d+/g)||[];

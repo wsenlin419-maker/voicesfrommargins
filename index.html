@@ -2365,7 +2365,7 @@
                 <button data-target="view-writing" onclick="navigateTo('view-writing')" class="nav-item py-3" data-en="WRITING" data-zh="观点评论">WRITING</button>
                 <button data-target="view-field" onclick="navigateTo('view-field')" class="nav-item py-3" data-en="FIELD NOTES" data-zh="田野笔记">FIELD NOTES</button>
                 <button data-target="view-voices" onclick="navigateTo('view-voices')" class="nav-item py-3" data-en="VOICES ARCHIVE" data-zh="声音档案">VOICES ARCHIVE</button>
-                <button data-target="view-magazine" onclick="navigateTo('view-magazine')" class="nav-item py-3" data-en="MAGAZINE" data-zh="数字刊物">MAGAZINE</button>
+                <button data-target="view-magazine" onclick="navigateTo('view-magazine')" class="nav-item py-3">MAGAZINE</button>
                 <button data-target="view-blog" onclick="navigateTo('view-blog')" class="nav-item py-3" data-en="BLOG" data-zh="动态博客">BLOG</button>
                 <button data-target="view-downloads" onclick="navigateTo('view-downloads')" class="nav-item py-3" data-en="DOWNLOADS" data-zh="下载中心">DOWNLOADS</button>
                 <button data-target="view-about" onclick="navigateTo('view-about')" class="nav-item py-3" data-en="ABOUT US" data-zh="关于我们">ABOUT US</button>
@@ -2383,7 +2383,7 @@
         <button onclick="mobileNavTo('view-writing')" data-en="WRITING" data-zh="观点评论">WRITING</button>
         <button onclick="mobileNavTo('view-field')" data-en="FIELD NOTES" data-zh="田野笔记">FIELD NOTES</button>
         <button onclick="mobileNavTo('view-voices')" data-en="VOICES ARCHIVE" data-zh="声音档案">VOICES ARCHIVE</button>
-        <button onclick="mobileNavTo('view-magazine')" data-en="MAGAZINE" data-zh="数字刊物">MAGAZINE</button>
+        <button onclick="mobileNavTo('view-magazine')">MAGAZINE</button>
         <button onclick="mobileNavTo('view-blog')" data-en="BLOG" data-zh="动态博客">BLOG</button>
         <button onclick="mobileNavTo('view-downloads')" data-en="DOWNLOADS" data-zh="下载中心">DOWNLOADS</button>
         <button onclick="mobileNavTo('view-about')" data-en="ABOUT US" data-zh="关于我们">ABOUT US</button>
@@ -2438,11 +2438,11 @@
                 </div>
             </div>
             <!-- LIVING MAGAZINE -->
-            <section id="home-magazine-section" class="mm-mag-home py-16 md:py-24">
+            <section id="home-magazine-section" lang="en" class="mm-mag-home py-16 md:py-24">
                 <div class="max-w-7xl mx-auto px-6 lg:px-12">
                     <div class="home-section-head-with-action">
                         <div class="rand-section-heading">
-                            <div class="rand-eyebrow" data-en="Our Digital Magazine" data-zh="我们的数字刊物">Our Digital Magazine</div>
+                            <div class="rand-eyebrow">Our Digital Magazine</div>
                         </div>
                     </div>
                     <div class="mm-mag-feature">
@@ -2451,8 +2451,8 @@
                             <p id="mm-mag-home-count" class="mm-mag-kicker mb-4">Living Edition</p>
                             <h2 id="mm-mag-home-title" class="mb-4">The Margins Review</h2>
                             <p id="mm-mag-home-subtitle" class="mb-5">An interdisciplinary publication by Margins &amp; Meaning</p>
-                            <p class="mb-7" data-en="Research, commentary, field notes and voices brought together in an evolving digital edition." data-zh="汇集学术研究、观点评论、田野笔记与声音档案的动态数字刊物。">Research, commentary, field notes and voices brought together in an evolving digital edition.</p>
-                            <button type="button" onclick="navigateTo('view-magazine')" class="rand-button secondary"><span data-en="Read the Magazine" data-zh="阅读刊物">Read the Magazine</span> <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
+                            <p class="mb-7">Research, commentary, field notes and voices brought together in an evolving digital edition.</p>
+                            <button type="button" onclick="navigateTo('view-magazine')" class="rand-button secondary"><span>Read the Magazine</span> <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
                         </div>
                     </div>
                 </div>
@@ -2518,10 +2518,10 @@
         </div>
 
         <!-- ===== VIEW: MAGAZINE ===== -->
-        <div id="view-magazine" class="page-view pb-24">
+        <div id="view-magazine" lang="en" class="page-view pb-24">
             <div class="page-header py-28 px-6 lg:px-12 mb-12 md:mb-20">
                 <div class="max-w-5xl mx-auto">
-                    <div class="rand-eyebrow mb-4" data-en="Magazine / Living Edition" data-zh="数字刊物 / 动态版">Magazine / Living Edition</div>
+                    <div class="rand-eyebrow mb-4">Magazine / Living Edition</div>
                     <h2 id="mm-mag-title" class="font-serif text-5xl md:text-7xl font-light text-pew-dark">The Margins Review</h2>
                     <p id="mm-mag-subtitle" class="font-serif text-xl mt-5">An interdisciplinary publication by Margins &amp; Meaning</p>
                 </div>
@@ -2530,9 +2530,9 @@
                 <div class="mm-mag-reader">
                     <div class="mm-mag-toolbar">
                         <div class="mm-mag-tools">
-                            <button id="mm-mag-contents" type="button" data-en="Contents" data-zh="目录">Contents</button>
-                            <button id="mm-mag-thumbnails" type="button" aria-expanded="false" data-en="Pages" data-zh="页面">Pages</button>
-                            <button id="mm-mag-search-toggle" type="button" aria-expanded="false" data-en="Search" data-zh="搜索">Search</button>
+                            <button id="mm-mag-contents" type="button">Contents</button>
+                            <button id="mm-mag-thumbnails" type="button" aria-expanded="false">Pages</button>
+                            <button id="mm-mag-search-toggle" type="button" aria-expanded="false">Search</button>
                         </div>
                         <div class="mm-mag-navigation">
                             <button id="mm-mag-prev" type="button" aria-label="Previous page" disabled>←</button>
@@ -2544,10 +2544,10 @@
                             <button id="mm-mag-zoom-out" type="button" aria-label="Zoom out">−</button>
                             <button id="mm-mag-zoom-reset" type="button" aria-label="Reset zoom">100%</button>
                             <button id="mm-mag-zoom-in" type="button" aria-label="Zoom in">+</button>
-                            <button id="mm-mag-fullscreen" type="button" data-en="Full screen" data-zh="全屏">Full screen</button>
+                            <button id="mm-mag-fullscreen" type="button">Full screen</button>
                             <button id="mm-mag-reading-toggle" type="button">Reading view</button>
                         </div>
-                        <button id="mm-mag-print" type="button" data-en="Print / Save PDF" data-zh="打印 / 保存 PDF">Print / Save PDF</button>
+                        <button id="mm-mag-print" type="button">Print / Save PDF</button>
                     </div>
                     <aside id="mm-mag-panel" class="mm-mag-panel" hidden>
                         <div class="mm-mag-panel-head"><h3 id="mm-mag-panel-title">Page thumbnails</h3><button id="mm-mag-panel-close" type="button" aria-label="Close panel">×</button></div>
@@ -2558,7 +2558,7 @@
                         <div id="mm-mag-spread" class="mm-mag-spread"></div>
                     </div>
                     <div id="mm-mag-reading" class="mm-mag-reading" hidden></div>
-                    <p class="font-serif text-sm mt-5 text-center" data-en="The living edition reflects the website's published content. Page numbers may change as new contributions appear." data-zh="动态版与网站已发布内容同步，新增内容后页码可能变化。">The living edition reflects the website's published content. Page numbers may change as new contributions appear.</p>
+                    <p class="font-serif text-sm mt-5 text-center">The living edition reflects the website's published content. Page numbers may change as new contributions appear.</p>
                 </div>
             </div>
         </div>
@@ -2968,7 +2968,7 @@
                     <li><a href="#" onclick="navigateTo('view-research')" class="hover:text-white transition-colors" data-en="Research Briefs" data-zh="研究简报">Research Briefs</a></li>
                     <li><a href="#" onclick="navigateTo('view-writing')" class="hover:text-white transition-colors" data-en="Writing & Opinion" data-zh="学术评论与观点">Writing & Opinion</a></li>
                     <li><a href="#" onclick="navigateTo('view-field')" class="hover:text-white transition-colors" data-en="Field Notes" data-zh="田野笔记">Field Notes</a></li>
-                    <li><a href="#" onclick="navigateTo('view-magazine')" class="hover:text-white transition-colors" data-en="Magazine" data-zh="数字刊物">Magazine</a></li>
+                    <li><a href="#" onclick="navigateTo('view-magazine')" class="hover:text-white transition-colors">Magazine</a></li>
                     <li><a href="#" onclick="navigateTo('view-voices')" class="hover:text-white transition-colors" data-en="Voices Archive" data-zh="边缘声音档案库">Voices Archive</a></li>
                     <li><a href="#" onclick="navigateTo('view-blog')" class="hover:text-white transition-colors" data-en="Blog & Updates" data-zh="动态博客">Blog & Updates</a></li>
                 </ul>

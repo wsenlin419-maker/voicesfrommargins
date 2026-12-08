@@ -1,7 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Gupter:wght@400;700&family=Inter:wght@700&display=swap");
 
 /* Magazine only: inherits the existing site palette and type system. */
-.mm-mag-home { border-top:1px solid #d1d5db; border-bottom:1px solid #d1d5db; background:var(--bg-alt); }
+.mm-mag-home { border-top:1px solid #d1d5db; border-bottom:1px solid #d1d5db; background:var(--bg,#fff); }
 .mm-mag-feature { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.55fr); gap:clamp(2rem,6vw,6rem); align-items:center; }
 .mm-mag-mini { max-width:238px; aspect-ratio: 7/10; margin:auto; padding:24px; background:var(--mm-mag-accent,#003d5c); color:#fff; box-shadow:8px 10px 0 #d1d5db; display:flex; flex-direction:column; justify-content:space-between; position:relative; overflow:hidden; }
 .mm-mag-mini::after { content:""; position:absolute; inset:12px; border:1px solid #ffffff70; pointer-events:none; }
@@ -137,8 +137,7 @@
 /* Reference edition: illustrated, full-bleed cover; white editorial paper;
    olive/charcoal headlines, generous margins and measured three-column type. */
 #view-magazine,.mm-mag-home{--mm-ink:#373b32;--mm-text:#414141;--mm-olive:#8d9581;--mm-rule:#e7e7e5;--mm-serif:"Gupter",Georgia,serif}
-#view-magazine .page-header{background:#f6f6f4}
-#view-magazine .page-header h2,.mm-mag-home h2{font-family:"Gupter",Georgia,serif;color:var(--dark)}
+.mm-mag-home h2{font-family:"Gupter",Georgia,serif;color:var(--dark)}
 .mm-mag-stage{background:#e4e5e4}
 .mm-mag-page{width:420px;height:594px;background:#fff;color:#414141;padding:26px 27px 20px;font:400 8.2px/1.45 "Gupter",Georgia,serif;box-shadow:0 2px 7px #00000018}
 .mm-mag-page .mm-mag-running{display:none}
@@ -203,7 +202,6 @@
 .mm-mag-reading-article{font-family:"Gupter",Georgia,serif}
 .mm-mag-reading-article .mm-mag-kicker{color:#7a826f}
 .mm-mag-home p.mm-mag-kicker{color:#707963}
-.dark #view-magazine .page-header{background:var(--bg-alt)}
 @media print{#view-magazine.active .mm-mag-reading-article{font-family:"Gupter",Georgia,serif}}
 
 /* Numbered contents rows mirror the reference's category/title/page hierarchy. */
@@ -259,7 +257,7 @@
     font-family:"Gupter",Georgia,serif;
     font-weight:400;
 }
-#view-magazine .page-header h2,.mm-mag-home h2,.mm-mag-editorial-cover .mm-mag-cover-masthead,
+.mm-mag-home h2,.mm-mag-editorial-cover .mm-mag-cover-masthead,
 .mm-mag-editorial-cover .mm-mag-cover-publisher,.mm-mag-page .mm-mag-body h2,
 .mm-mag-feature-page .mm-mag-feature-heading h2.mm-mag-feature-title,
 .mm-mag-feature-page .mm-mag-feature-heading h2.mm-mag-feature-cont-title,
@@ -277,7 +275,7 @@
     font-family:"Inter",Arial,sans-serif;
     font-weight:700;
 }
-#view-magazine .page-header p,.mm-mag-page .mm-mag-feature-deck,.mm-mag-body .mm-mag-deck {
+.mm-mag-page .mm-mag-feature-deck,.mm-mag-body .mm-mag-deck {
     font-family:"Gupter",Georgia,serif;
     font-weight:400;
 }
@@ -323,5 +321,13 @@ body.mm-mag-studio-preview .mm-mag-reader>p{display:none!important}
 
 /* Match the site's standard page background, including the public reader canvas.
    The separate editor keeps its own workspace styling; dark mode follows the site. */
-#home-magazine-section,#view-magazine,#view-magazine .page-header,#view-magazine .mm-mag-stage{background:var(--bg,#fff)}
-.dark #view-magazine .page-header,.dark #view-magazine .mm-mag-stage{background:var(--bg)}
+#home-magazine-section,#view-magazine,#view-magazine .mm-mag-stage{background:var(--bg,#fff)}
+.dark #view-magazine .mm-mag-stage{background:var(--bg)}
+
+/* Public page heading inherits the shared Voices Archive header styles.
+   Keep its height aligned with Voices without reintroducing the removed subtitle. */
+@media screen {
+  #view-magazine .page-header{padding-bottom:calc(7rem + 1.625rem)}
+  #home-magazine-section{background-color:#fff}
+  html.dark #home-magazine-section{background-color:var(--bg)}
+}

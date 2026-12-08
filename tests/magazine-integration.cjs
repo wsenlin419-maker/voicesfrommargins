@@ -40,7 +40,14 @@ async function test(){
    await p.waitForFunction(()=>document.querySelector('#view-magazine.active #mm-mag-spread .mm-mag-cover'));
    assert.equal(await p.locator('#mm-mag-home-subtitle,#mm-mag-subtitle').count(),0,'Redundant publication subtitle removed');
    assert.ok(!(await p.locator('#view-magazine .page-header').textContent()).includes('Magazine / Living Edition'),'Redundant page eyebrow removed');
-   for(const selector of ['#home-magazine-section','#view-magazine','#view-magazine .page-header','#mm-mag-stage']){
+   const sharedHeader=await p.evaluate(()=>{
+     const describe=id=>{const header=document.querySelector(id+' .page-header'),title=header.querySelector('h2'),s=getComputedStyle(header),h=getComputedStyle(title);return {background:s.backgroundImage,border:s.borderBottom,margin:s.marginBottom,padding:s.paddingTop,font:h.fontFamily,weight:h.fontWeight,size:h.fontSize,line:h.lineHeight};};
+     const magazine=document.querySelector('#home-magazine-section'),maps=document.querySelector('#map-section');
+     return {magazine:describe('#view-magazine'),voices:describe('#view-voices'),magazineBeforeMaps:!!(magazine.compareDocumentPosition(maps)&Node.DOCUMENT_POSITION_FOLLOWING)};
+   });
+   assert.deepEqual(sharedHeader.magazine,sharedHeader.voices,'Magazine inherits Voices Archive header styling');
+   assert.ok(sharedHeader.magazineBeforeMaps,'Home magazine precedes both maps');
+   for(const selector of ['#home-magazine-section','#view-magazine','#mm-mag-stage']){
      assert.equal(await p.locator(selector).evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)','White public magazine background: '+selector);
    }
    assert.equal(await p.locator('#mm-mag-title').textContent(),'Integration Review');

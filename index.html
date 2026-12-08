@@ -2273,7 +2273,7 @@
     </style>
     <script src="https://cdn.bootcdn.net/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <link rel="stylesheet" href="assets/magazine.css">
+    <link rel="stylesheet" href="assets/magazine.css?v=20261208-header">
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col relative">
 
@@ -2424,19 +2424,6 @@
                 </div>
             </section>
 
-            <!-- INTERACTIVE MAPS -->
-            <div id="map-section" class="py-20 md:py-24">
-                <div class="max-w-7xl mx-auto px-6 lg:px-12">
-                    <div class="rand-section-heading reveal">
-                        <div class="rand-eyebrow" data-en="Language & Ethnicity Map" data-zh="语言与民族地图">Language & Ethnicity Map</div>
-                    </div>
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 reveal">
-                        <div><div class="map-col-title" data-en="Dialect Regions" data-zh="方言区域">Dialect Regions</div><div style="position:relative;"><div id="map-dialect" class="map-box"></div><div id="legend-dialect" class="map-legend-row" style="position:absolute;bottom:8px;left:8px;margin-top:0;background:rgba(255,255,255,0.88);padding:6px 10px;border-radius:3px;z-index:5;"></div></div></div>
-                        <div><div class="map-col-title" data-en="Ethnic Minorities" data-zh="少数民族">Ethnic Minorities</div><div style="position:relative;"><div id="map-ethnic" class="map-box"></div><div id="legend-ethnic" class="map-legend-row" style="position:absolute;bottom:8px;right:8px;margin-top:0;background:rgba(255,255,255,0.88);padding:6px 10px;border-radius:3px;z-index:5;"></div></div></div>
-                    </div>
-                    <p class="text-[12px] text-gray-400 mt-10 font-sans text-center reveal" data-en="Hover over regions for details." data-zh="悬停区域查看详情。"></p>
-                </div>
-            </div>
             <!-- LIVING MAGAZINE -->
             <section id="home-magazine-section" lang="en" class="mm-mag-home py-16 md:py-24">
                 <div class="max-w-7xl mx-auto px-6 lg:px-12">
@@ -2457,6 +2444,19 @@
                 </div>
             </section>
 
+            <!-- INTERACTIVE MAPS -->
+            <div id="map-section" class="py-20 md:py-24">
+                <div class="max-w-7xl mx-auto px-6 lg:px-12">
+                    <div class="rand-section-heading reveal">
+                        <div class="rand-eyebrow" data-en="Language & Ethnicity Map" data-zh="语言与民族地图">Language & Ethnicity Map</div>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 reveal">
+                        <div><div class="map-col-title" data-en="Dialect Regions" data-zh="方言区域">Dialect Regions</div><div style="position:relative;"><div id="map-dialect" class="map-box"></div><div id="legend-dialect" class="map-legend-row" style="position:absolute;bottom:8px;left:8px;margin-top:0;background:rgba(255,255,255,0.88);padding:6px 10px;border-radius:3px;z-index:5;"></div></div></div>
+                        <div><div class="map-col-title" data-en="Ethnic Minorities" data-zh="少数民族">Ethnic Minorities</div><div style="position:relative;"><div id="map-ethnic" class="map-box"></div><div id="legend-ethnic" class="map-legend-row" style="position:absolute;bottom:8px;right:8px;margin-top:0;background:rgba(255,255,255,0.88);padding:6px 10px;border-radius:3px;z-index:5;"></div></div></div>
+                    </div>
+                    <p class="text-[12px] text-gray-400 mt-10 font-sans text-center reveal" data-en="Hover over regions for details." data-zh="悬停区域查看详情。"></p>
+                </div>
+            </div>
 <!-- RECENT BLOG PREVIEW -->
             <div class="max-w-7xl mx-auto px-6 lg:px-12 py-20 md:py-24">
                 <div class="home-section-head-with-action reveal">
@@ -2518,9 +2518,9 @@
 
         <!-- ===== VIEW: MAGAZINE ===== -->
         <div id="view-magazine" lang="en" class="page-view pb-24">
-            <div class="page-header py-28 px-6 lg:px-12 mb-12 md:mb-20">
+            <div class="page-header py-28 px-6 lg:px-12 mb-20">
                 <div class="max-w-5xl mx-auto">
-                    <h2 id="mm-mag-title" class="font-serif text-5xl md:text-7xl font-light text-pew-dark">The Margins Review</h2>
+                    <h2 id="mm-mag-title" class="font-serif text-5xl md:text-7xl font-light text-pew-dark mb-3">The Margins Review</h2>
                 </div>
             </div>
             <div class="max-w-7xl mx-auto px-6 lg:px-12">

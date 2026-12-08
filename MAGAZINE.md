@@ -17,3 +17,7 @@ Create a content type ID `magazineSettings` with a JSON Object field ID `configu
 ## Scope and limits
 
 The reader paginates paragraphs using measured text boundaries while preserving inline formatting, with desktop spreads and mobile single pages. Very large indivisible blocks (tables, images, lists) can scroll within the paper page; the original article is always available. Navigation includes a hinged-leaf transition and mobile swipes, not a complete physical 3D flip simulation. Print / Save PDF uses the browser's continuous reading layout, not an immutable fixed-layout reproduction. Voice archive entries include public metadata and notes, with links to their full entries. Content refresh follows the website's existing CMS requests, so the edition updates on loading/reloading, not via a realtime push subscription. The live edition is not an immutable issue archive. Archived issue snapshots and full browser validation are follow-up work. Test before merging.
+
+## Reader navigation
+
+The magazine also provides page thumbnail previews (compact HTML miniatures, not screenshot reproductions), page text search, page-number jumping, 100–200% zoom, and fullscreen where supported (an expanded reader fallback otherwise). These controls are scoped to the magazine. The design references general digital flipbook interaction patterns; no third-party template or template artwork is embedded.

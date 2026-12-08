@@ -331,3 +331,22 @@ body.mm-mag-studio-preview .mm-mag-reader>p{display:none!important}
   #home-magazine-section{background-color:#fff}
   html.dark #home-magazine-section{background-color:var(--bg)}
 }
+
+/* Adaptive edition: headline occupies its own measured space, never overlays a photograph. */
+.mm-mag-feature-page .mm-mag-feature-heading{position:relative!important;inset:auto!important;background:none!important;flex:none;padding:0 0 10px;pointer-events:auto}
+.mm-mag-feature-page .mm-mag-feature-heading .mm-mag-feature-kicker{font-size:12px;line-height:1.15}
+.mm-mag-feature-page .mm-mag-feature-heading h2.mm-mag-feature-title{line-height:1.02;text-shadow:none!important}
+.mm-mag-feature-grid.mm-mag-adaptive-grid{grid-template-columns:repeat(var(--mm-columns,2),minmax(0,1fr));grid-template-rows:minmax(0,1fr);align-items:start;gap:12px}
+.mm-mag-adaptive-grid .mm-mag-feature-column{grid-area:auto!important;padding-top:0!important;height:100%;max-height:100%;font-size:var(--mm-body-size,9px);line-height:1.46}
+.mm-mag-adaptive-grid.adaptive-photo{grid-template-rows:var(--mm-image-height,155px) minmax(0,1fr)}
+.mm-mag-feature-page .mm-mag-body .mm-mag-adaptive-grid .mm-mag-feature-image{grid-area:auto;grid-column:1/-1;height:100%;width:100%;filter:none;background:#f1f1ee}
+.mm-mag-adaptive-grid.adaptive-split{grid-template-rows:minmax(0,1fr);grid-template-columns:repeat(calc(var(--mm-columns,2) + 1),minmax(0,1fr))}
+.mm-mag-feature-page .mm-mag-body .mm-mag-adaptive-grid.adaptive-split .mm-mag-feature-image{grid-column:1;grid-row:1;max-height:var(--mm-image-height,235px)}
+.mm-mag-feature-column :is(h1,h2,h3,h4,h5,h6){font-size:1.25em!important;line-height:1.18!important;overflow-wrap:anywhere}
+.mm-mag-contents-page .mm-mag-section-row{display:block;padding:12px 0}
+.mm-mag-section-link{display:grid;width:100%;grid-template-columns:32px 1fr auto;gap:8px;text-align:left;align-items:center;background:none;border:0;color:#414141}
+.mm-mag-section-link .mm-mag-toc-category{font-size:18px!important;letter-spacing:.02em}
+.mm-mag-section-link .mm-mag-toc-page{font-size:12px!important}
+.mm-mag-section-count{display:block;padding-left:40px;color:#73776c;font-size:10px}
+.mm-mag-editorial-cover .mm-mag-cover-art,.mm-mag-page .mm-mag-body .mm-mag-contents-image{filter:none}
+.mm-mag-editorial-cover .mm-mag-cover-art[hidden],.mm-mag-contents-image[hidden]{display:none!important}

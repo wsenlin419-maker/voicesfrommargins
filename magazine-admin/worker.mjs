@@ -7,15 +7,18 @@ const keys=(v,allowed)=>Object.keys(v).every(k=>allowed.includes(k));
 const id=v=>text(v,256)&&v.length>0&&!['__proto__','prototype','constructor'].includes(v);
 const https=v=>v===''||(text(v,4096)&&(()=>{try{return new URL(v).protocol==='https:';}catch{return false;}})());
 function validConfig(c){
- if(!object(c)||!keys(c,['title','issue','subtitle','coverImage','contentsImage','volume','number','date','accent','autoSync','includeVoices','order','exclude','overrides','editorial']))return false;
+ if(!object(c)||!keys(c,['title','issue','subtitle','coverImage','contentsImage','volume','number','date','accent','autoSync','includeVoices','order','exclude','overrides','editorial','coverFit','coverPosition','contentsFit','contentsPosition','contentsHeight']))return false;
  if(!text(c.title,200)||!c.title.trim()||!text(c.issue,200)||!c.issue.trim())return false;
  for(const k of ['subtitle','volume','number','date'])if(c[k]!==undefined&&!text(c[k]))return false;
  if(c.editorial!==undefined&&!text(c.editorial,65536))return false;
  for(const k of ['coverImage','contentsImage'])if(c[k]!==undefined&&!https(c[k]))return false;
  if(!/^#[0-9a-f]{6}$/i.test(c.accent)||typeof c.autoSync!=='boolean'||typeof c.includeVoices!=='boolean')return false;
  for(const k of ['order','exclude'])if(!Array.isArray(c[k])||c[k].length>2000||!c[k].every(id)||new Set(c[k]).size!==c[k].length)return false;
+ for(const k of ['coverFit','contentsFit'])if(c[k]!==undefined&&!['cover','contain',''].includes(c[k]))return false;
+ for(const k of ['coverPosition','contentsPosition'])if(c[k]!==undefined&&!['center','top','bottom','left','right',''].includes(c[k]))return false;
+ if(c.contentsHeight!==undefined&&!['small','medium','large',''].includes(c.contentsHeight))return false;
  if(!object(c.overrides)||Object.keys(c.overrides).length>2000)return false;
- return Object.entries(c.overrides).every(([k,o])=>id(k)&&object(o)&&keys(o,['title','excerpt','coverImage','layout','headlinePrefix','headlineDisplay'])&&Object.entries(o).every(([k,v])=>k==='coverImage'?https(v):k==='layout'?['','text','photo'].includes(v):text(v,16384)));
+ return Object.entries(c.overrides).every(([k,o])=>id(k)&&object(o)&&keys(o,['title','excerpt','coverImage','layout','headlinePrefix','headlineDisplay','section','columns','titleSize','bodySize','imageSize','imageFit','imagePosition'])&&Object.entries(o).every(([k,v])=>k==='coverImage'?https(v):k==='layout'?['','auto','text','photo','feature','banner','split'].includes(v):k==='section'?['','Research','Writing','Field Notes','Blog'].includes(v):k==='columns'?['','1','2','3'].includes(v):['titleSize','bodySize','imageSize'].includes(k)?['','small','large'].includes(v):k==='imageFit'?['','cover','contain'].includes(v):k==='imagePosition'?['','center','top','bottom','left','right'].includes(v):text(v,16384)));
 }
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY'}});}
 function error(status,message){return Object.assign(new Error(message),{status});}
@@ -58,7 +61,7 @@ function inspect(entry,env){
  if(!object(config)||!Number.isInteger(entry.sys.version))throw error(503,'Magazine configuration or locale not found.');
  return {configuration:config,version:entry.sys.version,hasUnpublishedChanges:entry.sys.version!==entry.sys.publishedVersion+1};
 }
-async function handle(request,env,studio,fetcher=(input,init)=>globalThis.fetch(input,init),ctx){
+async function handle(request,env,studio,fetcher=(input,init)=>globalThis.fetch(input,init),ctx,bundle={}){
  let stage='request';
  try{
   const url=new URL(request.url);
@@ -88,6 +91,38 @@ async function handle(request,env,studio,fetcher=(input,init)=>globalThis.fetch(
    const state=inspect(await cma(env,fetcher),env);
    return json({email,...state});
   }
+  if(url.pathname==='/api/upload-image'){
+   if(request.method!=='POST'||request.headers.get('Origin')!==url.origin||request.headers.get('X-Magazine-Publish')!=='1')return json({error:'Invalid upload request.'},403);
+   const mime=request.headers.get('Content-Type'),extensions={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'},ext=extensions[mime],max=5*1024*1024;
+   if(!ext||Number(request.headers.get('Content-Length')||0)>max)return json({error:'Choose JPEG, PNG or WebP up to 5 MB.'},400);
+   const reader=request.body?.getReader();if(!reader)return json({error:'No image supplied.'},400);
+   let size=0;const chunks=[];while(true){const {value,done}=await reader.read();if(done)break;size+=value.byteLength;if(size>max){await reader.cancel();return json({error:'Image exceeds 5 MB.'},413);}chunks.push(value);}
+   const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
+   const sig=(a,b)=>a.every((x,i)=>bytes[b+i]===x),valid=mime==='image/jpeg'?sig([255,216,255],0):mime==='image/png'?sig([137,80,78,71,13,10,26,10],0):sig([82,73,70,70],0)&&sig([87,69,66,80],8);
+   if(!valid)return json({error:'The selected file is not a valid supported image.'},400);
+   cmsBase(env);const token=env.CONTENTFUL_MANAGEMENT_TOKEN.trim(),space=encodeURIComponent(env.CONTENTFUL_SPACE_ID),locale=env.CONTENTFUL_LOCALE,assets='https://api.contentful.com/spaces/'+space+'/environments/'+encodeURIComponent(env.CONTENTFUL_ENVIRONMENT)+'/assets';
+   async function assetRequest(target,method,body,version,binary=false){
+    const headers={Authorization:'Bearer '+token,'Content-Type':binary?'application/octet-stream':'application/vnd.contentful.management.v1+json'};
+    if(version!==undefined)headers['X-Contentful-Version']=String(version);
+    const r=await fetcher(target,{method,headers,redirect:'manual',...(body!==undefined?{body:binary?body:JSON.stringify(body)}:{})});
+    if(!r.ok)throw error(502,'Contentful image upload step failed (HTTP '+r.status+'). Check Media permissions.');
+    return r.status===204||r.status===202?null:r.json();
+   }
+   stage='image upload';
+   const upload=await assetRequest('https://upload.contentful.com/spaces/'+space+'/uploads','POST',bytes,undefined,true);
+   if(!id(upload?.sys?.id))throw error(502,'Upload was not confirmed.');
+   const name='magazine-'+crypto.randomUUID()+'.'+ext;
+   let asset=await assetRequest(assets,'POST',{fields:{title:{[locale]:name},file:{[locale]:{contentType:mime,fileName:name,uploadFrom:{sys:{type:'Link',linkType:'Upload',id:upload.sys.id}}}}}});
+   if(!id(asset?.sys?.id))throw error(502,'Media asset creation not confirmed.');
+   const path=assets+'/'+encodeURIComponent(asset.sys.id);
+   await assetRequest(path+'/files/'+encodeURIComponent(locale)+'/process','PUT');
+   for(let i=0;i<12;i++){asset=await assetRequest(path,'GET');if(asset.fields?.file?.[locale]?.url)break;await new Promise(r=>setTimeout(r,1000));}
+   if(!asset.fields?.file?.[locale]?.url)throw error(502,'Image processing is incomplete. Check the new asset in Contentful Media.');
+   asset=await assetRequest(path+'/published','PUT',undefined,asset.sys.version);
+   const raw=asset?.fields?.file?.[locale]?.url,src=typeof raw==='string'?(raw.startsWith('//')?'https:'+raw:raw):'';
+   if(!src||!https(src))throw error(502,'Published media URL not confirmed. Check Contentful Media.');
+   return json({url:src});
+  }
   if(url.pathname==='/api/publish'){
    if(request.method!=='POST')return json({error:'POST required.'},405);
    if(request.headers.get('Origin')!==url.origin||request.headers.get('X-Magazine-Publish')!=='1'||!request.headers.get('Content-Type')?.startsWith('application/json'))return json({error:'Invalid request origin.'},403);
@@ -113,6 +148,8 @@ async function handle(request,env,studio,fetcher=(input,init)=>globalThis.fetch(
   if(request.method!=='GET'&&request.method!=='HEAD')return json({error:'Method not allowed.'},405);
   if(url.pathname==='/'&&!url.searchParams.has('magazine-preview'))return Response.redirect(new URL('/magazine-studio.html',url),302);
   if(url.pathname==='/magazine-studio.html')return new Response(studio,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'SAMEORIGIN'}});
+  if(url.pathname==='/assets/magazine.js'&&bundle.reader)return new Response(bundle.reader,{headers:{'Content-Type':'application/javascript; charset=utf-8','Cache-Control':'no-store'}});
+  if(url.pathname==='/assets/magazine.css'&&bundle.styles)return new Response(bundle.styles,{headers:{'Content-Type':'text/css; charset=utf-8','Cache-Control':'no-store'}});
   // The actual live reader runs in the same-origin iframe. Only known site
   // assets are proxied; no user credentials or upstream API secrets forwarded.
   if(!(url.pathname==='/'||url.pathname==='/index.html'||/^\/assets\/[a-zA-Z0-9_./-]+$/.test(url.pathname)||/^\/favicon(?:-[0-9]+)?\.(png|ico)$/.test(url.pathname)))return json({error:'Not found.'},404);

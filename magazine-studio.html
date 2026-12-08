@@ -47,8 +47,8 @@ button.primary{background:#373b32;border-color:#373b32}
 <label for="title">Magazine title</label><input id="title">
 <label for="issue">Issue name or number</label><input id="issue">
 <label for="subtitle-en">Subtitle</label><input id="subtitle-en">
-<label for="cover">Cover image URL (HTTPS)</label><div class="inline-field"><input id="cover" type="url"><button id="pick-cover" type="button">Use article image</button></div><img id="cover-thumb" class="asset-preview" alt="Cover image preview" hidden>
-<label for="contents-image">Contents banner image URL (HTTPS)</label><div class="inline-field"><input id="contents-image" type="url"><button id="pick-contents" type="button">Use article image</button></div><img id="contents-thumb" class="asset-preview" alt="Contents image preview" hidden><label for="artwork">Published article artwork</label><select id="artwork"><option value="">Select a published article image</option></select><p class="hint">Uses an existing public article image. You may also paste your own HTTPS image URL.</p>
+<label for="cover">Cover image URL (HTTPS)</label><div class="inline-field"><input id="cover" type="url"><button id="pick-cover" type="button">Use article image</button></div><input id="cover-file" type="file" accept="image/jpeg,image/png,image/webp" hidden><button type="button" id="upload-cover">Upload local image</button><label>Cover image crop</label><select id="cover-fit"><option value="cover">Fill</option><option value="contain">Fit entire image</option></select><select id="cover-position"><option>center</option><option>top</option><option>bottom</option><option>left</option><option>right</option></select><img id="cover-thumb" class="asset-preview" alt="Cover image preview" hidden>
+<label for="contents-image">Contents banner image URL (HTTPS)</label><div class="inline-field"><input id="contents-image" type="url"><button id="pick-contents" type="button">Use article image</button></div><input id="contents-file" type="file" accept="image/jpeg,image/png,image/webp" hidden><button type="button" id="upload-contents">Upload local image</button><label>Contents image crop &amp; height</label><select id="contents-fit"><option value="cover">Fill</option><option value="contain">Fit entire image</option></select><select id="contents-position"><option>center</option><option>top</option><option>bottom</option><option>left</option><option>right</option></select><select id="contents-height"><option value="medium">Medium</option><option value="small">Small</option><option value="large">Large</option></select><img id="contents-thumb" class="asset-preview" alt="Contents image preview" hidden><label for="artwork">Published article artwork</label><select id="artwork"><option value="">Select a published article image</option></select><p class="hint">Uses an existing public article image. You may also paste your own HTTPS image URL.</p>
 <label for="volume">Volume (optional)</label><input id="volume" placeholder="Vol. 1">
 <label for="number">Number (optional)</label><input id="number" placeholder="No. 1">
 <label for="date">Cover date (optional)</label><input id="date" placeholder="December 2026">
@@ -61,7 +61,7 @@ button.primary{background:#373b32;border-color:#373b32}
 </section>
 <section>
 <div class="kicker">03 / Contents</div><h2>Article selection</h2>
-<p class="hint">Use ↑ / ↓ to set the selected order. Expand Edit to change the magazine-only title, excerpt, image or layout. The website's original articles are not edited.</p>
+<p class="hint">Sections are fixed: Research, Writing, Field Notes, Blog. Use ↑ / ↓ to reorder within a section. Expand Edit to change the magazine-only title, excerpt, image or layout. The website's original articles are not edited.</p>
 <label for="search">Find a contribution</label><input id="search" placeholder="Title, section or slug">
 <p id="entry-count" class="hint count"></p><div id="entries"></div>
 </section>
@@ -78,7 +78,7 @@ button.primary{background:#373b32;border-color:#373b32}
 (function(){
 'use strict';
 const $=id=>document.getElementById(id), status=message=>$('status').textContent=message;
-const base={title:'The Margins Review',issue:'Living Edition',subtitle:'',coverImage:'',contentsImage:'',volume:'',number:'',date:'',accent:'#8d9581',autoSync:true,includeVoices:true,order:[],exclude:[],overrides:{},editorial:''};
+const base={coverFit:'cover',coverPosition:'center',contentsFit:'cover',contentsPosition:'center',contentsHeight:'medium',title:'The Margins Review',issue:'Living Edition',subtitle:'',coverImage:'',contentsImage:'',volume:'',number:'',date:'',accent:'#8d9581',autoSync:true,includeVoices:true,order:[],exclude:[],overrides:{},editorial:''};
 let draft=JSON.parse(JSON.stringify(base)),entries=[],loaded=false,edited=false,opened=new Set(),previewTimer=null,lastPages="",lastAssets="";
 const copy=x=>JSON.parse(JSON.stringify(x));
 const str=x=>typeof x==='string'?x:'';
@@ -90,15 +90,17 @@ if(!x||typeof x!=='object'||Array.isArray(x))throw Error('Settings must be a JSO
 return {...copy(base),...x,subtitle:lang(x.subtitle,'en'),editorial:lang(x.editorial,'en'),order:Array.isArray(x.order)?x.order.filter(v=>typeof v==='string'):[],exclude:Array.isArray(x.exclude)?x.exclude.filter(v=>typeof v==='string'):[],overrides:x.overrides&&typeof x.overrides==='object'&&!Array.isArray(x.overrides)?x.overrides:{},accent:/^#[0-9a-f]{6}$/i.test(x.accent||'')?x.accent:base.accent};
 }
 function writeForm(){
-for(const [id,val] of Object.entries({title:draft.title,issue:draft.issue,'subtitle-en':draft.subtitle,cover:draft.coverImage,'contents-image':draft.contentsImage,volume:draft.volume,number:draft.number,date:draft.date,accent:draft.accent,'editor-en':draft.editorial}))$(id).value=str(val);
+for(const [id,val] of Object.entries({'cover-fit':draft.coverFit,'cover-position':draft.coverPosition,'contents-fit':draft.contentsFit,'contents-position':draft.contentsPosition,'contents-height':draft.contentsHeight,title:draft.title,issue:draft.issue,'subtitle-en':draft.subtitle,cover:draft.coverImage,'contents-image':draft.contentsImage,volume:draft.volume,number:draft.number,date:draft.date,accent:draft.accent,'editor-en':draft.editorial}))$(id).value=str(val);
 $('auto').checked=draft.autoSync!==false;$('voices').checked=draft.includeVoices!==false;renderEntries();updateJSON();updateArtwork();
 }
 function readForm(){
-draft={...draft,title:$('title').value.trim(),issue:$('issue').value.trim(),subtitle:$('subtitle-en').value,editorial:$('editor-en').value,coverImage:$('cover').value.trim(),contentsImage:$('contents-image').value.trim(),volume:$('volume').value.trim(),number:$('number').value.trim(),date:$('date').value.trim(),accent:$('accent').value,autoSync:$('auto').checked,includeVoices:$('voices').checked};return draft;
+draft={...draft,coverFit:$('cover-fit').value,coverPosition:$('cover-position').value,contentsFit:$('contents-fit').value,contentsPosition:$('contents-position').value,contentsHeight:$('contents-height').value,title:$('title').value.trim(),issue:$('issue').value.trim(),subtitle:$('subtitle-en').value,editorial:$('editor-en').value,coverImage:$('cover').value.trim(),contentsImage:$('contents-image').value.trim(),volume:$('volume').value.trim(),number:$('number').value.trim(),date:$('date').value.trim(),accent:$('accent').value,autoSync:$('auto').checked,includeVoices:$('voices').checked};return draft;
 }
 function updateJSON(){$('advanced').value=JSON.stringify(draft,null,2);}
 function dirty(){edited=true;readForm();updateJSON();updateArtwork();schedulePreview();}
-function sorted(){const order=new Map(draft.order.map((v,i)=>[v,i]));return [...entries].sort((a,b)=>(order.get(a.id)??Infinity)-(order.get(b.id)??Infinity));}
+const sectionOrder=['Research','Writing','Field Notes','Blog'];
+function sectionOf(e){return draft.overrides[e.id]?.section||e.category;}
+function sorted(){const order=new Map(draft.order.map((v,i)=>[v,i]));return [...entries].sort((a,b)=>sectionOrder.indexOf(sectionOf(a))-sectionOrder.indexOf(sectionOf(b))||(order.get(a.id)??Infinity)-(order.get(b.id)??Infinity));}
 function included(e){return !draft.exclude.includes(e.id)&& (draft.autoSync!==false||draft.order.includes(e.id))&& (draft.includeVoices!==false||!e.id.startsWith('voice:'));}
 function changeSelection(e,on){
 draft.exclude=draft.exclude.filter(v=>v!==e.id);
@@ -107,7 +109,7 @@ edited=true;updateJSON();renderEntries();schedulePreview();
 }
 function move(id,delta){
 const order=sorted().filter(included).map(e=>e.id),i=order.indexOf(id),j=i+delta;
-if(i<0||j<0||j>=order.length)return;
+if(i<0||j<0||j>=order.length||sectionOf(entries.find(e=>e.id===order[i]))!==sectionOf(entries.find(e=>e.id===order[j])))return;
 [order[i],order[j]]=[order[j],order[i]];const unknown=draft.order.filter(x=>!entries.some(e=>e.id===x));draft.order=[...order,...unknown];edited=true;updateJSON();renderEntries();schedulePreview();
 }
 function overrideField(root,id,label,key,language,placeholder){
@@ -124,11 +126,11 @@ const root=$('entries'),query=$('search').value.toLowerCase(),ordered=sorted(),s
 $('entry-count').textContent=selected.length+' selected / '+entries.length+' available';root.replaceChildren();
 for(const e of ordered){
 if(query&&![e.title,e.category,e.id].join(' ').toLowerCase().includes(query))continue;
-const row=make('div',undefined,'entry'),desc=make('div'),label=make('label'),check=make('input');check.type='checkbox';check.checked=included(e);check.disabled=e.id.startsWith('voice:')&&!draft.includeVoices;check.onchange=()=>changeSelection(e,check.checked);label.append(check,document.createTextNode(' '),make('strong',e.title));desc.append(label,make('small',e.category+' · '+e.id));row.append(desc);
+const row=make('div',undefined,'entry'),desc=make('div'),label=make('label'),check=make('input');check.type='checkbox';check.checked=included(e);check.disabled=e.id.startsWith('voice:')&&!draft.includeVoices;check.onchange=()=>changeSelection(e,check.checked);label.append(check,document.createTextNode(' '),make('strong',e.title));desc.append(label,make('small',sectionOf(e)+' · '+e.id));row.append(desc);
 const controls=make('div');const up=btn('↑',()=>move(e.id,-1)),down=btn('↓',()=>move(e.id,1));up.setAttribute('aria-label','Move up: '+e.title);down.setAttribute('aria-label','Move down: '+e.title);const i=selected.findIndex(x=>x.id===e.id);up.disabled=i<=0;down.disabled=i<0||i===selected.length-1;
 controls.append(up,down,btn(opened.has(e.id)?'Close':'Edit',()=>{if(opened.has(e.id))opened.delete(e.id);else opened.add(e.id);renderEntries();}));row.append(controls);
 if(opened.has(e.id)){const details=make('div',undefined,'entry-details');overrideField(details,e.id,'Magazine title','title','en',e.title);overrideField(details,e.id,'Excerpt','excerpt','en',e.excerpt);overrideField(details,e.id,'Image URL','coverImage',null,'https://');overrideField(details,e.id,'Headline prefix','headlinePrefix','en');overrideField(details,e.id,'Large headline','headlineDisplay','en');
-const lab=make('label','Layout'),select=make('select');for(const [v,t] of [['','Automatic'],['text','Text-led'],['photo','Photo-led']]){const option=make('option',t);option.value=v;select.append(option);}select.value=draft.overrides[e.id]?.layout||'';select.onchange=()=>{draft.overrides={...draft.overrides,[e.id]:{...(draft.overrides[e.id]||{}),layout:select.value}};edited=true;updateJSON();schedulePreview();};lab.append(select);details.append(lab,btn('Clear overrides',()=>{delete draft.overrides[e.id];edited=true;updateJSON();renderEntries();schedulePreview();}));row.append(details);}
+function choice(label,key,choices){const l=make('label',label),s=make('select');for(const [v,t] of choices){const o=make('option',t);o.value=v;s.append(o);}s.value=draft.overrides[e.id]?.[key]||'';s.onchange=()=>{draft.overrides={...draft.overrides,[e.id]:{...(draft.overrides[e.id]||{}),[key]:s.value}};edited=true;updateJSON();schedulePreview();};l.append(s);details.append(l);}choice('Section','section',[['','Automatic'],...sectionOrder.map(x=>[x,x])]);choice('Text columns','columns',[['','Automatic'],['1','One'],['2','Two'],['3','Three']]);choice('Title size','titleSize',[['','Automatic'],['small','Small'],['large','Large']]);choice('Text size','bodySize',[['','Automatic'],['small','Small'],['large','Large']]);choice('Image size','imageSize',[['','Automatic'],['small','Small'],['large','Large']]);choice('Image fit','imageFit',[['','Automatic'],['cover','Fill'],['contain','Fit entire image']]);choice('Image position','imagePosition',[['','Center'],...['top','bottom','left','right'].map(x=>[x,x])]);const file=make('input');file.type='file';file.accept='image/jpeg,image/png,image/webp';file.hidden=true;file.onchange=()=>uploadImage(file, url=>{draft.overrides={...draft.overrides,[e.id]:{...(draft.overrides[e.id]||{}),coverImage:url}};edited=true;updateJSON();renderEntries();schedulePreview();});details.append(file,btn('Upload local image',()=>file.click()));const lab=make('label','Layout'),select=make('select');for(const [v,t] of [['','Automatic'],['feature','Image feature'],['banner','Wide banner'],['split','Side image'],['text','Text only']]){const option=make('option',t);option.value=v;select.append(option);}select.value=draft.overrides[e.id]?.layout||'';select.onchange=()=>{draft.overrides={...draft.overrides,[e.id]:{...(draft.overrides[e.id]||{}),layout:select.value}};edited=true;updateJSON();schedulePreview();};lab.append(select);details.append(lab,btn('Clear overrides',()=>{delete draft.overrides[e.id];edited=true;updateJSON();renderEntries();schedulePreview();}));row.append(details);}
 root.append(row);}
 }
 function api(){try{return $('preview').contentWindow.mmMagazine;}catch(e){return null;}}
@@ -136,12 +138,21 @@ function updateArtwork(){
  for(const [field,thumb] of [['cover','cover-thumb'],['contents-image','contents-thumb']]){
   const image=$(thumb),url=$(field).value.trim();if(!/^https:\/\//i.test(url)){image.hidden=true;image.removeAttribute('src');continue;}
   if(image.getAttribute('src')!==url){image.hidden=false;image.src=url;}
-  image.onerror=()=>image.hidden=true;
+  image.onload=()=>image.hidden=false;image.onerror=()=>{image.hidden=true;status('Image URL could not be loaded. Use a direct public HTTPS image URL or upload a local image.');};
  }
  const images=entries.filter(e=>e.image&&/^https:\/\//i.test(e.image));
  const signature=JSON.stringify(images.map(e=>[e.id,e.image,e.title]));
  if(signature!==lastAssets){lastAssets=signature;const selected=$('artwork').value;const first=make('option','Select a published article image');first.value='';$('artwork').replaceChildren(first);for(const e of images){const o=make('option',e.title);o.value=e.image;$('artwork').append(o);}$('artwork').value=selected;}
 }
+async function uploadImage(input,done){
+ const file=input.files[0];input.value='';if(!file)return;
+ if(!isAdmin||!adminReady){status('Sign in to the administrator workspace before uploading.');return;}
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){status('Choose a JPEG, PNG or WebP image up to 5 MB.');return;}
+ if(!confirm('Upload this image to Contentful Media? The image will have a public URL, but the magazine itself will not be published.'))return;
+ status('Uploading image to Contentful…');
+ try{const r=await fetch('/api/upload-image',{method:'POST',credentials:'same-origin',headers:{'Content-Type':file.type,'X-Magazine-Publish':'1'},body:file});const d=await r.json();if(!r.ok||!d.url)throw Error(d.error||'Upload failed.');done(d.url);status('Image uploaded. Draft updated; magazine not published.');}catch(e){status(e.message);}
+}
+for(const [buttonId,inputId,field] of [['upload-cover','cover-file','cover'],['upload-contents','contents-file','contents-image']]){$(buttonId).onclick=()=>$(inputId).click();$(inputId).onchange=()=>uploadImage($(inputId),url=>{$(field).value=url;dirty();});}
 function schedulePreview(){
  clearTimeout(previewTimer);if(!loaded||!$('auto-preview').checked)return;
  previewTimer=setTimeout(()=>apply(true),450);
@@ -166,7 +177,7 @@ if(data.ready&&!loaded){loaded=true;if(!edited){draft=clean(data.config);writeFo
 if(JSON.stringify(entries)!==JSON.stringify(data.entries)){entries=data.entries;renderEntries();updateArtwork();}renderPageControls(service);
 }
 function apply(automatic=false){try{readForm();if(!$('title').value.trim())throw Error('Enter a magazine title.');if(draft.coverImage&&(!/^https:\/\//i.test(draft.coverImage)||!$('cover').validity.valid))throw Error('Cover image must use a valid HTTPS URL.');if(draft.contentsImage&&(!/^https:\/\//i.test(draft.contentsImage)||!$('contents-image').validity.valid))throw Error('Contents image must use a valid HTTPS URL.');if(!api()?.previewSettings(draft))throw Error('Preview is still loading.');edited=true;updateJSON();status(automatic?'Live preview updated. Not published.':'Preview updated. Export to publish elsewhere.');}catch(e){status(e.message);}}
-for(const id of ['title','issue','subtitle-en','cover','contents-image','volume','number','date','accent','editor-en'])$(id).addEventListener('input',dirty);
+for(const id of ['title','issue','subtitle-en','cover','contents-image','volume','number','date','accent','editor-en','cover-fit','cover-position','contents-fit','contents-position','contents-height'])$(id).addEventListener('input',dirty);
 for(const id of ['auto','voices'])$(id).addEventListener('change',()=>{dirty();renderEntries();});
 $('search').addEventListener('input',renderEntries);$('apply').onclick=()=>apply();$('auto-preview').onchange=schedulePreview;
 $('preview-page').onchange=e=>api()?.previewJump(Number(e.target.value)-1);

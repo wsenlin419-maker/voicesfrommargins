@@ -226,7 +226,7 @@
         if(sig!==revision||!pages.length){revision=sig;renderReading(list);rebuild(list);}
         else show(false);
     }
-    function sync(){if(!queued){queued=true;requestAnimationFrame(render);}}
+    function sync(){if(!queued){queued=true;queueMicrotask(render);}}
     function init(){
         $('mm-mag-prev').addEventListener('click',()=>{index=Math.max(0,index-(single()||index===1?1:2));show(true,-1);});
         $('mm-mag-next').addEventListener('click',()=>{index=Math.min(pages.length-1,index+(single()||index===0?1:2));show(true);});

@@ -28,3 +28,18 @@ jobs:
             sleep 2
           fi
           CHROME_BIN="$(command -v google-chrome)" node tests/magazine-integration.cjs
+      - name: Capture visual previews with published content
+        continue-on-error: true
+        run: |
+          if ! curl -fsS http://127.0.0.1:8765/ >/dev/null; then
+            python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/mm-preview-server.log 2>&1 &
+            sleep 2
+          fi
+          CHROME_BIN="$(command -v google-chrome)" node tests/magazine-preview.cjs
+      - name: Upload magazine visual previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: magazine-previews
+          path: magazine-previews/*.png
+          if-no-files-found: ignore

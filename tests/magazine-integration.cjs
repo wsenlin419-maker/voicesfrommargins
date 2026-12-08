@@ -72,7 +72,11 @@ async function test(){
    assert.match(await p.locator('#mm-mag-reading').textContent(),/Fixture research/);
    assert.match(await p.locator('#mm-mag-reading').textContent(),/Fixture field note/);
    await p.evaluate(()=>window.toggleLang());
-   await p.waitForFunction(()=>document.querySelector('#mm-mag-reading')?.textContent.includes('测试研究'));
+   await p.waitForFunction(()=>document.querySelector('#mm-mag-reading')?.textContent.includes('Fixture research'));
+   assert.equal(await p.locator('#mm-mag-contents').textContent(),'Contents');
+   assert.equal(await p.locator('#home-magazine-section button span').textContent(),'Read the Magazine');
+   assert.equal(await p.locator('[data-target="view-magazine"]').textContent(),'MAGAZINE');
+   assert.ok(!(await p.locator('#mm-mag-reading').textContent()).includes('测试研究'),'No Chinese locale fallback');
    await p.evaluate(()=>window.toggleLang());
    const otherViews=['view-home','view-research','view-writing','view-field','view-voices','view-blog','view-downloads','view-about'];
    for(const id of otherViews){
@@ -81,6 +85,7 @@ async function test(){
    }
    await p.goto(base+'/magazine-studio.html',{waitUntil:'load'});
    await p.waitForFunction(()=>!document.getElementById('apply').disabled&&document.querySelector('#entries')?.textContent.includes('Fixture research')&&document.querySelector('#entries')?.textContent.includes('Fixture field note'));
+   assert.equal(await p.locator('#subtitle-zh,#editor-zh').count(),0,'English-only editor');
    await p.locator('#title').fill('Edited integration title');
    await p.locator('#apply').click();
    const frame=p.frameLocator('#preview');

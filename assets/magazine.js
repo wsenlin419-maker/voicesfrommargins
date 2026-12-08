@@ -66,7 +66,7 @@
         const preferred=new Map(settings.order.map((v,i)=>[v,i]));
         return list.filter(a=>a.title&&!settings.exclude.includes(a.id)&&(settings.autoSync!==false||preferred.has(a.id)))
             .sort((a,b)=>(preferred.get(a.id)??Infinity)-(preferred.get(b.id)??Infinity)||text(b.sort).localeCompare(text(a.sort)))
-            .map(a=>{const o=Object.prototype.hasOwnProperty.call(settings.overrides,a.id)?settings.overrides[a.id]:null;return {...a,title:overrideLoc(o?.title)||a.title,excerpt:overrideLoc(o?.excerpt)||a.excerpt,image:text(o?.coverImage)||a.image,layout:o?.layout||(/field|voice|blog/i.test(a.category)?'photo':'text')};});
+            .map(a=>{const o=Object.prototype.hasOwnProperty.call(settings.overrides,a.id)?settings.overrides[a.id]:null;return {...a,title:overrideLoc(o?.title)||a.title,excerpt:overrideLoc(o?.excerpt)||a.excerpt,image:text(o?.coverImage)||a.image,layout:o?.layout||(safeUrl(text(o?.coverImage)||a.image,true)?'photo':'text'),headlinePrefix:overrideLoc(o?.headlinePrefix),headlineDisplay:overrideLoc(o?.headlineDisplay)};});
     }
     function category(a) {
         if(!zh())return a.category;
@@ -85,8 +85,11 @@
         if(image)c.append(image);
         const front=el('div','mm-mag-cover-front');
         const top=el('div','mm-mag-cover-top');
-        const title=el(small?'strong':'h2','mm-mag-cover-masthead',config.title);
-        top.append(el('span','mm-mag-cover-publisher','MARGINS & MEANING'),el('span','mm-mag-cover-volume',[config.volume,config.number].filter(Boolean).join(' · ')||config.issue));
+        const parts=config.title.match(/^(The)\s+(.+)$/i),mast=parts?parts[2]:config.title;
+        const title=el(small?'strong':'h2','mm-mag-cover-masthead',mast);
+        title.setAttribute('aria-label',config.title);
+        c.style.setProperty('--mm-mast-size',Math.max(21,Math.min(47,Math.floor(730/Math.max(1,mast.length))))+'px');
+        top.append(el('span','mm-mag-cover-publisher',parts?parts[1]:'MARGINS & MEANING'),el('span','mm-mag-cover-volume',[config.volume,config.number].filter(Boolean).join(' · ')||config.issue));
         const meta=el('div','mm-mag-cover-meta');meta.append(el('span','',config.date||config.issue),el('span','',config.number||''));
         front.append(top,title,meta);c.append(front);
         if(!image)c.append(el('div','mm-mag-cover-fallback',loc(config.subtitle)));
@@ -167,9 +170,15 @@
         const image=img(config.contentsImage||editorialImage(list),'mm-mag-contents-image','');
         if(image&&part===0)p.body.append(image);
         p.body.append(el('h2','mm-mag-contents-title',t('CONTENTS','目录')+(part?' / '+(part+1):'')));
+        let last=null,links;
         for(const [i,a] of entries.entries()){
+            if(last!==a.section){
+                const row=el('div','mm-mag-toc-group');
+                row.append(el('span','mm-mag-toc-number',String(a.groupNum||part*5+i+1).padStart(2,'0')),el('span','mm-mag-toc-category',a.section));
+                links=el('div','mm-mag-toc-articles');row.append(links);p.body.append(row);last=a.section;
+            }
             const b=button('', 'mm-mag-toc-link',()=>{index=a.start;show(true);});
-            b.append(el('span','mm-mag-toc-number',String(part*5+i+1).padStart(2,'0')),el('span','mm-mag-toc-category',a.section),el('span','mm-mag-toc-title',a.title),el('span','mm-mag-toc-page','P.'+(a.start+1)));p.body.append(b);
+            b.append(el('span','mm-mag-toc-title',a.title),el('span','mm-mag-toc-page','P.'+(a.start+1)));links.append(b);
         }
         if(!entries.length)p.body.append(el('p','',t('Published content will appear here when available.','已发布的内容加载后将在此显示。')));
         return p.page;
@@ -184,15 +193,23 @@
         while(first||block){
             const p=paper(category(a));p.page.classList.add('mm-mag-feature-page');
             const head=el('div','mm-mag-feature-heading');
-            head.append(el('div','mm-mag-feature-kicker',category(a)));
             if(first){
-                head.append(el('h2','mm-mag-feature-title',a.title));
+                const words=a.title.trim().split(/\s+/);
+                const lastWord=words[words.length-1];
+                const autoSplit=!zh()&&words.length>1&&lastWord.length>=5&&words.slice(0,-1).join(' ').length<=36;
+                const display=a.headlineDisplay||(autoSplit?lastWord:a.title);
+                const prefix=a.headlinePrefix||(autoSplit?words.slice(0,-1).join(' '):category(a));
+                head.append(el('div','mm-mag-feature-kicker',prefix));
+                const h=el('h2','mm-mag-feature-title',display);h.setAttribute('aria-label',a.title);
+                h.style.setProperty('--mm-feature-title-size',Math.max(23,Math.min(55,Math.floor(660/Math.max(1,display.length))))+'px');
+                head.append(h);
                 const by=[a.author,a.date].filter(Boolean).join(' · ');if(by)head.append(el('p','mm-mag-feature-byline',by));
-            }else head.append(el('h2','mm-mag-feature-cont-title',a.title));
+            }else {head.append(el('div','mm-mag-feature-kicker mm-mag-feature-continued',category(a)),el('h2','mm-mag-feature-cont-title',a.title));}
             const grid=el('div','mm-mag-feature-grid'),hasPhoto=first&&a.layout!=='text'&&!!safeUrl(a.image,true);
             if(hasPhoto){grid.classList.add('has-photo');const image=img(a.image,'mm-mag-feature-image',a.title);if(image)grid.append(image);}
             const slots=[0,1,2].map(i=>{const c=el('div','mm-mag-feature-column col-'+(i+1));grid.append(c);return c;});
             p.body.append(head,grid);measure.replaceChildren(p.page);
+            if(hasPhoto)grid.style.setProperty('--mm-mag-heading-space',Math.ceil(head.getBoundingClientRect().height+8)+'px');
             for(const slot of slots){
                 while(block){
                     slot.append(block);
@@ -223,6 +240,7 @@
         if(editor)add(t('From the editors','编辑寄语'),[el('h2','',t('From the editors','编辑寄语')),...markdown(editor)],t('Editorial','卷首语'));
         list.forEach(a=>{contents.push({title:a.title,section:category(a),start:1+count+interior.length});interior.push(...paginateArticle(a,measure));});
         measure.remove();
+        let prevSection=null,groupNum=0;contents.forEach(a=>{if(a.section!==prevSection){groupNum++;prevSection=a.section;}a.groupNum=groupNum;});
         pages=[cover(false,list)];
         for(let i=0;i<count;i++)pages.push(tocPage(contents.slice(i*perToc,(i+1)*perToc),i,list));
         pages.push(...interior);
@@ -251,7 +269,7 @@
             const b=button('', 'mm-mag-page-tile',()=>jump(i));
             b.setAttribute('aria-label',t('Go to page ','跳转至第 ')+(i+1));b.setAttribute('aria-current',String(i===index||(!single()&&index!==0&&i===index+1)));
             const miniature=el('span','mm-mag-tile-paper'+(i===0?' is-cover':''));
-            if(i===0){miniature.style.background=config.accent;miniature.append(el('span','mm-mag-tile-heading',config.title),el('span','mm-mag-tile-line',config.issue));}
+            if(i===0){miniature.style.background=config.accent;const art=p.querySelector('.mm-mag-cover-art');if(art){const im=img(art.getAttribute('src'),'mm-mag-tile-cover-art','');if(im)miniature.append(im);}miniature.append(el('span','mm-mag-tile-heading',config.title),el('span','mm-mag-tile-line',config.issue));}
             else {
                 miniature.append(el('span','mm-mag-tile-heading',pageLabel(p,i)));
                 const image=p.querySelector('.mm-mag-body img');if(image){const im=img(image.getAttribute('src'),'mm-mag-tile-image','');if(im)miniature.append(im);}
@@ -285,9 +303,9 @@
     function fit(){
         const stage=$('mm-mag-stage'),spread=$('mm-mag-spread');if(!stage||!spread||stage.hidden||!spread.children.length||!stage.clientWidth)return;
         const styles=getComputedStyle(stage),available=stage.clientWidth-parseFloat(styles.paddingLeft)-parseFloat(styles.paddingRight);
-        const w=420*spread.children.length,scale=Math.min(1,available/w)*zoom;
+        const pageWidth=spread.firstElementChild.offsetWidth||420,pageHeight=spread.firstElementChild.offsetHeight||594,w=pageWidth*spread.children.length,scale=Math.min(1,available/w)*zoom;
         spread.style.transform='scale('+scale+')';spread.style.marginLeft=Math.max(0,(available-w*scale)/2)+'px';
-        spread.style.marginRight='0';stage.style.height=(600*scale+parseFloat(styles.paddingTop)+parseFloat(styles.paddingBottom))+'px';
+        spread.style.marginRight='0';stage.style.height=(pageHeight*scale+parseFloat(styles.paddingTop)+parseFloat(styles.paddingBottom))+'px';
         stage.classList.toggle('mm-mag-zoomed',zoom>1);if(zoom===1)stage.scrollLeft=0;
     }
     function renderReading(list){

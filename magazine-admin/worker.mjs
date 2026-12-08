@@ -65,6 +65,24 @@ async function handle(request,env,studio,fetcher=(input,init)=>globalThis.fetch(
   stage='administrator authentication';
   const email=await authenticate(request,env,fetcher,ctx);
   stage='authenticated request';
+  if(url.pathname==='/api/diagnostics'&&request.method==='GET'){
+   stage='Contentful connection diagnostics';
+   const target=cmsBase(env);
+   const token=env.CONTENTFUL_MANAGEMENT_TOKEN.trim();
+   if(!/^[\x21-\x7e]+$/.test(token))throw error(503,'Invalid management token format.');
+   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token));
+   const fingerprint=Array.from(new Uint8Array(digest).slice(0,8),b=>b.toString(16).padStart(2,'0')).join('');
+   const probe=async target=>{
+    try{
+     const r=await fetcher(target,{method:'GET',headers:{Authorization:'Bearer '+token,Accept:'application/json'},redirect:'manual',cache:'no-store'});
+     const status=r.status;
+     if(r.body)await r.body.cancel();
+     return status;
+    }catch{return 'network_error';}
+   };
+   const [accountStatus,entryStatus]=await Promise.all([probe('https://api.contentful.com/users/me'),probe(target)]);
+   return json({code:'MAGAZINE_ADMIN_V5',tokenFingerprint:fingerprint,accountStatus,entryStatus});
+  }
   if(url.pathname==='/api/session'&&request.method==='GET'){
    stage='Contentful configuration read';
    const state=inspect(await cma(env,fetcher),env);
@@ -104,6 +122,6 @@ async function handle(request,env,studio,fetcher=(input,init)=>globalThis.fetch(
   const headers=new Headers();for(const h of ['Content-Type','Last-Modified','ETag'])if(upstream.headers.has(h))headers.set(h,upstream.headers.get(h));
   headers.set('Cache-Control','no-store');headers.set('X-Content-Type-Options','nosniff');headers.set('X-Frame-Options','SAMEORIGIN');
   return new Response(upstream.body,{status:upstream.status,headers});
- }catch(e){return json({error:e.status?e.message:'Unexpected service error during '+stage+'.',code:'MAGAZINE_ADMIN_V4'},e.status||503);}
+ }catch(e){return json({error:e.status?e.message:'Unexpected service error during '+stage+'.',code:'MAGAZINE_ADMIN_V5'},e.status||503);}
 }
 export {handle,validConfig};

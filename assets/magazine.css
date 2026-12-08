@@ -213,3 +213,10 @@
 .mm-mag-feature-heading .mm-mag-feature-continued{font-size:10px;letter-spacing:.04em}
 .mm-mag-feature-page .mm-mag-feature-heading .mm-mag-feature-byline{margin:0}
 .mm-mag-feature-page .mm-mag-feature-heading:has(+ .has-photo){background:linear-gradient(90deg,#fff 0%,#ffffffed 34%,#ffffff80 64%,#ffffff15 100%)}
+
+.mm-mag-cover.mm-mag-editorial-cover,.mm-mag-mini.mm-mag-editorial-cover{background:var(--mm-mag-accent,#8d9581)}
+.mm-mag-cover-issue-block{order:2;display:flex;flex-direction:column;align-items:flex-end;gap:3px;max-width:46%}
+.mm-mag-editorial-cover .mm-mag-cover-volume{max-width:100%;font-size:12px}
+.mm-mag-cover-number{font:400 9px/1.2 "Source Serif 4",Georgia,serif;background:white;color:#373b32;padding:2px 12px;border-radius:999px;white-space:nowrap}
+.mm-mag-mini .mm-mag-cover-volume{font-size:7px}
+.mm-mag-mini .mm-mag-cover-number{font-size:5px;padding:1px 6px}

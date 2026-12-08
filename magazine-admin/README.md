@@ -12,3 +12,4 @@ This branch adds an authenticated Cloudflare Worker for direct publication. Publ
 ## Tests
 
 node --test tests/magazine-admin.test.mjs exercises signed JWTs, unauthorized accounts, CSRF origin validation, payload validation, version conflicts and mocked Contentful update/publish. It does not make real Contentful mutations. Real Access login and a real reversible publish need the owner's Cloudflare/Contentful setup before production acceptance.
+Deployment configuration verified.

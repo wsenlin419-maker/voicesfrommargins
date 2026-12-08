@@ -93,7 +93,7 @@ async function handle(request,env,studio,fetcher=(input,init)=>globalThis.fetch(
   }
   if(url.pathname==='/api/upload-image'){
    if(request.method!=='POST'||request.headers.get('Origin')!==url.origin||request.headers.get('X-Magazine-Publish')!=='1')return json({error:'Invalid upload request.'},403);
-   const mime=request.headers.get('Content-Type'),extensions={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'},ext=extensions[mime],max=5*1024*1024;
+   const mime=request.headers.get('Content-Type'),extensions={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'},ext=Object.hasOwn(extensions,mime)?extensions[mime]:null,max=5*1024*1024;
    if(!ext||Number(request.headers.get('Content-Length')||0)>max)return json({error:'Choose JPEG, PNG or WebP up to 5 MB.'},400);
    const reader=request.body?.getReader();if(!reader)return json({error:'No image supplied.'},400);
    let size=0;const chunks=[];while(true){const {value,done}=await reader.read();if(done)break;size+=value.byteLength;if(size>max){await reader.cancel();return json({error:'Image exceeds 5 MB.'},413);}chunks.push(value);}
@@ -117,7 +117,7 @@ async function handle(request,env,studio,fetcher=(input,init)=>globalThis.fetch(
    const path=assets+'/'+encodeURIComponent(asset.sys.id);
    await assetRequest(path+'/files/'+encodeURIComponent(locale)+'/process','PUT');
    for(let i=0;i<12;i++){asset=await assetRequest(path,'GET');if(asset.fields?.file?.[locale]?.url)break;await new Promise(r=>setTimeout(r,1000));}
-   if(!asset.fields?.file?.[locale]?.url)throw error(502,'Image processing is incomplete. Check the new asset in Contentful Media.');
+   if(!asset.fields?.file?.[locale]?.url||!Number.isInteger(asset.sys?.version))throw error(502,'Image processing is incomplete. Check the new asset in Contentful Media.');
    asset=await assetRequest(path+'/published','PUT',undefined,asset.sys.version);
    const raw=asset?.fields?.file?.[locale]?.url,src=typeof raw==='string'?(raw.startsWith('//')?'https:'+raw:raw):'';
    if(!src||!https(src))throw error(502,'Published media URL not confirmed. Check Contentful Media.');

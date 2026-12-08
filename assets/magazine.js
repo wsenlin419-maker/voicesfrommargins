@@ -36,7 +36,7 @@
     }
     function img(url,cls,alt) {
         const src=safeUrl(url,true);if(!url||!src)return null;
-        const n=el('img',cls);n.src=src;n.alt=alt||'';n.loading='lazy';n.addEventListener('error',()=>n.hidden=true);return n;
+        const n=el('img',cls);n.alt=alt||'';n.loading='eager';n.addEventListener('error',()=>{n.hidden=true;});n.src=src;return n;
     }
     // Preserve standard Markdown formatting, but do not insert untrusted HTML.
     function markdown(value) {
@@ -235,7 +235,7 @@
         if(a.excerpt)blocks.unshift(el('p','mm-mag-feature-deck',a.excerpt));
         const out=[];let first=true,block=blocks.shift(),wideNext=false;
         while(first||block){
-            const p=paper(category(a));p.page.classList.add('mm-mag-feature-page');
+            const p=paper(category(a));p.page.classList.add('mm-mag-feature-page');p.page.dataset.articleId=a.id;
             const head=el('div','mm-mag-feature-heading');
             if(first){
                 const words=a.title.trim().split(/\s+/);
@@ -443,6 +443,7 @@
         previewSettings(value){if(!settingsReady)return false;config=normalize(value);revision='';sync();return true;},
         previewPages(){return pages.map((p,i)=>({number:i+1,title:pageLabel(p,i),active:i===index||(!single()&&index>0&&i===index+1)}));},
         previewJump(i){jump(i);},
+        previewArticle(id){const i=pages.findIndex(p=>p.dataset.articleId===id);if(i>=0)jump(i);return i>=0;},
         previewZoom(value){zoom=Math.max(1,Math.min(2,Number(value)||1));show(false);}
     }:{})};
     init();

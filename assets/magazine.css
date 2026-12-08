@@ -350,3 +350,7 @@ body.mm-mag-studio-preview .mm-mag-reader>p{display:none!important}
 .mm-mag-section-count{display:block;padding-left:40px;color:#73776c;font-size:10px}
 .mm-mag-editorial-cover .mm-mag-cover-art,.mm-mag-page .mm-mag-body .mm-mag-contents-image{filter:none}
 .mm-mag-editorial-cover .mm-mag-cover-art[hidden],.mm-mag-contents-image[hidden]{display:none!important}
+
+.mm-mag-adaptive-grid.adaptive-split .mm-mag-feature-image{max-height:100%!important}
+.mm-mag-adaptive-grid .mm-mag-feature-image[hidden]{display:none!important}
+.mm-mag-feature-page .mm-mag-adaptive-grid .mm-mag-feature-column .mm-mag-original{overflow-wrap:anywhere}

@@ -92,14 +92,16 @@ async function test(){
    assert.equal(await p.locator('#cover').inputValue(),'https://example.com/fixture.jpg');
    await p.locator('#title').fill('Edited integration title');
    const frame=p.frameLocator('#preview');
-   await frame.locator('#mm-mag-title').filter({hasText:'Edited integration title'}).waitFor();
+   await frame.locator('#mm-mag-title').filter({hasText:'Edited integration title'}).waitFor({state:'attached'});
+   await frame.locator('#mm-mag-spread .mm-mag-cover-masthead').filter({hasText:'Edited integration title'}).waitFor();
    assert.ok(await p.locator('.page-card').count()>1,'Page navigator');
    await p.locator('#preview-page').selectOption('2');
    await frame.locator('#mm-mag-spread .mm-mag-contents-page').waitFor();
    await p.locator('#preview-zoom').selectOption('1.25');
    assert.equal(await frame.locator('#mm-mag-zoom-reset').textContent(),'125%');
    await p.locator('#apply').click();
-   await frame.locator('#mm-mag-title').filter({hasText:'Edited integration title'}).waitFor();
+   await frame.locator('#mm-mag-title').filter({hasText:'Edited integration title'}).waitFor({state:'attached'});
+   await frame.locator('#mm-mag-spread .mm-mag-cover-masthead').filter({hasText:'Edited integration title'}).waitFor();
    await p.locator('#save-local').click();
    assert.match(await p.locator('#status').textContent(),/saved in this browser/);
    await p.locator('#title').fill('Unsaved title');

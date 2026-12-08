@@ -51,3 +51,27 @@
 @media(prefers-reduced-motion:reduce){.mm-mag-spread.mm-mag-turn{animation:none}}
 .dark .mm-mag-stage {background:#303338;}
 .dark .mm-mag-home h2 {color:var(--dark);}
+
+/* Fixed image dimensions ensure pagination does not change as images load. */
+.mm-mag-body img {height:160px;}
+.mm-mag-body .mm-mag-photo {height:145px;}
+.mm-mag-cover-mark {font:300 78px/.9 Spectral,Georgia,serif;letter-spacing:-.12em;border-top:1px solid #ffffff80;border-bottom:1px solid #ffffff80;padding:22px 0;color:#ffffffa0;}
+.mm-mag-mini .mm-mag-cover-mark {font-size:43px;padding:12px 0;}
+.mm-mag-navigation {display:flex;align-items:center;gap:16px;font:500 12px/1.4 Arial,sans-serif;font-variant-numeric:tabular-nums;color:var(--subtle);}
+.mm-mag-body .mm-mag-deck {font-size:17px;line-height:1.4;font-style:italic;color:#53616a;}
+.mm-mag-reading {max-width:760px;margin:0 auto;}
+.mm-mag-reading-article {border-bottom:1px solid #d1d5db;padding:32px 0;font:400 19px/1.75 Spectral,"Noto Serif SC",Georgia,serif;color:var(--dark);overflow-wrap:anywhere;}
+.mm-mag-reading-article h2 {font-size:clamp(30px,5vw,46px);line-height:1.15;margin:10px 0 16px;}
+.mm-mag-reading-article h3 {font-size:25px;margin:20px 0 10px;}
+.mm-mag-reading-article p,.mm-mag-reading-article ul,.mm-mag-reading-article ol,.mm-mag-reading-article blockquote {margin-bottom:15px;}
+.mm-mag-reading-article img {display:block;max-width:100%;max-height:480px;margin:16px auto;object-fit:contain;}
+.mm-mag-reading-article ul,.mm-mag-reading-article ol {padding-left:1.5em;}
+.mm-mag-reading-article ul {list-style:disc;}.mm-mag-reading-article ol {list-style:decimal;}
+.mm-mag-reading-article blockquote {border-left:2px solid #a33a2b;padding-left:16px;font-style:italic;}
+.mm-mag-reading-article a:not(.mm-mag-original) {text-decoration:underline;}
+.mm-mag-reading-article table {display:block;overflow:auto;border-collapse:collapse;max-width:100%;}
+.mm-mag-reading-article td,.mm-mag-reading-article th {border:1px solid #b7c1c8;padding:6px;}
+.mm-mag-reading-article pre {white-space:pre-wrap;}
+.mm-mag-reader [hidden] {display:none!important;}
+.mm-mag-home p.mm-mag-kicker {font:600 11px/1.5 Arial,sans-serif;letter-spacing:.12em;color:#a33a2b;}
+.mm-mag-toolbar button:focus-visible,.mm-mag-toc-link:focus-visible,.mm-mag-original:focus-visible,.mm-mag-stage:focus-visible {outline:2px solid #a33a2b;outline-offset:3px;}

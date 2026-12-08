@@ -16,13 +16,13 @@
 .mm-mag-toolbar button:disabled {opacity:.4;cursor:default;}
 .mm-mag-stage {background:#e9e8e4;padding:16px;overflow:hidden;min-height:180px;}
 .mm-mag-spread {display:flex;transform-origin:top left;width:max-content;position:relative; margin:0 auto;}
-.mm-mag-page {box-sizing:border-box;flex:none;width:420px;height:600px;background:#fffdf7;color:#252525;display:flex;flex-direction:column;padding:26px 30px 22px;position:relative;box-shadow:inset -2px 0 4px #0000000a,0 3px 8px #00000014;overflow:hidden;font:400 14px/1.52 Spectral,"Noto Serif SC",Georgia,serif;}
+.mm-mag-page {box-sizing:border-box;flex:none;width:420px;height:600px;background:#fffdf7;color:#252525;display:flex;flex-direction:column;padding:26px 30px 22px;position:relative;box-shadow:inset -2px 0 4px #0000000a,0 3px 8px #00000014;overflow:hidden;font:400 14px/1.52 Spectral,Georgia,serif;}
 .mm-mag-page + .mm-mag-page {border-left:1px solid #d7d3ca;}
 .mm-mag-running,.mm-mag-folio {font:600 9px/1.3 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#53616a;display:flex;justify-content:space-between;gap:10px;}
 .mm-mag-running {border-bottom:1px solid #aab4ba;padding-bottom:9px;margin-bottom:16px;}
 .mm-mag-folio {border-top:1px solid #aab4ba;padding-top:9px;margin-top:auto;}
 .mm-mag-body {height:480px;overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin;}
-.mm-mag-body h2 {font:500 31px/1.12 Spectral,"Noto Serif SC",Georgia,serif;color:#003d5c;margin:5px 0 12px;}
+.mm-mag-body h2 {font:500 31px/1.12 Spectral,Georgia,serif;color:#003d5c;margin:5px 0 12px;}
 .mm-mag-body h3 {font-size:18px;line-height:1.3;margin:14px 0 7px;}
 .mm-mag-body p,.mm-mag-body ul,.mm-mag-body ol,.mm-mag-body blockquote,.mm-mag-body pre,.mm-mag-body table {margin:0 0 10px;}
 .mm-mag-body ul,.mm-mag-body ol {padding-left:20px;}
@@ -61,7 +61,7 @@
 .mm-mag-navigation {display:flex;align-items:center;gap:16px;font:500 12px/1.4 Arial,sans-serif;font-variant-numeric:tabular-nums;color:var(--subtle);}
 .mm-mag-body .mm-mag-deck {font-size:17px;line-height:1.4;font-style:italic;color:#53616a;}
 .mm-mag-reading {max-width:760px;margin:0 auto;}
-.mm-mag-reading-article {border-bottom:1px solid #d1d5db;padding:32px 0;font:400 19px/1.75 Spectral,"Noto Serif SC",Georgia,serif;color:var(--dark);overflow-wrap:anywhere;}
+.mm-mag-reading-article {border-bottom:1px solid #d1d5db;padding:32px 0;font:400 19px/1.75 Spectral,Georgia,serif;color:var(--dark);overflow-wrap:anywhere;}
 .mm-mag-reading-article h2 {font-size:clamp(30px,5vw,46px);line-height:1.15;margin:10px 0 16px;}
 .mm-mag-reading-article h3 {font-size:25px;margin:20px 0 10px;}
 .mm-mag-reading-article p,.mm-mag-reading-article ul,.mm-mag-reading-article ol,.mm-mag-reading-article blockquote {margin-bottom:15px;}
@@ -136,15 +136,15 @@
 
 /* Reference edition: illustrated, full-bleed cover; white editorial paper;
    olive/charcoal headlines, generous margins and measured three-column type. */
-#view-magazine,.mm-mag-home{--mm-ink:#373b32;--mm-text:#414141;--mm-olive:#8d9581;--mm-rule:#e7e7e5;--mm-serif:"Gupter","Noto Serif SC",Georgia,serif}
+#view-magazine,.mm-mag-home{--mm-ink:#373b32;--mm-text:#414141;--mm-olive:#8d9581;--mm-rule:#e7e7e5;--mm-serif:"Gupter",Georgia,serif}
 #view-magazine .page-header{background:#f6f6f4}
-#view-magazine .page-header h2,.mm-mag-home h2{font-family:"Gupter","Noto Serif SC",Georgia,serif;color:var(--dark)}
+#view-magazine .page-header h2,.mm-mag-home h2{font-family:"Gupter",Georgia,serif;color:var(--dark)}
 .mm-mag-stage{background:#e4e5e4}
-.mm-mag-page{width:420px;height:594px;background:#fff;color:#414141;padding:26px 27px 20px;font:400 8.2px/1.45 "Gupter","Noto Serif SC",Georgia,serif;box-shadow:0 2px 7px #00000018}
+.mm-mag-page{width:420px;height:594px;background:#fff;color:#414141;padding:26px 27px 20px;font:400 8.2px/1.45 "Gupter",Georgia,serif;box-shadow:0 2px 7px #00000018}
 .mm-mag-page .mm-mag-running{display:none}
 .mm-mag-page .mm-mag-folio{flex:none;color:#777;border-top:0;font:7px/1.2 Arial,sans-serif;padding-top:7px;margin-top:auto;letter-spacing:.03em}
 .mm-mag-page .mm-mag-body{height:auto;min-height:0;flex:1 1 0;overflow:auto}
-.mm-mag-page .mm-mag-body h2{color:#373b32;font-family:"Gupter","Noto Serif SC",Georgia,serif}
+.mm-mag-page .mm-mag-body h2{color:#373b32;font-family:"Gupter",Georgia,serif}
 .mm-mag-page .mm-mag-body h3{font-size:12px;line-height:1.2;color:#373b32;margin:8px 0 5px}
 .mm-mag-page .mm-mag-body p,.mm-mag-page .mm-mag-body ul,.mm-mag-page .mm-mag-body ol,.mm-mag-page .mm-mag-body blockquote{margin:0 0 5px}
 .mm-mag-page .mm-mag-body a{color:#414141}
@@ -158,7 +158,7 @@
 .mm-mag-editorial-cover .mm-mag-cover-publisher{flex:none;font:700 18px/1 "Gupter",Georgia,serif;letter-spacing:.04em;text-transform:uppercase}
 .mm-mag-editorial-cover .mm-mag-cover-top::after{content:"";height:1px;background:#ffffff85;flex:1;order:1}
 .mm-mag-editorial-cover .mm-mag-cover-volume{order:2;max-width:46%;font:600 10px/1.2 "Gupter",Georgia,serif;text-align:right}
-.mm-mag-editorial-cover .mm-mag-cover-masthead{display:block;color:white;margin:6px 0 4px;font:700 var(--mm-mast-size,40px)/.98 "Gupter","Noto Serif SC",Georgia,serif;text-transform:uppercase;letter-spacing:.012em;overflow-wrap:anywhere}
+.mm-mag-editorial-cover .mm-mag-cover-masthead{display:block;color:white;margin:6px 0 4px;font:700 var(--mm-mast-size,40px)/.98 "Gupter",Georgia,serif;text-transform:uppercase;letter-spacing:.012em;overflow-wrap:anywhere}
 .mm-mag-editorial-cover .mm-mag-cover-meta{display:flex;justify-content:space-between;align-items:center;gap:6px;font:600 11px/1.2 "Gupter",Georgia,serif;color:#fff}
 .mm-mag-editorial-cover .mm-mag-cover-fallback{padding:24px 25px;color:white;font:18px/1.3 "Gupter",Georgia,serif;margin-top:auto}
 .mm-mag-mini .mm-mag-cover-front{padding:14px 13px 16px}
@@ -168,17 +168,17 @@
 .mm-mag-mini .mm-mag-cover-fallback{font-size:12px;padding:13px}
 .mm-mag-contents-page .mm-mag-body{overflow:auto}
 .mm-mag-page .mm-mag-body .mm-mag-contents-image{width:100%;height:184px;max-height:none;object-fit:cover;object-position:center;margin:0 0 8px;filter:saturate(.70) sepia(.07)}
-.mm-mag-page .mm-mag-body .mm-mag-contents-title{font:700 30px/.98 "Gupter","Noto Serif SC",Georgia,serif;text-align:center;color:#414141;margin:10px 0 15px;letter-spacing:.012em}
+.mm-mag-page .mm-mag-body .mm-mag-contents-title{font:700 30px/.98 "Gupter",Georgia,serif;text-align:center;color:#414141;margin:10px 0 15px;letter-spacing:.012em}
 .mm-mag-contents-page .mm-mag-toc-link{display:grid;grid-template-columns:30px minmax(68px,40%) minmax(0,1fr) 24px;align-items:start;gap:8px;padding:10px 0;min-height:43px;border:0;border-top:1px solid #e6e6e6;color:#414141}
-.mm-mag-contents-page .mm-mag-toc-number,.mm-mag-contents-page .mm-mag-toc-category{font:700 11px/1.25 Arial,"Noto Sans SC",sans-serif;text-transform:uppercase;overflow-wrap:anywhere}
-.mm-mag-contents-page .mm-mag-toc-title,.mm-mag-contents-page .mm-mag-toc-page:last-child{font:400 9.5px/1.4 "Gupter","Noto Serif SC",Georgia,serif;text-transform:none;overflow-wrap:anywhere}
+.mm-mag-contents-page .mm-mag-toc-number,.mm-mag-contents-page .mm-mag-toc-category{font:700 11px/1.25 Arial,sans-serif;text-transform:uppercase;overflow-wrap:anywhere}
+.mm-mag-contents-page .mm-mag-toc-title,.mm-mag-contents-page .mm-mag-toc-page:last-child{font:400 9.5px/1.4 "Gupter",Georgia,serif;text-transform:none;overflow-wrap:anywhere}
 .mm-mag-contents-page .mm-mag-toc-page{text-align:right}
 .mm-mag-contents-page .mm-mag-toc-link:hover{background:#f6f6f3}
 .mm-mag-feature-page .mm-mag-body{display:flex;flex-direction:column;position:relative;overflow:hidden}
 .mm-mag-feature-heading{position:relative;flex:none;z-index:2;pointer-events:none;padding:0 0 8px}
-.mm-mag-feature-heading .mm-mag-feature-kicker{font:700 22px/1 Arial,"Noto Sans SC",sans-serif;text-transform:uppercase;letter-spacing:-.02em;color:#8d9581}
-.mm-mag-feature-page .mm-mag-feature-heading h2.mm-mag-feature-title{font:700 var(--mm-feature-title-size,47px)/.93 "Gupter","Noto Serif SC",Georgia,serif;letter-spacing:-.015em;text-transform:uppercase;margin:4px 0 5px;color:#373b32;overflow-wrap:anywhere}
-.mm-mag-feature-page .mm-mag-feature-heading h2.mm-mag-feature-cont-title{font:700 18px/1.1 "Gupter","Noto Serif SC",Georgia,serif;margin:4px 0;color:#373b32}
+.mm-mag-feature-heading .mm-mag-feature-kicker{font:700 22px/1 Arial,sans-serif;text-transform:uppercase;letter-spacing:-.02em;color:#8d9581}
+.mm-mag-feature-page .mm-mag-feature-heading h2.mm-mag-feature-title{font:700 var(--mm-feature-title-size,47px)/.93 "Gupter",Georgia,serif;letter-spacing:-.015em;text-transform:uppercase;margin:4px 0 5px;color:#373b32;overflow-wrap:anywhere}
+.mm-mag-feature-page .mm-mag-feature-heading h2.mm-mag-feature-cont-title{font:700 18px/1.1 "Gupter",Georgia,serif;margin:4px 0;color:#373b32}
 .mm-mag-feature-heading .mm-mag-feature-byline{font:400 7.5px/1.3 Arial,sans-serif;color:#414141;max-width:100%;margin:0}
 .mm-mag-feature-grid{display:grid;flex:1 1 0;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr);column-gap:13px;row-gap:12px}
 .mm-mag-feature-grid.has-photo{grid-template-rows:minmax(0,54fr) minmax(0,46fr)}
@@ -187,7 +187,7 @@
 .mm-mag-feature-grid.has-photo .col-3{grid-area:2/3/3/4}
 .mm-mag-feature-page .mm-mag-feature-heading:has(+ .has-photo){position:absolute;inset:0 0 auto;background:linear-gradient(90deg,#fff 0%,#ffffffeb 34%,#ffffff91 58%,#ffffff35 100%)}
 .mm-mag-feature-page .mm-mag-body .mm-mag-feature-image{grid-area:1/2/2/4;display:block;width:100%;height:100%;max-height:none;object-fit:cover;object-position:center;margin:0;filter:saturate(.68) sepia(.08)}
-.mm-mag-feature-column{min-width:0;min-height:0;overflow:hidden;font:400 8.2px/1.43 "Gupter","Noto Serif SC",Georgia,serif;overflow-wrap:anywhere;color:#414141;text-align:left}
+.mm-mag-feature-column{min-width:0;min-height:0;overflow:hidden;font:400 8.2px/1.43 "Gupter",Georgia,serif;overflow-wrap:anywhere;color:#414141;text-align:left}
 .mm-mag-feature-column.mm-mag-overflow{overflow:auto}
 .mm-mag-feature-column .mm-mag-feature-deck{font-style:normal;font-weight:500}
 .mm-mag-feature-column img{height:auto!important;max-height:120px!important;object-fit:contain}
@@ -200,11 +200,11 @@
 .mm-mag-tile-paper{background:#fff;color:#414141}
 .mm-mag-tile-paper.is-cover{position:relative;isolation:isolate}
 .mm-mag-tile-paper.is-cover .mm-mag-tile-cover-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;filter:brightness(.55) saturate(.75)}
-.mm-mag-reading-article{font-family:"Gupter","Noto Serif SC",Georgia,serif}
+.mm-mag-reading-article{font-family:"Gupter",Georgia,serif}
 .mm-mag-reading-article .mm-mag-kicker{color:#7a826f}
 .mm-mag-home p.mm-mag-kicker{color:#707963}
 .dark #view-magazine .page-header{background:var(--bg-alt)}
-@media print{#view-magazine.active .mm-mag-reading-article{font-family:"Gupter","Noto Serif SC",Georgia,serif}}
+@media print{#view-magazine.active .mm-mag-reading-article{font-family:"Gupter",Georgia,serif}}
 
 /* Numbered contents rows mirror the reference's category/title/page hierarchy. */
 .mm-mag-contents-page .mm-mag-toc-group{display:grid;grid-template-columns:30px minmax(68px,40%) minmax(0,1fr);gap:8px;align-items:start;padding:11px 0;border-top:1px solid #e6e6e6;min-height:39px}
@@ -256,7 +256,7 @@
 .mm-mag-page,.mm-mag-feature-column,.mm-mag-reading-article,.mm-mag-home p:not(.mm-mag-kicker),
 .mm-mag-contents-page .mm-mag-toc-title,.mm-mag-contents-page .mm-mag-toc-page:last-child,
 .mm-mag-editorial-cover .mm-mag-cover-fallback,.mm-mag-tile-text {
-    font-family:"Gupter","Noto Serif SC",Georgia,serif;
+    font-family:"Gupter",Georgia,serif;
     font-weight:400;
 }
 #view-magazine .page-header h2,.mm-mag-home h2,.mm-mag-editorial-cover .mm-mag-cover-masthead,
@@ -264,7 +264,7 @@
 .mm-mag-feature-page .mm-mag-feature-heading h2.mm-mag-feature-title,
 .mm-mag-feature-page .mm-mag-feature-heading h2.mm-mag-feature-cont-title,
 .mm-mag-reading-article h2,.mm-mag-tile-heading {
-    font-family:"Gupter","Noto Serif SC",Georgia,serif;
+    font-family:"Gupter",Georgia,serif;
     font-weight:700;
 }
 .mm-mag-feature-heading .mm-mag-feature-kicker,.mm-mag-page .mm-mag-kicker,
@@ -274,24 +274,24 @@
 .mm-mag-page .mm-mag-body h5,.mm-mag-page .mm-mag-body h6,
 .mm-mag-reading-article h3,.mm-mag-reading-article h4,.mm-mag-reading-article h5,.mm-mag-reading-article h6,
 .mm-mag-panel-head h3 {
-    font-family:"Inter","Noto Sans SC",Arial,sans-serif;
+    font-family:"Inter",Arial,sans-serif;
     font-weight:700;
 }
 #view-magazine .page-header p,.mm-mag-page .mm-mag-feature-deck,.mm-mag-body .mm-mag-deck {
-    font-family:"Gupter","Noto Serif SC",Georgia,serif;
+    font-family:"Gupter",Georgia,serif;
     font-weight:400;
 }
-@media print{#view-magazine.active .mm-mag-reading-article{font-family:"Gupter","Noto Serif SC",Georgia,serif;font-weight:400}}
+@media print{#view-magazine.active .mm-mag-reading-article{font-family:"Gupter",Georgia,serif;font-weight:400}}
 
 /* Subheadings embedded in Markdown are also Inter Bold, not display mastheads. */
 .mm-mag-feature-column :is(h1,h2,h3,h4,h5,h6),
 .mm-mag-reading-article :is(h3,h4,h5,h6) {
-    font-family:"Inter","Noto Sans SC",Arial,sans-serif;
+    font-family:"Inter",Arial,sans-serif;
     font-weight:700;
 }
 .mm-mag-editorial-cover .mm-mag-cover-volume,.mm-mag-editorial-cover .mm-mag-cover-meta,
 .mm-mag-cover-number,.mm-mag-feature-heading .mm-mag-feature-byline,.mm-mag-page .mm-mag-byline {
-    font-family:"Gupter","Noto Serif SC",Georgia,serif;
+    font-family:"Gupter",Georgia,serif;
     font-weight:400;
 }
 .mm-mag-feature-column .mm-mag-feature-deck,.mm-mag-body .mm-mag-deck {

@@ -132,3 +132,75 @@
 .mm-mag-reader.mm-mag-expanded{position:fixed;inset:0;z-index:10000}
 @media(max-width:700px){.mm-mag-toolbar{justify-content:center}.mm-mag-tools{justify-content:center}.mm-mag-navigation{gap:8px}.mm-mag-page-tile{flex-basis:76px}}
 @media print{#view-magazine.active .mm-mag-panel{display:none!important}}
+
+/* Reference edition: illustrated, full-bleed cover; white editorial paper;
+   olive/charcoal headlines, generous margins and measured three-column type. */
+#view-magazine,.mm-mag-home{--mm-ink:#373b32;--mm-text:#414141;--mm-olive:#8d9581;--mm-rule:#e7e7e5;--mm-serif:"Source Serif 4","Noto Serif SC",Georgia,serif}
+#view-magazine .page-header{background:#f6f6f4}
+#view-magazine .page-header h2,.mm-mag-home h2{font-family:"Source Serif 4","Noto Serif SC",Georgia,serif;color:var(--dark)}
+.mm-mag-stage{background:#e4e5e4}
+.mm-mag-page{width:420px;height:594px;background:#fff;color:#414141;padding:26px 27px 20px;font:400 8.2px/1.45 "Source Serif 4","Noto Serif SC",Georgia,serif;box-shadow:0 2px 7px #00000018}
+.mm-mag-page .mm-mag-running{display:none}
+.mm-mag-page .mm-mag-folio{flex:none;color:#777;border-top:0;font:7px/1.2 Arial,sans-serif;padding-top:7px;margin-top:auto;letter-spacing:.03em}
+.mm-mag-page .mm-mag-body{height:auto;min-height:0;flex:1 1 0;overflow:auto}
+.mm-mag-page .mm-mag-body h2{color:#373b32;font-family:"Source Serif 4","Noto Serif SC",Georgia,serif}
+.mm-mag-page .mm-mag-body h3{font-size:12px;line-height:1.2;color:#373b32;margin:8px 0 5px}
+.mm-mag-page .mm-mag-body p,.mm-mag-page .mm-mag-body ul,.mm-mag-page .mm-mag-body ol,.mm-mag-page .mm-mag-body blockquote{margin:0 0 5px}
+.mm-mag-page .mm-mag-body a{color:#414141}
+.mm-mag-page .mm-mag-body .mm-mag-original{font:600 7px/1.3 Arial,sans-serif;border-color:#a8aca1;padding:4px;margin:5px 0}
+.mm-mag-cover.mm-mag-editorial-cover,.mm-mag-mini.mm-mag-editorial-cover{position:relative;isolation:isolate;padding:0;background:#596153;color:white;overflow:hidden;box-shadow:0 3px 9px #00000025}
+.mm-mag-mini.mm-mag-editorial-cover{width:100%;max-width:238px;aspect-ratio:210/297;box-shadow:6px 7px 0 #d0d2cc}
+.mm-mag-editorial-cover::before,.mm-mag-editorial-cover::after{content:none}
+.mm-mag-editorial-cover .mm-mag-cover-art{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;object-position:center;z-index:-2;filter:saturate(.68) sepia(.09)}
+.mm-mag-editorial-cover .mm-mag-cover-front{position:relative;z-index:1;padding:24px 25px 25px;background:linear-gradient(180deg,#21261ec9 0%,#30372c77 64%,transparent 100%);color:white}
+.mm-mag-editorial-cover .mm-mag-cover-top{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.mm-mag-editorial-cover .mm-mag-cover-publisher{flex:none;font:700 18px/1 "Source Serif 4",Georgia,serif;letter-spacing:.04em;text-transform:uppercase}
+.mm-mag-editorial-cover .mm-mag-cover-top::after{content:"";height:1px;background:#ffffff85;flex:1;order:1}
+.mm-mag-editorial-cover .mm-mag-cover-volume{order:2;max-width:46%;font:600 10px/1.2 "Source Serif 4",Georgia,serif;text-align:right}
+.mm-mag-editorial-cover .mm-mag-cover-masthead{display:block;color:white;margin:6px 0 4px;font:700 var(--mm-mast-size,40px)/.98 "Source Serif 4","Noto Serif SC",Georgia,serif;text-transform:uppercase;letter-spacing:.012em;overflow-wrap:anywhere}
+.mm-mag-editorial-cover .mm-mag-cover-meta{display:flex;justify-content:space-between;align-items:center;gap:6px;font:600 11px/1.2 "Source Serif 4",Georgia,serif;color:#fff}
+.mm-mag-editorial-cover .mm-mag-cover-fallback{padding:24px 25px;color:white;font:18px/1.3 "Source Serif 4",Georgia,serif;margin-top:auto}
+.mm-mag-mini .mm-mag-cover-front{padding:14px 13px 16px}
+.mm-mag-mini .mm-mag-cover-publisher{font-size:11px}
+.mm-mag-mini .mm-mag-cover-volume,.mm-mag-mini .mm-mag-cover-meta{font-size:6.5px}
+.mm-mag-mini .mm-mag-cover-masthead{font-size:calc(var(--mm-mast-size,40px)*.55)}
+.mm-mag-mini .mm-mag-cover-fallback{font-size:12px;padding:13px}
+.mm-mag-contents-page .mm-mag-body{overflow:auto}
+.mm-mag-page .mm-mag-body .mm-mag-contents-image{width:100%;height:184px;max-height:none;object-fit:cover;object-position:center;margin:0 0 8px;filter:saturate(.70) sepia(.07)}
+.mm-mag-page .mm-mag-body .mm-mag-contents-title{font:700 30px/.98 "Source Serif 4","Noto Serif SC",Georgia,serif;text-align:center;color:#414141;margin:10px 0 15px;letter-spacing:.012em}
+.mm-mag-contents-page .mm-mag-toc-link{display:grid;grid-template-columns:30px minmax(68px,40%) minmax(0,1fr) 24px;align-items:start;gap:8px;padding:10px 0;min-height:43px;border:0;border-top:1px solid #e6e6e6;color:#414141}
+.mm-mag-contents-page .mm-mag-toc-number,.mm-mag-contents-page .mm-mag-toc-category{font:700 11px/1.25 Arial,"Noto Sans SC",sans-serif;text-transform:uppercase;overflow-wrap:anywhere}
+.mm-mag-contents-page .mm-mag-toc-title,.mm-mag-contents-page .mm-mag-toc-page:last-child{font:400 9.5px/1.4 "Source Serif 4","Noto Serif SC",Georgia,serif;text-transform:none;overflow-wrap:anywhere}
+.mm-mag-contents-page .mm-mag-toc-page{text-align:right}
+.mm-mag-contents-page .mm-mag-toc-link:hover{background:#f6f6f3}
+.mm-mag-feature-page .mm-mag-body{display:flex;flex-direction:column;position:relative;overflow:hidden}
+.mm-mag-feature-heading{position:relative;flex:none;z-index:2;pointer-events:none;padding:0 0 8px}
+.mm-mag-feature-heading .mm-mag-feature-kicker{font:700 22px/1 Arial,"Noto Sans SC",sans-serif;text-transform:uppercase;letter-spacing:-.02em;color:#8d9581}
+.mm-mag-feature-page .mm-mag-feature-heading h2.mm-mag-feature-title{font:700 var(--mm-feature-title-size,47px)/.93 "Source Serif 4","Noto Serif SC",Georgia,serif;letter-spacing:-.015em;text-transform:uppercase;margin:4px 0 5px;color:#373b32;overflow-wrap:anywhere}
+.mm-mag-feature-page .mm-mag-feature-heading h2.mm-mag-feature-cont-title{font:700 18px/1.1 "Source Serif 4","Noto Serif SC",Georgia,serif;margin:4px 0;color:#373b32}
+.mm-mag-feature-heading .mm-mag-feature-byline{font:400 7.5px/1.3 Arial,sans-serif;color:#414141;max-width:100%;margin:0}
+.mm-mag-feature-grid{display:grid;flex:1 1 0;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr);column-gap:13px;row-gap:12px}
+.mm-mag-feature-grid.has-photo{grid-template-rows:minmax(0,54fr) minmax(0,46fr)}
+.mm-mag-feature-grid.has-photo .col-1{grid-area:1/1/3/2;padding-top:var(--mm-mag-heading-space,100px)}
+.mm-mag-feature-grid.has-photo .col-2{grid-area:2/2/3/3}
+.mm-mag-feature-grid.has-photo .col-3{grid-area:2/3/3/4}
+.mm-mag-feature-page .mm-mag-feature-heading:has(+ .has-photo){position:absolute;inset:0 0 auto;background:linear-gradient(90deg,#fff 0%,#ffffffeb 34%,#ffffff91 58%,#ffffff35 100%)}
+.mm-mag-feature-page .mm-mag-body .mm-mag-feature-image{grid-area:1/2/2/4;display:block;width:100%;height:100%;max-height:none;object-fit:cover;object-position:center;margin:0;filter:saturate(.68) sepia(.08)}
+.mm-mag-feature-column{min-width:0;min-height:0;overflow:hidden;font:400 8.2px/1.43 "Source Serif 4","Noto Serif SC",Georgia,serif;overflow-wrap:anywhere;color:#414141;text-align:left}
+.mm-mag-feature-column.mm-mag-overflow{overflow:auto}
+.mm-mag-feature-column .mm-mag-feature-deck{font-style:normal;font-weight:500}
+.mm-mag-feature-column img{height:auto!important;max-height:120px!important;object-fit:contain}
+.mm-mag-feature-column table{font-size:6.8px!important}
+.mm-mag-feature-column blockquote{border-color:#8d9581!important}
+.mm-mag-page .mm-mag-kicker{color:#8d9581}
+.mm-mag-page .mm-mag-deck,.mm-mag-page .mm-mag-byline{color:#414141}
+.mm-mag-toolbar button[aria-expanded="true"]{background:#41443b}
+.mm-mag-page-tile[aria-current="true"]{border-color:#8d9581}
+.mm-mag-tile-paper{background:#fff;color:#414141}
+.mm-mag-tile-paper.is-cover{position:relative;isolation:isolate}
+.mm-mag-tile-paper.is-cover .mm-mag-tile-cover-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;filter:brightness(.55) saturate(.75)}
+.mm-mag-reading-article{font-family:"Source Serif 4","Noto Serif SC",Georgia,serif}
+.mm-mag-reading-article .mm-mag-kicker{color:#7a826f}
+.mm-mag-home p.mm-mag-kicker{color:#707963}
+.dark #view-magazine .page-header{background:var(--bg-alt)}
+@media print{#view-magazine.active .mm-mag-reading-article{font-family:"Source Serif 4","Noto Serif SC",Georgia,serif}}

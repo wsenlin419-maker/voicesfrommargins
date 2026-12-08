@@ -1,24 +1,23 @@
 /* Living digital edition. No CMS writes or secret management tokens. */
 (function () {
     'use strict';
-    const defaults = {title:'The Margins Review',issue:'Living Edition',subtitle:{en:'An interdisciplinary publication by Margins & Meaning',zh:'Margins & Meaning 跨学科数字刊物'},coverImage:'',contentsImage:'',volume:'',number:'',date:'',accent:'#8c9380',autoSync:true,includeVoices:true,order:[],exclude:[],overrides:{},editorial:{en:'',zh:''}};
+    const defaults = {title:'The Margins Review',issue:'Living Edition',subtitle:'An interdisciplinary publication by Margins & Meaning',coverImage:'',contentsImage:'',volume:'',number:'',date:'',accent:'#8c9380',autoSync:true,includeVoices:true,order:[],exclude:[],overrides:{},editorial:''};
     let config=defaults, pages=[], index=0, readMode=false, revision='', queued=false, settingsReady=false;
     const previewMode=new URLSearchParams(location.search).get('magazine-preview')==='1';
     let zoom=1, panelMode='', pageQuery='';
-    const pageLabel=(p,i)=>i===0?config.title:(p.querySelector('.mm-mag-body h2')?.getAttribute('aria-label')||p.querySelector('.mm-mag-body h2')?.textContent||p.querySelector('.mm-mag-running span:last-child')?.textContent||t('Page','页')+' '+(i+1));
+    const pageLabel=(p,i)=>i===0?config.title:(p.querySelector('.mm-mag-body h2')?.getAttribute('aria-label')||p.querySelector('.mm-mag-body h2')?.textContent||p.querySelector('.mm-mag-running span:last-child')?.textContent||'Page'+' '+(i+1));
     const $=id=>document.getElementById(id);
-    const zh=()=>typeof currentLang!=='undefined' && currentLang==='zh';
-    const t=(en,cn)=>zh()?cn:en;
-    const loc=v=>{const value=typeof v==='string'?v:(v && (v[zh()?'zh':'en']||v.en||v.zh||v['en-US']||v['zh-CN']));return typeof value==='string'?value:'';};
+    // The magazine is English-only, independently of the website language.
+    const loc=v=>{const value=typeof v==='string'?v:(v?.en||v?.['en-US']);return typeof value==='string'?value:'';};
     const text=v=>typeof v==='string'?v:'';
     // Match the reference's full-width display type without clipping long names.
     function fitDisplay(value,maxWidth,maxSize,minSize){
         const ctx=document.createElement('canvas').getContext('2d');if(!ctx)return maxSize;
         let size=maxSize;const display=String(value).toLocaleUpperCase();
-        for(;size>minSize;size--){ctx.font='700 '+size+'px "Gupter", "Noto Serif SC", Georgia, serif';if(ctx.measureText(display).width+display.length*size*.012<=maxWidth)break;}
+        for(;size>minSize;size--){ctx.font='700 '+size+'px "Gupter", Georgia, serif';if(ctx.measureText(display).width+display.length*size*.012<=maxWidth)break;}
         return size;
     }
-    const overrideLoc=v=>typeof v==='string'?v:text(v?.[zh()?'zh':'en']||v?.[zh()?'zh-CN':'en-US']);
+    const overrideLoc=loc;
     function el(tag, cls, value) {
         const n=document.createElement(tag); if(cls)n.className=cls;
         if(value!==undefined)n.textContent=value; return n;
@@ -68,7 +67,7 @@
         const articles=typeof articlesDB==='undefined'?{}:articlesDB;
         let list=Object.entries(articles).map(([id,a])=>({id,category:a.category||'Research',title:loc(a.title),author:loc(a.author),date:loc(a.publishDate),sort:typeof a.publishDate==='object'?a.publishDate.en:loc(a.publishDate),excerpt:loc(a.excerpt),body:loc(a.body),image:a.coverUrl,voice:false}));
         if(settings.includeVoices!==false&&typeof getAllVoiceEntries==='function'){
-            list.push(...getAllVoiceEntries().filter(v=>v.slug).map(v=>({id:'voice:'+v.slug,category:'Voices Archive',title:loc(v.title),author:loc(v.collectedBy),date:v.recordingDate||'',sort:'',excerpt:loc(v.dialectName)+' · '+loc(v.location),body:loc(v.ethnographicNote),image:v.posterUrl,voice:true})));
+            list.push(...getAllVoiceEntries().filter(v=>v.slug).map(v=>({id:'voice:'+v.slug,category:'Voices Archive',title:loc(v.title),author:loc(v.collectedBy),date:v.recordingDate||'',sort:'',excerpt:[loc(v.dialectName),loc(v.location)].filter(Boolean).join(' · '),body:loc(v.ethnographicNote),image:v.posterUrl,voice:true})));
         }
         const preferred=new Map(settings.order.map((v,i)=>[v,i]));
         return list.filter(a=>a.title&&!settings.exclude.includes(a.id)&&(settings.autoSync!==false||preferred.has(a.id)))
@@ -76,11 +75,10 @@
             .map(a=>{const o=Object.prototype.hasOwnProperty.call(settings.overrides,a.id)?settings.overrides[a.id]:null;return {...a,title:overrideLoc(o?.title)||a.title,excerpt:overrideLoc(o?.excerpt)||a.excerpt,image:text(o?.coverImage)||a.image,layout:o?.layout||(safeUrl(text(o?.coverImage)||a.image,true)?'photo':'text'),headlinePrefix:overrideLoc(o?.headlinePrefix),headlineDisplay:overrideLoc(o?.headlineDisplay)};});
     }
     function category(a) {
-        if(!zh())return a.category;
-        return ({research:'学术研究',writing:'观点评论',opinion:'观点评论','field notes':'田野笔记',voices:'声音档案','voices archive':'声音档案',blog:'动态博客'})[a.category.toLowerCase()]||a.category;
+        return a.category;
     }
     function original(a) {
-        const link=el('a','mm-mag-original',t('Read original ↗','阅读原文 ↗'));
+        const link=el('a','mm-mag-original','Read original ↗');
         link.href=(a.voice?'#voice/':'#article/')+encodeURIComponent(a.voice?a.id.slice(6):a.id);
         link.addEventListener('click',e=>{e.preventDefault();if(a.voice){if(typeof openVoiceItem==='function')openVoiceItem(a.id.slice(6));}else if(typeof openArticle==='function')openArticle(a.id);});
         return link;
@@ -109,7 +107,7 @@
         const c=$('mm-mag-home-cover');if(!c)return;
         c.replaceChildren(cover(true,list));$('mm-mag-home-title').textContent=config.title;
         $('mm-mag-home-subtitle').textContent=loc(config.subtitle);
-        $('mm-mag-home-count').textContent=config.issue+' · '+list.length+' '+t('contributions','篇内容');
+        $('mm-mag-home-count').textContent=config.issue+' · '+list.length+' '+'contributions';
     }
     function paper(section) {
         const page=el('section','mm-mag-page');
@@ -176,10 +174,10 @@
         return out;
     }
     function tocPage(entries,part,list) {
-        const p=paper(t('Contents','目录'));p.page.classList.add('mm-mag-contents-page');
+        const p=paper('Contents');p.page.classList.add('mm-mag-contents-page');
         const image=img(config.contentsImage||editorialImage(list),'mm-mag-contents-image','');
         if(image&&part===0)p.body.append(image);
-        p.body.append(el('h2','mm-mag-contents-title',t('CONTENTS','目录')+(part?' / '+(part+1):'')));
+        p.body.append(el('h2','mm-mag-contents-title','CONTENTS'+(part?' / '+(part+1):'')));
         let last=null,links;
         for(const [i,a] of entries.entries()){
             if(last!==a.section){
@@ -190,7 +188,7 @@
             const b=button('', 'mm-mag-toc-link',()=>{index=a.start;show(true);});
             b.append(el('span','mm-mag-toc-title',a.title),el('span','mm-mag-toc-page','P.'+(a.start+1)));links.append(b);
         }
-        if(!entries.length)p.body.append(el('p','',t('Published content will appear here when available.','已发布的内容加载后将在此显示。')));
+        if(!entries.length)p.body.append(el('p','','Published content will appear here when available.'));
         return p.page;
     }
     // A feature opener uses a full-height left text column and a two-column
@@ -206,7 +204,7 @@
             if(first){
                 const words=a.title.trim().split(/\s+/);
                 const lastWord=words[words.length-1];
-                const autoSplit=!zh()&&words.length>1&&lastWord.length>=5&&words.slice(0,-1).join(' ').length<=36;
+                const autoSplit=words.length>1&&lastWord.length>=5&&words.slice(0,-1).join(' ').length<=36;
                 const display=a.headlineDisplay||(autoSplit?lastWord:a.title);
                 const prefix=a.headlinePrefix||(autoSplit?words.slice(0,-1).join(' '):category(a));
                 head.append(el('div','mm-mag-feature-kicker',prefix));
@@ -245,7 +243,7 @@
             contents.push({title,section,offset:interior.length,start:interior.length+2});
             interior.push(...paginate(blocks,section,measure));
         }
-        if(editor)add(t('From the editors','编辑寄语'),[el('h2','',t('From the editors','编辑寄语')),...markdown(editor)],t('Editorial','卷首语'));
+        if(editor)add('From the editors',[el('h2','','From the editors'),...markdown(editor)],'Editorial');
         list.forEach(a=>{contents.push({title:a.title,section:category(a),offset:interior.length,start:interior.length+2});interior.push(...paginateArticle(a,measure));});
         let prevSection=null,groupNum=0;contents.forEach(a=>{if(a.section!==prevSection){groupNum++;prevSection=a.section;}a.groupNum=groupNum;});
         // Pack the table of contents according to measured row heights. The first
@@ -275,7 +273,7 @@
         $('mm-mag-thumbnails')?.setAttribute('aria-expanded',String(panelMode==='thumbs'&&!readMode));
         $('mm-mag-search-toggle')?.setAttribute('aria-expanded',String(panelMode==='search'&&!readMode));
         if(panel.hidden)return;
-        $('mm-mag-panel-title').textContent=panelMode==='search'?t('Search this edition','搜索本期'):t('Page thumbnails','页面缩略图');
+        $('mm-mag-panel-title').textContent=panelMode==='search'?'Search this edition':'Page thumbnails';
         $('mm-mag-search').hidden=panelMode!=='search';
         results.replaceChildren();
         const q=pageQuery.trim().toLocaleLowerCase();
@@ -284,7 +282,7 @@
             const p=pages[i],body=(p.querySelector('.mm-mag-body')?.textContent||p.textContent||'')+' '+pageLabel(p,i);
             if(panelMode==='search'&&(!q||!body.toLocaleLowerCase().includes(q)))continue;
             const b=button('', 'mm-mag-page-tile',()=>jump(i));
-            b.setAttribute('aria-label',t('Go to page ','跳转至第 ')+(i+1));b.setAttribute('aria-current',String(i===index||(!single()&&index!==0&&i===index+1)));
+            b.setAttribute('aria-label','Go to page '+(i+1));b.setAttribute('aria-current',String(i===index||(!single()&&index!==0&&i===index+1)));
             const miniature=el('span','mm-mag-tile-paper'+(i===0?' is-cover':''));
             if(i===0){miniature.style.background=config.accent;const art=p.querySelector('.mm-mag-cover-art');if(art){const im=img(art.getAttribute('src'),'mm-mag-tile-cover-art','');if(im)miniature.append(im);}miniature.append(el('span','mm-mag-tile-heading',config.title),el('span','mm-mag-tile-line',config.issue));}
             else {
@@ -295,13 +293,13 @@
             const caption=el('span','mm-mag-tile-caption',String(i+1).padStart(2,'0'));
             b.append(miniature,caption);results.append(b);count++;
         }
-        if(!count)results.append(el('p','mm-mag-panel-empty',panelMode==='search'&&!q?t('Enter a word to find pages.','输入关键词查找页面。'):t('No matching pages.','未找到相关页面。')));
+        if(!count)results.append(el('p','mm-mag-panel-empty',panelMode==='search'&&!q?'Enter a word to find pages.':'No matching pages.'));
     }
     function show(animate, direction=1) {
         const stage=$('mm-mag-stage'),spread=$('mm-mag-spread'),reading=$('mm-mag-reading');
         if(!stage||!spread||!pages.length)return;
         stage.hidden=readMode;reading.hidden=!readMode;
-        $('mm-mag-reading-toggle').textContent=readMode?t('Magazine view','杂志模式'):t('Reading view','连续阅读');
+        $('mm-mag-reading-toggle').textContent=readMode?'Magazine view':'Reading view';
         for(const id of ['mm-mag-prev','mm-mag-next','mm-mag-contents'])$(id).hidden=readMode;
         $('mm-mag-page-count').hidden=readMode;
         for(const id of ['mm-mag-thumbnails','mm-mag-search-toggle','mm-mag-page-jump','mm-mag-zoom-out','mm-mag-zoom-in','mm-mag-zoom-reset']){const control=$(id);if(control)control.hidden=readMode;}
@@ -327,18 +325,19 @@
     }
     function renderReading(list){
         const root=$('mm-mag-reading');root.replaceChildren();
-        if(loc(config.editorial)){const a=el('article','mm-mag-reading-article');a.append(el('h2','',t('From the editors','编辑寄语')),...markdown(loc(config.editorial)));root.append(a);}
+        if(loc(config.editorial)){const a=el('article','mm-mag-reading-article');a.append(el('h2','','From the editors'),...markdown(loc(config.editorial)));root.append(a);}
         list.forEach(item=>{const a=el('article','mm-mag-reading-article');a.append(...articleBlocks(item));root.append(a);});
-        if(!root.children.length)root.append(el('p','',t('No contributions available yet.','暂无可阅读内容。')));
+        if(!root.children.length)root.append(el('p','','No contributions available yet.'));
     }
     function render() {
         queued=false;const root=$('view-magazine');if(!root)return;
         const list=collection();
+        root.lang='en';$('home-magazine-section').lang='en';
         root.style.setProperty('--mm-mag-accent',config.accent);$('home-magazine-section').style.setProperty('--mm-mag-accent',config.accent);
         renderHome(list);
         $('mm-mag-title').textContent=config.title;$('mm-mag-subtitle').textContent=loc(config.subtitle);
         if(!root.classList.contains('active'))return;
-        const sig=JSON.stringify([zh(),config,list]);
+        const sig=JSON.stringify([config,list]);
         if(sig!==revision||!pages.length){revision=sig;renderReading(list);rebuild(list);}
         else show(false);
     }
@@ -374,7 +373,7 @@
         $('mm-mag-stage').addEventListener('keydown',e=>{if(e.target!==$('mm-mag-stage'))return;if(e.key==='ArrowLeft'){e.preventDefault();$('mm-mag-prev').click();}if(e.key==='ArrowRight'){e.preventDefault();$('mm-mag-next').click();}});
         window.addEventListener('resize',()=>{if($('view-magazine').classList.contains('active'))show(false);});
         if(document.fonts?.ready){
-            Promise.allSettled([document.fonts.load('400 9px "Gupter"'),document.fonts.load('700 50px "Gupter"'),document.fonts.load('700 24px "Inter"'),document.fonts.load('400 9px "Noto Serif SC"','语言与身份')]).then(()=>{revision='';sync();});
+            Promise.allSettled([document.fonts.load('400 9px "Gupter"'),document.fonts.load('700 50px "Gupter"'),document.fonts.load('700 24px "Inter"')]).then(()=>{revision='';sync();});
         }
         sync();
         // Local editorial config is the offline/fallback source.

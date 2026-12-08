@@ -15,7 +15,7 @@ let articlesDB={
 function getAllVoiceEntries(){return [];}
 function navigateTo(){}
 window.fetch=async()=>({ok:true,json:async()=>({title:'Test Review',issue:'Fixture',autoSync:true,includeVoices:false})});
-window.marked={parse(s){return '<p><strong>'+s+'</strong></p>';}};
+window.marked={parse(s){if(s==='STRUCTURED')return '<ol>'+Array.from({length:80},(_,i)=>'<li>listitem'+i+' '+('text '.repeat(25))+'</li>').join('')+'</ol><table><thead><tr><th>Header</th></tr></thead><tbody>'+Array.from({length:60},(_,i)=>'<tr><td>tableitem'+i+' '+('data '.repeat(20))+'</td></tr>').join('')+'</tbody></table><pre>'+Array.from({length:300},(_,i)=>'codeitem'+i).join(' ')+'</pre>';return '<p><strong>'+s+'</strong></p>';}};
 </script>
 <script src="../assets/magazine.js"></script>
 <script>
@@ -45,6 +45,20 @@ try{
  $('mm-mag-reading-toggle').click();
  assert(!$('mm-mag-reading').hidden&&$('mm-mag-stage').hidden,'Reading mode');
  $('mm-mag-reading-toggle').click();
+ articlesDB.structured={category:'Research',title:{en:'Structured article'},body:{en:'STRUCTURED'}};
+ window.mmMagazine.previewSettings({title:'Structured Test',autoSync:false,order:['structured'],includeVoices:false});await pause(250);
+ const structuredPages=new Map();
+ for(const page of window.mmMagazine.previewPages()){
+  window.mmMagazine.previewJump(page.number-1);
+  for(const p of sp.querySelectorAll('.mm-mag-feature-page')){
+   const num=p.querySelector('.mm-mag-num')?.textContent;structuredPages.set(num,p.textContent);
+   for(const slot of p.querySelectorAll('.mm-mag-feature-column'))assert(slot.scrollHeight<=slot.clientHeight+3,'Structured content overflow on page '+num);
+  }
+ }
+ for(const [pattern,count] of [[/listitem\d+/g,80],[/tableitem\d+/g,60],[/codeitem\d+/g,300]]){
+  const tokens=[...structuredPages.values()].join(' ').match(pattern)||[];
+  assert(tokens.length===count&&new Set(tokens).size===count,'Structured content retained: '+pattern+' '+tokens.length+'/'+count);
+ }
  assert(window.mmMagazine.previewSettings({title:'Draft title',autoSync:false,order:['b'],overrides:{b:{title:{en:'Edited field article'}}},includeVoices:false}),'Preview apply');
  await pause(250);
  assert($('mm-mag-title').textContent==='Draft title','Preview title');

@@ -39,3 +39,5 @@ Studio now has a reader-only iframe, automatic draft previews (debounced, option
 ## Final edition audit
 
 The live check verifies whether published magazineSettings is adopted, then visits every generated page at desktop and mobile sizes and reports clipping, explicitly scrollable content, title-width problems and aggregate image availability. Geometry checks do not substitute for human editorial review; large tables and other indivisible blocks may scroll. No article text or credentials are logged.
+
+Pagination splits long lists, nested containers, code and table rows into subsequent columns/pages; table headers repeat. If a block cannot fit a standard column, a full-width continuation is tried before the explicit scroll fallback. The paper gutter no longer changes measured width. Existing content is retained.

@@ -308,3 +308,15 @@ body.mm-mag-studio-preview #view-magazine .page-header{display:none!important}
 body.mm-mag-studio-preview #view-magazine>.max-w-7xl{padding:0!important;max-width:none!important}
 body.mm-mag-studio-preview .mm-mag-reader{margin:0!important;max-width:none!important}
 body.mm-mag-studio-preview .mm-mag-reader>p{display:none!important}
+
+/* Keep paper dimensions identical in measurement and display. The gutter is
+   already painted by the spread pseudo-element, so it must not consume width. */
+.mm-mag-page + .mm-mag-page{border-left:0}
+.mm-mag-feature-column{display:flow-root;padding-bottom:5px}
+.mm-mag-feature-column>:last-child{margin-bottom:0!important}
+.mm-mag-feature-grid.mm-mag-wide-grid{grid-template-columns:minmax(0,1fr)}
+.mm-mag-wide-grid .mm-mag-feature-column{grid-area:1/1/2/2}
+.mm-mag-feature-column pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.mm-mag-feature-column table{table-layout:fixed;overflow-wrap:anywhere}
+.mm-mag-feature-column :is(td,th){overflow-wrap:anywhere;word-break:normal}
+.mm-mag-feature-column .mm-mag-continuation{margin-top:0}

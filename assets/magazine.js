@@ -125,34 +125,67 @@
     }
     // Split text at real rendered line boundaries without losing inline markup.
     // Tables, images and code are kept together; oversized elements can scroll.
-    function splitTextBlock(block,probe) {
-        if(!/^(P|DIV|BLOCKQUOTE)$/.test(block.tagName)||block.querySelector('img,table,pre,ul,ol,button,iframe'))return null;
+    // All paper slots use identical geometry in the measurement rack and spread.
+    const fits=slot=>slot.scrollHeight<=slot.clientHeight+1;
+    function testFit(slot,node){slot.append(node);const ok=fits(slot);node.remove();return ok;}
+    function splitTextBlock(block,probe,accept=node=>testFit(probe,node)) {
+        if(!/^(P|DIV|BLOCKQUOTE|LI|PRE|CODE|SPAN|TD|TH|H[1-6])$/.test(block.tagName)||block.querySelector('img,table,ul,ol,button,iframe'))return null;
         const raw=block.textContent;if(raw.length<2)return null;
         const walker=document.createTreeWalker(block,NodeFilter.SHOW_TEXT), nodes=[];
         let n,offset=0;while((n=walker.nextNode())){nodes.push({node:n,start:offset,end:offset+n.length});offset+=n.length;}
         if(!nodes.length)return null;
-        const cuts=[];
-        let count=0;for(const c of raw){count+=c.length;if(count<raw.length)cuts.push(count);}
+        const cuts=[];let count=0;for(const ch of raw){count+=ch.length;if(count<raw.length)cuts.push(count);}
         function fragment(cut,first){
-            const hit=nodes.find(x=>cut<=x.end);
-            if(!hit)return null;
-            const r=document.createRange();r.selectNodeContents(block);
-            if(first)r.setEnd(hit.node,cut-hit.start);else r.setStart(hit.node,cut-hit.start);
-            const copy=block.cloneNode(false);copy.append(r.cloneContents());return copy;
+            const hit=nodes.find(x=>cut<=x.end);if(!hit)return null;
+            const range=document.createRange();range.selectNodeContents(block);
+            if(first)range.setEnd(hit.node,cut-hit.start);else range.setStart(hit.node,cut-hit.start);
+            const copy=block.cloneNode(false);copy.append(range.cloneContents());return copy;
         }
         let lo=0,hi=cuts.length-1,best=-1;
-        while(lo<=hi){const mid=(lo+hi)>>1,part=fragment(cuts[mid],true);probe.append(part);
-            const fits=probe.scrollHeight<=probe.clientHeight+2;part.remove();
-            if(fits){best=mid;lo=mid+1;}else hi=mid-1;
+        while(lo<=hi){const mid=(lo+hi)>>1,part=fragment(cuts[mid],true);
+            if(accept(part)){best=mid;lo=mid+1;}else hi=mid-1;
         }
         if(best<0)return null;
         let cut=cuts[best];
-        // Prefer a word boundary for Latin text, but allow CJK line breaks.
         const boundary=raw.slice(0,cut).search(/\s+\S*$/);
         if(boundary>cut-35&&boundary>0&&/[a-zA-Z0-9]/.test(raw[cut-1]||'')&&/[a-zA-Z0-9]/.test(raw[cut]||''))cut=boundary+1;
         const first=fragment(cut,true),rest=fragment(cut,false);
         if(!first||!rest||!first.textContent.trim()||!rest.textContent.trim())return null;
         rest.classList.add('mm-mag-continuation');return [first,rest];
+    }
+    // Split tables by body rows, repeating the header for context; split lists
+    // by items with stable ordered numbering. Recursively divide nested wrappers.
+    function splitBlock(block,slot,accept=node=>testFit(slot,node),depth=0){
+        if(depth>12)return null;
+        if(block.tagName==='TABLE'){
+            const rows=[...block.rows].filter(row=>row.parentElement.tagName!=='THEAD');
+            if(rows.length<2)return null;
+            function part(start,end){
+                const node=block.cloneNode(true),bodyRows=[...node.rows].filter(row=>row.parentElement.tagName!=='THEAD');
+                bodyRows.forEach((row,i)=>{if(i<start||i>=end)row.remove();});
+                return node;
+            }
+            let low=1,high=rows.length-1,best=0;
+            while(low<=high){const mid=(low+high)>>1;if(accept(part(0,mid))){best=mid;low=mid+1;}else high=mid-1;}
+            return best?[part(0,best),part(best,rows.length)]:null;
+        }
+        if(/^(UL|OL|DIV|BLOCKQUOTE|LI|FIGURE)$/.test(block.tagName)&&block.children.length&&[...block.childNodes].every(n=>n.nodeType===1||!n.textContent.trim())){
+            const children=[...block.children];
+            const ordered=block.tagName==='OL',start=Number(block.getAttribute('start')||1);
+            function part(from,to,replacement=null,continuation=false){
+                const node=block.cloneNode(false);
+                if(ordered)node.setAttribute('start',String(start+from));
+                for(let i=from;i<to;i++)node.append(replacement&&replacement.index===i?replacement.node.cloneNode(true):children[i].cloneNode(true));
+                if(continuation)node.classList.add('mm-mag-continuation');
+                return node;
+            }
+            let low=1,high=children.length-1,best=0;
+            while(low<=high){const mid=(low+high)>>1;if(accept(part(0,mid))){best=mid;low=mid+1;}else high=mid-1;}
+            if(best)return [part(0,best),part(best,children.length,null,true)];
+            const sub=splitBlock(children[0],slot,node=>accept(part(0,1,{index:0,node})),depth+1);
+            if(sub)return [part(0,1,{index:0,node:sub[0]}),part(0,children.length,{index:0,node:sub[1]},true)];
+        }
+        return splitTextBlock(block,slot,accept);
     }
     function paginate(blocks,section,measure) {
         const out=[];let current=paper(section),probe=paper(section);
@@ -162,9 +195,9 @@
             let block=originalBlock;
             while(block){
                 const cp=block.cloneNode(true);probe.body.append(cp);
-                if(probe.body.scrollHeight<=probe.body.clientHeight+2){current.body.append(block);break;}
+                if(fits(probe.body)){current.body.append(block);break;}
                 cp.remove();
-                const split=splitTextBlock(block,probe.body);
+                const split=splitBlock(block,probe.body);
                 if(split){current.body.append(split[0]);finish();block=split[1];continue;}
                 if(current.body.childNodes.length){finish();continue;}
                 // A single oversized non-text element remains fully accessible by scrolling.
@@ -198,7 +231,7 @@
     function paginateArticle(a,measure){
         const blocks=[...markdown(a.body),original(a)];
         if(a.excerpt)blocks.unshift(el('p','mm-mag-feature-deck',a.excerpt));
-        const out=[];let first=true,block=blocks.shift();
+        const out=[];let first=true,block=blocks.shift(),wideNext=false;
         while(first||block){
             const p=paper(category(a));p.page.classList.add('mm-mag-feature-page');
             const head=el('div','mm-mag-feature-heading');
@@ -214,25 +247,30 @@
                 head.append(h);
                 const by=[a.author,a.date].filter(Boolean).join(' · ');if(by)head.append(el('p','mm-mag-feature-byline',by));
             }else {head.append(el('div','mm-mag-feature-kicker mm-mag-feature-continued',category(a)),el('h2','mm-mag-feature-cont-title',a.title));}
-            const grid=el('div','mm-mag-feature-grid'),hasPhoto=first&&a.layout!=='text'&&!!safeUrl(a.image,true);
+            const wide=wideNext;wideNext=false;
+            const grid=el('div','mm-mag-feature-grid'+(wide?' mm-mag-wide-grid':'')),hasPhoto=first&&!wide&&a.layout!=='text'&&!!safeUrl(a.image,true);
             if(hasPhoto){grid.classList.add('has-photo');const image=img(a.image,'mm-mag-feature-image',a.title);if(image)grid.append(image);}
-            const slots=[0,1,2].map(i=>{const c=el('div','mm-mag-feature-column col-'+(i+1));grid.append(c);return c;});
+            const slots=(wide?[0]:[0,1,2]).map(i=>{const c=el('div','mm-mag-feature-column col-'+(i+1));grid.append(c);return c;});
             p.body.append(head,grid);measure.replaceChildren(p.page);
             if(hasPhoto)grid.style.setProperty('--mm-mag-heading-space',Math.ceil(head.getBoundingClientRect().height+8)+'px');
+            let advanced=false;
             for(const slot of slots){
                 while(block){
                     slot.append(block);
-                    if(slot.scrollHeight<=slot.clientHeight+2){block=blocks.shift();continue;}
+                    if(fits(slot)){advanced=true;block=blocks.shift();continue;}
                     block.remove();
-                    const split=splitTextBlock(block,slot);
-                    if(split){slot.append(split[0]);block=split[1];break;}
-                    if(slot.childNodes.length)break;
-                    // An indivisible block is scrollable instead of silently lost.
-                    slot.append(block);slot.classList.add('mm-mag-overflow');block=blocks.shift();break;
+                    const split=splitBlock(block,slot);
+                    if(split){slot.append(split[0]);advanced=true;block=split[1];break;}
+                    if(slot.childNodes.length||!wide)break;
+                    // Truly indivisible content that exceeds a full-width page is
+                    // explicitly scrollable, never clipped or discarded.
+                    slot.append(block);slot.classList.add('mm-mag-overflow');advanced=true;block=blocks.shift();break;
                 }
                 if(!block)break;
             }
-            out.push(p.page);p.page.remove();first=false;
+            if(advanced||first||!block)out.push(p.page);
+            if(block&&!advanced)wideNext=true;
+            p.page.remove();first=false;
         }
         return out;
     }

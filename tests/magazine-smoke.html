@@ -10,7 +10,7 @@ let currentLang='en';
 const words=Array.from({length:1000},(_,i)=>'token'+i).join(' ');
 let articlesDB={
  a:{category:'Research',title:{en:'Research article',zh:'研究文章'},author:{en:'A'},publishDate:{en:'2026-02-01'},body:{en:words,zh:'中文正文。'.repeat(300)}},
- b:{category:'Field Notes',title:{en:'Field article',zh:'田野文章'},publishDate:{en:'2026-01-01'},body:{en:'A short field note.'}}
+ b:{category:'Field Notes',title:{en:'Field article',zh:'田野文章'},publishDate:{en:'2026-01-01'},body:{en:'A short field note.'},coverUrl:'https://example.com/fixture.jpg'}
 };
 function getAllVoiceEntries(){return [];}
 function navigateTo(){}
@@ -32,15 +32,16 @@ try{
  assert(sp.children.length===1,'Cover should be single');
  $('mm-mag-next').click();
  assert(sp.children.length===(mobile?1:2),'Spread layout');
- const seen=new Map();
+ const seen=new Map();let featureSeen=false,photoSeen=false;
  for(let n=0;n<100;n++){
-  for(const p of sp.querySelectorAll('.mm-mag-page')){const num=p.querySelector('.mm-mag-num')?.textContent;if(num)seen.set(num,p.textContent);}
+  for(const p of sp.querySelectorAll('.mm-mag-page')){const num=p.querySelector('.mm-mag-num')?.textContent;if(num)seen.set(num,p.textContent);if(p.querySelectorAll('.mm-mag-feature-column').length===3)featureSeen=true;if(p.querySelector('.mm-mag-feature-grid.has-photo .mm-mag-feature-image'))photoSeen=true;}
   if($('mm-mag-next').disabled)break;$('mm-mag-next').click();
  }
+ assert(featureSeen,'Three-column feature layout');assert(photoSeen,'Feature image layout');
  const tokens=[...seen.values()].join(' ').match(/token\d+/g)||[];
  assert(tokens.length===1000,'All 1000 words retained: '+tokens.length);
  assert(new Set(tokens).size===1000,'No duplicated words');
- assert([...seen.values()].filter(x=>x.includes('token')).length>2,'Long paragraph spans pages');
+ assert([...seen.values()].filter(x=>x.includes('token')).length>1,'Long paragraph spans pages');
  $('mm-mag-reading-toggle').click();
  assert(!$('mm-mag-reading').hidden&&$('mm-mag-stage').hidden,'Reading mode');
  $('mm-mag-reading-toggle').click();

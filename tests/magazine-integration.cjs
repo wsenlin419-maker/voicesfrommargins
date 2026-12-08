@@ -50,6 +50,11 @@ async function test(){
    await p.locator('.mm-mag-toc-link').first().click();
    const layout=await p.locator('#mm-mag-spread .mm-mag-feature-page').first().evaluate(el=>({bg:getComputedStyle(el).backgroundColor,columns:el.querySelectorAll('.mm-mag-feature-column').length,photo:!!el.querySelector('.mm-mag-feature-grid.has-photo .mm-mag-feature-image'),headline:el.querySelector('.mm-mag-feature-title')?.getAttribute('aria-label')}));
    assert.deepEqual(layout,{bg:'rgb(255, 255, 255)',columns:3,photo:true,headline:'Fixture field note'},'Reference visual structure');
+   const type=await p.locator('#mm-mag-spread .mm-mag-feature-page').first().evaluate(el=>{
+     const style=selector=>{const s=getComputedStyle(el.querySelector(selector));return [s.fontFamily.split(',')[0].replace(/["']/g,'').trim(),s.fontWeight];};
+     return {title:style('.mm-mag-feature-title'),subtitle:style('.mm-mag-feature-kicker'),body:style('.mm-mag-feature-column')};
+   });
+   assert.deepEqual(type,{title:['Gupter','700'],subtitle:['Inter','700'],body:['Gupter','400']},'User-specified typography');
    await p.locator('#mm-mag-thumbnails').click();
    assert.ok(await p.locator('.mm-mag-page-tile').count()>2,'Page thumbnails');
    await p.locator('#mm-mag-search-toggle').click();

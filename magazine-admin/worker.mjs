@@ -38,10 +38,17 @@ function cmsBase(env){
  return 'https://api.contentful.com/spaces/'+encodeURIComponent(env.CONTENTFUL_SPACE_ID)+'/environments/'+encodeURIComponent(env.CONTENTFUL_ENVIRONMENT)+'/entries/'+encodeURIComponent(env.CONTENTFUL_ENTRY_ID);
 }
 async function cma(env,fetcher,suffix='',method='GET',version,body){
- const headers={'Authorization':'Bearer '+env.CONTENTFUL_MANAGEMENT_TOKEN,'Content-Type':'application/vnd.contentful.management.v1+json'};
- if(version!==undefined)headers['X-Contentful-Version']=String(version);
  const target=cmsBase(env)+suffix;
- let res;try{res=await fetcher(target,{method,headers,redirect:'error',...(body?{body:JSON.stringify(body)}:{})});}catch{throw error(503,'Contentful management API could not be reached.');}
+ const token=env.CONTENTFUL_MANAGEMENT_TOKEN.trim();
+ if(!/^[\x21-\x7e]+$/.test(token))throw error(503,'CONTENTFUL_MANAGEMENT_TOKEN must contain only the token, without spaces or line breaks.');
+ const headers={'Authorization':'Bearer '+token,'Content-Type':'application/vnd.contentful.management.v1+json'};
+ if(version!==undefined)headers['X-Contentful-Version']=String(version);
+ let res;try{res=await fetcher(target,{method,headers,redirect:'manual',...(body?{body:JSON.stringify(body)}:{})});}catch(e){
+  const msg=typeof e?.message==='string'?e.message:'';
+  const reason=/illegal invocation/i.test(msg)?'runtime fetch binding':/invalid header|invalid byte|bytestring/i.test(msg)?'invalid request header':/timeout|timed out/i.test(msg)?'connection timeout':/dns/i.test(msg)?'DNS resolution':/TLS|SSL|certificate/i.test(msg)?'TLS connection':'network request failure';
+  throw error(503,'Contentful management API could not be reached ('+reason+').');
+ }
+ if(res.status>=300&&res.status<400)throw error(502,'Contentful returned an unexpected redirect (HTTP '+res.status+'). Credentials were not forwarded.');
  if(!res.ok)throw error(res.status===409?409:res.status===429?429:502,res.status===409?'Configuration changed in Contentful. Reload before publishing.':res.status===429?'Contentful is rate limiting requests. Try again shortly.':'Contentful rejected the request ('+res.status+'). Check the server configuration.');
  try{return await res.json();}catch{throw error(502,'Contentful management API returned invalid JSON.');}
 }
@@ -51,7 +58,7 @@ function inspect(entry,env){
  if(!object(config)||!Number.isInteger(entry.sys.version))throw error(503,'Magazine configuration or locale not found.');
  return {configuration:config,version:entry.sys.version,hasUnpublishedChanges:entry.sys.version!==entry.sys.publishedVersion+1};
 }
-async function handle(request,env,studio,fetcher=fetch,ctx){
+async function handle(request,env,studio,fetcher=(input,init)=>globalThis.fetch(input,init),ctx){
  let stage='request';
  try{
   const url=new URL(request.url);
@@ -92,10 +99,11 @@ async function handle(request,env,studio,fetcher=fetch,ctx){
   // assets are proxied; no user credentials or upstream API secrets forwarded.
   if(!(url.pathname==='/'||url.pathname==='/index.html'||/^\/assets\/[a-zA-Z0-9_./-]+$/.test(url.pathname)||/^\/favicon(?:-[0-9]+)?\.(png|ico)$/.test(url.pathname)))return json({error:'Not found.'},404);
   const target=new URL(SITE);target.pathname=url.pathname;target.search=url.search;
-  const upstream=await fetcher(target,{method:request.method,redirect:'error',headers:{'Accept':request.headers.get('Accept')||'*/*'}});
+  const upstream=await fetcher(target,{method:request.method,redirect:'manual',headers:{'Accept':request.headers.get('Accept')||'*/*'}});
+  if(upstream.status>=300&&upstream.status<400)throw error(502,'Website preview returned an unexpected redirect.');
   const headers=new Headers();for(const h of ['Content-Type','Last-Modified','ETag'])if(upstream.headers.has(h))headers.set(h,upstream.headers.get(h));
   headers.set('Cache-Control','no-store');headers.set('X-Content-Type-Options','nosniff');headers.set('X-Frame-Options','SAMEORIGIN');
   return new Response(upstream.body,{status:upstream.status,headers});
- }catch(e){return json({error:e.status?e.message:'Unexpected service error during '+stage+'.',code:'MAGAZINE_ADMIN_V3'},e.status||503);}
+ }catch(e){return json({error:e.status?e.message:'Unexpected service error during '+stage+'.',code:'MAGAZINE_ADMIN_V4'},e.status||503);}
 }
 export {handle,validConfig};

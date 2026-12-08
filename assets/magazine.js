@@ -2,8 +2,9 @@
 (function () {
     'use strict';
     const defaults = {title:'The Margins Review',issue:'Living Edition',subtitle:'An interdisciplinary publication by Margins & Meaning',coverImage:'',contentsImage:'',volume:'',number:'',date:'',accent:'#8c9380',autoSync:true,includeVoices:true,order:[],exclude:[],overrides:{},editorial:''};
-    let config=defaults, pages=[], index=0, readMode=false, revision='', queued=false, settingsReady=false;
+    let config=defaults, pages=[], index=0, readMode=false, revision='', queued=false, settingsReady=false,settingsSource='github';
     const previewMode=new URLSearchParams(location.search).get('magazine-preview')==='1';
+    const studioMode=previewMode&&new URLSearchParams(location.search).get('magazine-studio')==='1';
     let zoom=1, panelMode='', pageQuery='';
     const pageLabel=(p,i)=>i===0?config.title:(p.querySelector('.mm-mag-body h2')?.getAttribute('aria-label')||p.querySelector('.mm-mag-body h2')?.textContent||p.querySelector('.mm-mag-running span:last-child')?.textContent||'Page'+' '+(i+1));
     const $=id=>document.getElementById(id);
@@ -385,13 +386,14 @@
                 const url='https://cdn.contentful.com/spaces/'+encodeURIComponent(SPACE_ID)+'/environments/master/entries?content_type=magazineSettings&order=-sys.updatedAt&limit=1&access_token='+encodeURIComponent(ACCESS_TOKEN);
                 const r=await fetch(url);if(!r.ok)return;
                 const data=await r.json(),c=data.items?.[0]?.fields?.configuration;
-                if(c&&typeof c==='object'){config=normalize({...config,...c});sync();}
+                if(c&&typeof c==='object'){config=normalize({...config,...c});settingsSource='contentful';sync();}
             }catch(e){/* Optional CMS model is not required. */}
         }).finally(()=>{settingsReady=true;});
+        if(studioMode)document.body.classList.add('mm-mag-studio-preview');
         if(previewMode&&typeof navigateTo==='function')navigateTo('view-magazine',false);
     }
     window.mmMagazine={sync,open(){sync();},...(previewMode?{
-        editorState(){return {ready:settingsReady,config:JSON.parse(JSON.stringify(config)),entries:collection({...defaults,includeVoices:true}).map(({id,title,category,author,excerpt})=>({id,title,category,author,excerpt}))};},
+        editorState(){return {ready:settingsReady,settingsSource,config:JSON.parse(JSON.stringify(config)),entries:collection({...defaults,includeVoices:true}).map(({id,title,category,author,excerpt,image})=>({id,title,category,author,excerpt,image}))};},
         previewSettings(value){if(!settingsReady)return false;config=normalize(value);index=0;revision='';sync();return true;},
         previewPages(){return pages.map((p,i)=>({number:i+1,title:pageLabel(p,i),active:i===index||(!single()&&index>0&&i===index+1)}));},
         previewJump(i){jump(i);},

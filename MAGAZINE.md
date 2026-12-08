@@ -31,3 +31,7 @@ The magazine, its home-page entry and Studio are English-only. Localized source 
 ## Live validation
 
 The branch-only workflow also runs a read-only browser check against published Contentful data and actual loaded Gupter/Inter font faces. It reports only aggregate counts and status codes (no article contents or credentials). External network failures are identified separately from functional test failures. Documentation-only changes do not trigger CI. Related edits should be committed together.
+
+## Editor workspace and publishing
+
+Studio now has a reader-only iframe, automatic draft previews (debounced, optional), page cards and page jump/zoom controls. Select existing published artwork for cover or contents, or enter a public HTTPS image URL. The source status distinguishes GitHub fallback from the published Contentful configuration. The Open Contentful link opens the dashboard; it does not authenticate or publish on the editor's behalf. No management access token is stored. To enable CMS publishing, create the magazineSettings model and its non-localized Object field configuration, then create and publish an entry containing exported JSON. Changes are read on reload. The studio is a local draft workspace, not an authenticated content editor.

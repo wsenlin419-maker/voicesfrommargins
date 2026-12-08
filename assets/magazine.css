@@ -298,3 +298,13 @@
     font-style:normal;
     font-weight:400;
 }
+
+/* Only the editor iframe uses this clean publication canvas. */
+body.mm-mag-studio-preview{background:#e4e5e4!important;min-height:0!important}
+body.mm-mag-studio-preview> :not(main){display:none!important}
+body.mm-mag-studio-preview main> :not(#view-magazine){display:none!important}
+body.mm-mag-studio-preview #view-magazine.active{display:block!important;padding:12px!important}
+body.mm-mag-studio-preview #view-magazine .page-header{display:none!important}
+body.mm-mag-studio-preview #view-magazine>.max-w-7xl{padding:0!important;max-width:none!important}
+body.mm-mag-studio-preview .mm-mag-reader{margin:0!important;max-width:none!important}
+body.mm-mag-studio-preview .mm-mag-reader>p{display:none!important}

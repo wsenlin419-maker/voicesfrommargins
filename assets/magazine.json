@@ -1,0 +1,19 @@
+{
+  "title": "The Margins Review",
+  "issue": "Living Edition",
+  "subtitle": {
+    "en": "An interdisciplinary publication by Margins & Meaning",
+    "zh": "Margins & Meaning 跨学科数字刊物"
+  },
+  "coverImage": "",
+  "accent": "#003d5c",
+  "autoSync": true,
+  "includeVoices": true,
+  "order": [],
+  "exclude": [],
+  "overrides": {},
+  "editorial": {
+    "en": "",
+    "zh": ""
+  }
+}

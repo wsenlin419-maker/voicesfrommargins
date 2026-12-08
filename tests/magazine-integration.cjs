@@ -53,7 +53,7 @@ async function test(){
     assert.equal(await p.locator('#'+id+'.active').count(),1,'Existing view '+id);
    }
    await p.goto(base+'/magazine-studio.html',{waitUntil:'load'});
-   await p.waitForFunction(()=>!document.getElementById('apply').disabled&&document.querySelector('#entry-count')?.textContent.includes('2 available'));
+   await p.waitForFunction(()=>!document.getElementById('apply').disabled&&document.querySelector('#entries')?.textContent.includes('Fixture research')&&document.querySelector('#entries')?.textContent.includes('Fixture field note'));
    await p.locator('#title').fill('Edited integration title');
    await p.locator('#apply').click();
    const frame=p.frameLocator('#preview');

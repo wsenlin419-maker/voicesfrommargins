@@ -39,8 +39,17 @@ async function test(){
    await p.locator('#home-magazine-section button').evaluate(el=>el.click());
    await p.waitForFunction(()=>document.querySelector('#view-magazine.active #mm-mag-spread .mm-mag-cover'));
    assert.equal(await p.locator('#mm-mag-title').textContent(),'Integration Review');
+   const cover=await p.locator('#mm-mag-spread .mm-mag-cover').evaluate(el=>({ratio:el.offsetWidth/el.offsetHeight,bg:getComputedStyle(el).backgroundColor,masthead:el.querySelector('.mm-mag-cover-masthead')?.textContent,image:!!el.querySelector('.mm-mag-cover-art')}));
+   assert.ok(Math.abs(cover.ratio-420/594)<.005,'A-series paper ratio');
+   assert.equal(cover.masthead,'Integration Review','Cover masthead');
+   assert.equal(cover.image,true,'Full bleed cover image');
    await p.locator('#mm-mag-next').click();
    assert.equal(await p.locator('#mm-mag-spread > .mm-mag-page').count(),viewport.width<=700?1:2);
+   assert.ok(await p.locator('.mm-mag-contents-page .mm-mag-toc-group').count()>=2,'Numbered category groups');
+   assert.ok(await p.locator('.mm-mag-contents-image').count()===1,'Contents banner');
+   await p.locator('.mm-mag-toc-link').first().click();
+   const layout=await p.locator('#mm-mag-spread .mm-mag-feature-page').first().evaluate(el=>({bg:getComputedStyle(el).backgroundColor,columns:el.querySelectorAll('.mm-mag-feature-column').length,photo:!!el.querySelector('.mm-mag-feature-grid.has-photo .mm-mag-feature-image'),headline:el.querySelector('.mm-mag-feature-title')?.getAttribute('aria-label')}));
+   assert.deepEqual(layout,{bg:'rgb(255, 255, 255)',columns:3,photo:true,headline:'Fixture field note'},'Reference visual structure');
    await p.locator('#mm-mag-thumbnails').click();
    assert.ok(await p.locator('.mm-mag-page-tile').count()>2,'Page thumbnails');
    await p.locator('#mm-mag-search-toggle').click();

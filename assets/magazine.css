@@ -372,3 +372,11 @@ body.mm-mag-studio-preview .mm-mag-reader>p{display:none!important}
 
 /* Keep the offscreen pagination rack measurable even in Studio's stripped canvas. */
 body.mm-mag-studio-preview>.mm-mag-measure,.mm-mag-measure{display:block!important;position:fixed!important;left:-10000px!important;top:0!important;width:420px!important;visibility:hidden!important;pointer-events:none!important;contain:layout style;}
+
+/* Contents V3: original numbered editorial rows, all article titles and folios. */
+.mm-mag-contents-page .mm-mag-toc-group{display:grid!important;grid-template-columns:34px minmax(72px,32%) minmax(0,1fr);gap:7px;align-items:start;border-top:1px solid #deded8;padding:10px 0 12px;min-height:39px}
+.mm-mag-contents-page .mm-mag-toc-articles{display:block;min-width:0;visibility:visible}
+.mm-mag-contents-page .mm-mag-toc-group .mm-mag-toc-link{display:grid!important;grid-template-columns:minmax(0,1fr) 39px!important;gap:5px;align-items:start;width:100%;background:transparent;border:0;padding:0 0 7px;min-height:0;visibility:visible;color:#414141;text-align:left}
+.mm-mag-contents-page .mm-mag-toc-title{display:block!important;min-width:0;white-space:normal;overflow:visible;overflow-wrap:anywhere;font:400 10px/1.4 "Gupter",Georgia,serif;color:#414141}
+.mm-mag-contents-page .mm-mag-toc-page{display:block!important;white-space:nowrap;visibility:visible;font:400 10px/1.4 "Gupter",Georgia,serif;text-align:right;color:#414141}
+.mm-mag-contents-page .mm-mag-toc-category,.mm-mag-contents-page .mm-mag-toc-number{font:700 11.5px/1.25 "Inter",Arial,sans-serif;text-transform:uppercase;color:#414141}

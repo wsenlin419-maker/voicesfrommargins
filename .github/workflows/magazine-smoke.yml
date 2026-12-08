@@ -2,6 +2,12 @@ name: Magazine browser smoke test
 on:
   push:
     branches: [feature/living-magazine]
+    paths:
+      - 'index.html'
+      - 'assets/magazine.*'
+      - 'magazine-studio.html'
+      - 'tests/magazine-*'
+      - '.github/workflows/magazine-smoke.yml'
 permissions:
   contents: read
 jobs:
@@ -28,3 +34,10 @@ jobs:
             sleep 2
           fi
           CHROME_BIN="$(command -v google-chrome)" node tests/magazine-integration.cjs
+      - name: Verify published data and actual web font loading
+        run: |
+          if ! curl -fsS http://127.0.0.1:8765/ >/dev/null; then
+            python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/mm-live-server.log 2>&1 &
+            sleep 2
+          fi
+          CHROME_BIN="$(command -v google-chrome)" node tests/magazine-live.cjs

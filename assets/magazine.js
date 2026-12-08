@@ -6,7 +6,7 @@
     const $=id=>document.getElementById(id);
     const zh=()=>typeof currentLang!=='undefined' && currentLang==='zh';
     const t=(en,cn)=>zh()?cn:en;
-    const loc=v=>typeof v==='string'?v:(v && (v[zh()?'zh':'en']||v.en||v.zh||v['en-US']||v['zh-CN']))||'';
+    const loc=v=>{const value=typeof v==='string'?v:(v && (v[zh()?'zh':'en']||v.en||v.zh||v['en-US']||v['zh-CN']));return typeof value==='string'?value:'';};
     const text=v=>typeof v==='string'?v:'';
     function el(tag, cls, value) {
         const n=document.createElement(tag); if(cls)n.className=cls;
@@ -16,6 +16,7 @@
         const b=el('button',cls,label);b.type='button';b.addEventListener('click',action);return b;
     }
     function safeUrl(value, image) {
+        if(typeof value!=='string'||!value.trim())return '';
         try {const u=new URL(value,location.href);return (u.protocol==='https:'||(!image&&u.protocol==='http:'))?u.href:'';}catch(e){return '';}
     }
     function img(url,cls,alt) {

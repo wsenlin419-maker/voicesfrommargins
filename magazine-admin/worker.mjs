@@ -22,6 +22,7 @@ function error(status,message){return Object.assign(new Error(message),{status})
 function decode(s){if(!/^[A-Za-z0-9_-]+$/.test(s))throw Error('JWT encoding');return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));}
 async function authenticate(req,env,fetcher){
  if(!env.ACCESS_TEAM_DOMAIN||!env.ACCESS_AUD||!env.ADMIN_EMAILS)throw error(503,'Administrator access is not configured.');
+ for(const k of ['ACCESS_TEAM_DOMAIN','ACCESS_AUD','ADMIN_EMAILS'])if(typeof env[k]!=='string')throw error(503,k+' must be a Text variable.');
  const domain=env.ACCESS_TEAM_DOMAIN.trim().toLowerCase();
  if(!/^[a-z0-9-]+\.cloudflareaccess\.com$/.test(domain))throw error(503,'Invalid administrator access configuration.');
  const issuer='https://'+domain;
@@ -30,10 +31,13 @@ async function authenticate(req,env,fetcher){
  let header,claims,parts;
  try{parts=token.split('.');if(parts.length!==3)throw Error();header=JSON.parse(new TextDecoder().decode(decode(parts[0])));claims=JSON.parse(new TextDecoder().decode(decode(parts[1])));}catch{throw error(401,'Invalid administrator session.');}
  const now=Math.floor(Date.now()/1000);
- if(header.alg!=='RS256'||!text(header.kid,200)||claims.iss!==issuer||!(Array.isArray(claims.aud)?claims.aud:[claims.aud]).includes(env.ACCESS_AUD)||!Number.isFinite(claims.exp)||claims.exp<=now||(claims.nbf!==undefined&&(!Number.isFinite(claims.nbf)||claims.nbf>now+30))||typeof claims.email!=='string')throw error(401,'Invalid or expired administrator session.');
- const result=await fetcher(issuer+'/cdn-cgi/access/certs',{redirect:'error'});
- if(!result.ok)throw error(503,'Administrator authentication unavailable.');
- const jwks=await result.json(),jwk=jwks.keys?.find(k=>k.kid===header.kid&&k.kty==='RSA');
+ if(header.alg!=='RS256'||!text(header.kid,200)||claims.iss!==issuer||!(Array.isArray(claims.aud)?claims.aud:[claims.aud]).includes(env.ACCESS_AUD.trim())||!Number.isFinite(claims.exp)||claims.exp<=now||(claims.nbf!==undefined&&(!Number.isFinite(claims.nbf)||claims.nbf>now+30))||typeof claims.email!=='string')throw error(401,'Invalid or expired administrator session.');
+ let result;
+ try{result=await fetcher(issuer+'/cdn-cgi/access/certs',{redirect:'error'});}catch{throw error(503,'Access signing-key endpoint could not be reached. Check the Team domain and Cloudflare connectivity.');}
+ if(!result.ok)throw error(503,'Access signing-key endpoint returned HTTP '+result.status+'. Check the Team domain.');
+ let jwks;try{jwks=await result.json();}catch{throw error(503,'Access signing-key endpoint returned invalid JSON.');}
+ if(!Array.isArray(jwks?.keys))throw error(503,'Access signing-key response has no keys array.');
+ const jwk=jwks.keys.find(k=>k?.kid===header.kid&&k.kty==='RSA');
  if(!jwk)throw error(401,'Unknown administrator signing key.');
  try{
   const key=await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
@@ -44,16 +48,17 @@ async function authenticate(req,env,fetcher){
  return email;
 }
 function cmsBase(env){
- for(const k of ['CONTENTFUL_SPACE_ID','CONTENTFUL_ENVIRONMENT','CONTENTFUL_ENTRY_ID','CONTENTFUL_LOCALE'])if(!text(env[k],200)||!env[k])throw error(503,'Contentful publishing is not configured.');
- if(!env.CONTENTFUL_MANAGEMENT_TOKEN)throw error(503,'Contentful publishing is not configured.');
+ for(const k of ['CONTENTFUL_SPACE_ID','CONTENTFUL_ENVIRONMENT','CONTENTFUL_ENTRY_ID','CONTENTFUL_LOCALE'])if(!text(env[k],200)||!env[k].trim())throw error(503,'Missing or invalid runtime Text variable: '+k+'.');
+ if(typeof env.CONTENTFUL_MANAGEMENT_TOKEN!=='string'||!env.CONTENTFUL_MANAGEMENT_TOKEN.trim())throw error(503,'Missing runtime Secret: CONTENTFUL_MANAGEMENT_TOKEN.');
  return 'https://api.contentful.com/spaces/'+encodeURIComponent(env.CONTENTFUL_SPACE_ID)+'/environments/'+encodeURIComponent(env.CONTENTFUL_ENVIRONMENT)+'/entries/'+encodeURIComponent(env.CONTENTFUL_ENTRY_ID);
 }
 async function cma(env,fetcher,suffix='',method='GET',version,body){
  const headers={'Authorization':'Bearer '+env.CONTENTFUL_MANAGEMENT_TOKEN,'Content-Type':'application/vnd.contentful.management.v1+json'};
  if(version!==undefined)headers['X-Contentful-Version']=String(version);
- const res=await fetcher(cmsBase(env)+suffix,{method,headers,redirect:'error',...(body?{body:JSON.stringify(body)}:{})});
+ const target=cmsBase(env)+suffix;
+ let res;try{res=await fetcher(target,{method,headers,redirect:'error',...(body?{body:JSON.stringify(body)}:{})});}catch{throw error(503,'Contentful management API could not be reached.');}
  if(!res.ok)throw error(res.status===409?409:res.status===429?429:502,res.status===409?'Configuration changed in Contentful. Reload before publishing.':res.status===429?'Contentful is rate limiting requests. Try again shortly.':'Contentful rejected the request ('+res.status+'). Check the server configuration.');
- return res.json();
+ try{return await res.json();}catch{throw error(502,'Contentful management API returned invalid JSON.');}
 }
 function inspect(entry,env){
  if(entry.sys?.contentType?.sys?.id!=='magazineSettings'||entry.sys?.id!==env.CONTENTFUL_ENTRY_ID)throw error(503,'The configured Contentful entry is not Magazine Settings.');
@@ -62,10 +67,14 @@ function inspect(entry,env){
  return {configuration:config,version:entry.sys.version,hasUnpublishedChanges:entry.sys.version!==entry.sys.publishedVersion+1};
 }
 async function handle(request,env,studio,fetcher=fetch){
+ let stage='request';
  try{
   const url=new URL(request.url);
+  stage='administrator authentication';
   const email=await authenticate(request,env,fetcher);
+  stage='authenticated request';
   if(url.pathname==='/api/session'&&request.method==='GET'){
+   stage='Contentful configuration read';
    const state=inspect(await cma(env,fetcher),env);
    return json({email,...state});
   }
@@ -102,6 +111,6 @@ async function handle(request,env,studio,fetcher=fetch){
   const headers=new Headers();for(const h of ['Content-Type','Last-Modified','ETag'])if(upstream.headers.has(h))headers.set(h,upstream.headers.get(h));
   headers.set('Cache-Control','no-store');headers.set('X-Content-Type-Options','nosniff');headers.set('X-Frame-Options','SAMEORIGIN');
   return new Response(upstream.body,{status:upstream.status,headers});
- }catch(e){return json({error:e.status?e.message:'The publishing service is temporarily unavailable.'},e.status||503);}
+ }catch(e){return json({error:e.status?e.message:'Unexpected service error during '+stage+'.',code:'MAGAZINE_ADMIN_V2'},e.status||503);}
 }
 export {handle,validConfig};

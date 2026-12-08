@@ -218,13 +218,16 @@
         const image=artStyle(img(config.contentsImage||distinct||coverArt,'mm-mag-contents-image',''),config.contentsFit,config.contentsPosition);if(image)image.style.height=config.contentsHeight==='small'?'115px':config.contentsHeight==='large'?'240px':'185px';
         if(image&&part===0)p.body.append(image);
         p.body.append(el('h2','mm-mag-contents-title','CONTENTS'+(part?' / '+(part+1):'')));
-        for(const [i,section] of sections.entries()){
-            const items=entries.filter(a=>a.section===section),first=items[0];
-            const row=el('div','mm-mag-toc-group mm-mag-section-row');
-            const link=button('', 'mm-mag-section-link',()=>{if(first){index=first.start;show(true);}});
-            link.disabled=!first;
-            link.append(el('span','mm-mag-toc-number',String(i+1).padStart(2,'0')),el('span','mm-mag-toc-category',section),el('span','mm-mag-toc-page',first?'P. '+(first.start+1):'—'));
-            row.append(link,el('span','mm-mag-section-count',items.length+' '+(items.length===1?'contribution':'contributions')));p.body.append(row);
+        let last=null,links;
+        for(const a of entries){
+            if(last!==a.section){
+                const row=el('div','mm-mag-toc-group');
+                row.append(el('span','mm-mag-toc-number',String(sections.indexOf(a.section)+1).padStart(2,'0')),el('span','mm-mag-toc-category',a.section));
+                links=el('div','mm-mag-toc-articles');row.append(links);p.body.append(row);last=a.section;
+            }
+            if(a.empty){links.append(el('span','mm-mag-toc-title','—'));continue;}
+            const link=button('', 'mm-mag-toc-link',()=>jump(a.start));
+            link.append(el('span','mm-mag-toc-title',a.title),el('span','mm-mag-toc-page','P. '+(a.start+1)));links.append(link);
         }
         return p.page;
     }
@@ -328,7 +331,12 @@
         }
         if(editor)interior.push(...paginate([el('h2','','From the editors'),...markdown(editor)],'From the editors',measure));
         list.forEach(a=>{contents.push({title:a.title,section:category(a),offset:interior.length,start:interior.length+2});interior.push(...paginateArticle(a,measure));});
-        const groups=[contents];for(const entry of contents)entry.start=2+entry.offset;
+        const rows=sections.flatMap(section=>{const items=contents.filter(a=>a.section===section);return items.length?items:[{section,empty:true,title:'',start:0}];});
+        const groups=[];let group=[];
+        // Reserve enough digits during measurement, then assign actual folios.
+        for(const row of rows){if(!row.empty)row.start=999;const candidate=[...group,row],test=tocPage(candidate,groups.length,list);measure.replaceChildren(test);const body=test.querySelector('.mm-mag-body');if(group.length&&!fits(body)){groups.push(group);group=[row];}else group=candidate;}
+        if(group.length||!groups.length)groups.push(group);
+        for(const entry of contents)entry.start=1+groups.length+entry.offset;
         measure.remove();
         pages=[cover(false,list),...groups.map((g,i)=>tocPage(g,i,list)),...interior];
         pages.forEach((p,i)=>{const n=p.querySelector('.mm-mag-num');if(n)n.textContent=String(i+1).padStart(2,'0');});

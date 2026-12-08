@@ -363,3 +363,9 @@ body.mm-mag-studio-preview .mm-mag-reader>p{display:none!important}
 .mm-mag-feature-page .mm-mag-feature-heading{box-sizing:border-box;max-width:100%;overflow-wrap:anywhere}
 .mm-mag-feature-page .mm-mag-body .mm-mag-fixed-grid.adaptive-split .mm-mag-feature-image{max-height:none!important}
 .mm-mag-fixed-grid.adaptive-banner .mm-mag-feature-image{grid-row:1;grid-column:1/-1}
+
+/* Original editorial table of contents: fixed four sections, individual links and folios. */
+.mm-mag-contents-page .mm-mag-toc-group{grid-template-columns:30px minmax(72px,32%) minmax(0,1fr);gap:8px;padding:10px 0}
+.mm-mag-contents-page .mm-mag-toc-group .mm-mag-toc-link{grid-template-columns:minmax(0,1fr) 36px;gap:5px;text-align:left}
+.mm-mag-contents-page .mm-mag-toc-title{font-size:10px;line-height:1.38}
+.mm-mag-contents-page .mm-mag-toc-page{white-space:nowrap;text-align:right}

@@ -15,7 +15,7 @@
     function fitDisplay(value,maxWidth,maxSize,minSize){
         const ctx=document.createElement('canvas').getContext('2d');if(!ctx)return maxSize;
         let size=maxSize;const display=String(value).toLocaleUpperCase();
-        for(;size>minSize;size--){ctx.font='700 '+size+'px "Source Serif 4", "Noto Serif SC", Georgia, serif';if(ctx.measureText(display).width+display.length*size*.012<=maxWidth)break;}
+        for(;size>minSize;size--){ctx.font='700 '+size+'px "Gupter", "Noto Serif SC", Georgia, serif';if(ctx.measureText(display).width+display.length*size*.012<=maxWidth)break;}
         return size;
     }
     const overrideLoc=v=>typeof v==='string'?v:text(v?.[zh()?'zh':'en']||v?.[zh()?'zh-CN':'en-US']);
@@ -374,7 +374,7 @@
         $('mm-mag-stage').addEventListener('keydown',e=>{if(e.target!==$('mm-mag-stage'))return;if(e.key==='ArrowLeft'){e.preventDefault();$('mm-mag-prev').click();}if(e.key==='ArrowRight'){e.preventDefault();$('mm-mag-next').click();}});
         window.addEventListener('resize',()=>{if($('view-magazine').classList.contains('active'))show(false);});
         if(document.fonts?.ready){
-            Promise.allSettled([document.fonts.load('400 9px "Source Serif 4"'),document.fonts.load('700 50px "Source Serif 4"'),document.fonts.load('400 9px "Noto Serif SC"','语言与身份')]).then(()=>{revision='';sync();});
+            Promise.allSettled([document.fonts.load('400 9px "Gupter"'),document.fonts.load('700 50px "Gupter"'),document.fonts.load('700 24px "Inter"'),document.fonts.load('400 9px "Noto Serif SC"','语言与身份')]).then(()=>{revision='';sync();});
         }
         sync();
         // Local editorial config is the offline/fallback source.

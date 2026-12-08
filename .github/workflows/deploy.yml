@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -26,5 +27,28 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: '.'
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Verify deployment artifact is available
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 30); do
+            count=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?name=${ARTIFACT_NAME}" --jq '[.artifacts[] | select(.expired == false)] | length') || count=0
+            if [ "$count" = 1 ]; then
+              echo "Deployment artifact confirmed: $ARTIFACT_NAME"
+              exit 0
+            fi
+            if [ "$count" -gt 1 ]; then
+              echo "::error::Duplicate deployment artifacts: $ARTIFACT_NAME"
+              exit 1
+            fi
+            sleep 2
+          done
+          echo "::error::Deployment artifact not yet visible to GitHub Actions API"
+          exit 1
       - id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}

@@ -38,6 +38,11 @@ async function test(){
    assert.equal(await p.locator('#view-data').count(),1);
    await p.locator('#home-magazine-section button').evaluate(el=>el.click());
    await p.waitForFunction(()=>document.querySelector('#view-magazine.active #mm-mag-spread .mm-mag-cover'));
+   assert.equal(await p.locator('#mm-mag-home-subtitle,#mm-mag-subtitle').count(),0,'Redundant publication subtitle removed');
+   assert.ok(!(await p.locator('#view-magazine .page-header').textContent()).includes('Magazine / Living Edition'),'Redundant page eyebrow removed');
+   for(const selector of ['#home-magazine-section','#view-magazine','#view-magazine .page-header','#mm-mag-stage']){
+     assert.equal(await p.locator(selector).evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)','White public magazine background: '+selector);
+   }
    assert.equal(await p.locator('#mm-mag-title').textContent(),'Integration Review');
    const cover=await p.locator('#mm-mag-spread .mm-mag-cover').evaluate(el=>({ratio:el.offsetWidth/el.offsetHeight,bg:getComputedStyle(el).backgroundColor,masthead:el.querySelector('.mm-mag-cover-masthead')?.textContent,image:!!el.querySelector('.mm-mag-cover-art')}));
    assert.ok(Math.abs(cover.ratio-420/594)<.005,'A-series paper ratio');

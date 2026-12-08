@@ -320,3 +320,8 @@ body.mm-mag-studio-preview .mm-mag-reader>p{display:none!important}
 .mm-mag-feature-column table{table-layout:fixed;overflow-wrap:anywhere}
 .mm-mag-feature-column :is(td,th){overflow-wrap:anywhere;word-break:normal}
 .mm-mag-feature-column .mm-mag-continuation{margin-top:0}
+
+/* Match the site's standard page background, including the public reader canvas.
+   The separate editor keeps its own workspace styling; dark mode follows the site. */
+#home-magazine-section,#view-magazine,#view-magazine .page-header,#view-magazine .mm-mag-stage{background:var(--bg,#fff)}
+.dark #view-magazine .page-header,.dark #view-magazine .mm-mag-stage{background:var(--bg)}

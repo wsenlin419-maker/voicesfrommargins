@@ -107,7 +107,6 @@
     function renderHome(list) {
         const c=$('mm-mag-home-cover');if(!c)return;
         c.replaceChildren(cover(true,list));$('mm-mag-home-title').textContent=config.title;
-        $('mm-mag-home-subtitle').textContent=loc(config.subtitle);
         $('mm-mag-home-count').textContent=config.issue+' · '+list.length+' '+'contributions';
     }
     function paper(section) {
@@ -376,7 +375,7 @@
         root.lang='en';$('home-magazine-section').lang='en';
         root.style.setProperty('--mm-mag-accent',config.accent);$('home-magazine-section').style.setProperty('--mm-mag-accent',config.accent);
         renderHome(list);
-        $('mm-mag-title').textContent=config.title;$('mm-mag-subtitle').textContent=loc(config.subtitle);
+        $('mm-mag-title').textContent=config.title;
         if(!root.classList.contains('active'))return;
         const sig=JSON.stringify([config,list]);
         if(sig!==revision||!pages.length){revision=sig;renderReading(list);rebuild(list);}

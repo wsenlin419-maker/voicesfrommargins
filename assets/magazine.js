@@ -129,7 +129,7 @@
         let cut=cuts[best];
         // Prefer a word boundary for Latin text, but allow CJK line breaks.
         const boundary=raw.slice(0,cut).search(/\s+\S*$/);
-        if(boundary>cut-35&&boundary>0&&/[a-zA-Z]/.test(raw[cut-1]||'')&&/[a-zA-Z]/.test(raw[cut]||''))cut=boundary+1;
+        if(boundary>cut-35&&boundary>0&&/[a-zA-Z0-9]/.test(raw[cut-1]||'')&&/[a-zA-Z0-9]/.test(raw[cut]||''))cut=boundary+1;
         const first=fragment(cut,true),rest=fragment(cut,false);
         if(!first||!rest||!first.textContent.trim()||!rest.textContent.trim())return null;
         rest.classList.add('mm-mag-continuation');return [first,rest];

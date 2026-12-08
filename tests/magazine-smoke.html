@@ -50,7 +50,7 @@ try{
  assert($('mm-mag-title').textContent==='Draft title','Preview title');
  assert($('mm-mag-reading').textContent.includes('Edited field article')&&!$('mm-mag-reading').textContent.includes('Research article'),'Selection and override');
  currentLang='zh';window.mmMagazine.sync();await pause(250);
- assert($('mm-mag-reading').textContent.includes('田野文章'),'Locale-specific override fallback');
+ assert($('mm-mag-reading').textContent.includes('Edited field article')&&!$('mm-mag-reading').textContent.includes('田野文章'),'Magazine stays English on site language change');
  $('test-result').textContent='PASS: magazine smoke test ('+(mobile?'mobile':'desktop')+')';
  document.body.dataset.test='pass';
 }catch(e){$('test-result').textContent='FAIL: '+e.message;document.body.dataset.test='fail';}

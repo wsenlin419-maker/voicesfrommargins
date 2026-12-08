@@ -1,0 +1,213 @@
+/* Living digital edition. No CMS writes or secret management tokens. */
+(function () {
+    'use strict';
+    const defaults = {title:'The Margins Review',issue:'Living Edition',subtitle:{en:'An interdisciplinary publication by Margins & Meaning',zh:'Margins & Meaning 跨学科数字刊物'},coverImage:'',accent:'#003d5c',autoSync:true,includeVoices:true,order:[],exclude:[],overrides:{},editorial:{en:'',zh:''}};
+    let config=defaults, pages=[], index=0, readMode=false, revision='', queued=false;
+    const $=id=>document.getElementById(id);
+    const zh=()=>typeof currentLang!=='undefined' && currentLang==='zh';
+    const t=(en,cn)=>zh()?cn:en;
+    const loc=v=>typeof v==='string'?v:(v && (v[zh()?'zh':'en']||v.en||v.zh||v['en-US']||v['zh-CN']))||'';
+    const text=v=>typeof v==='string'?v:'';
+    function el(tag, cls, value) {
+        const n=document.createElement(tag); if(cls)n.className=cls;
+        if(value!==undefined)n.textContent=value; return n;
+    }
+    function button(label,cls,action) {
+        const b=el('button',cls,label);b.type='button';b.addEventListener('click',action);return b;
+    }
+    function safeUrl(value, image) {
+        try {const u=new URL(value,location.href);return (u.protocol==='https:'||(!image&&u.protocol==='http:'))?u.href:'';}catch(e){return '';}
+    }
+    function img(url,cls,alt) {
+        const src=safeUrl(url,true);if(!url||!src)return null;
+        const n=el('img',cls);n.src=src;n.alt=alt||'';n.loading='lazy';n.addEventListener('error',()=>n.hidden=true);return n;
+    }
+    // Preserve standard Markdown formatting, but do not insert untrusted HTML.
+    function markdown(value) {
+        const source=text(value);
+        if(!source)return [];
+        if(typeof marked==='undefined')return source.split(/\n\n+/).map(s=>el('p','',s));
+        let doc;
+        try {doc=new DOMParser().parseFromString(marked.parse(source),'text/html');}catch(e){return [el('p','',source)];}
+        const allowed=new Set('P H1 H2 H3 H4 H5 H6 UL OL LI BLOCKQUOTE PRE CODE STRONG B EM I U S DEL A IMG TABLE THEAD TBODY TR TH TD HR BR DIV SPAN SUP SUB FIGURE FIGCAPTION'.split(' '));
+        const drop=new Set('SCRIPT STYLE IFRAME OBJECT EMBED FORM INPUT BUTTON VIDEO AUDIO SVG MATH LINK META'.split(' '));
+        function clean(node) {
+            if(node.nodeType===3)return document.createTextNode(node.nodeValue);
+            if(node.nodeType!==1||drop.has(node.tagName))return null;
+            if(node.tagName==='IMG')return img(node.getAttribute('src'),' ',node.getAttribute('alt'));
+            const n=allowed.has(node.tagName)?el(node.tagName.toLowerCase()):document.createDocumentFragment();
+            if(node.tagName==='A'){const u=safeUrl(node.getAttribute('href'),false);if(u){n.href=u;n.target='_blank';n.rel='noopener noreferrer';}}
+            for(const ch of node.childNodes){const c=clean(ch);if(c)n.append(c);}
+            return n;
+        }
+        return [...doc.body.childNodes].map(clean).filter(n=>n&&(n.nodeType!==3||n.textContent.trim())).map(n=>{
+            if(n.nodeType===1)return n;const p=el('div');p.append(n);return p;
+        });
+    }
+    function normalize(c) {
+        const x=c&&typeof c==='object'&&!Array.isArray(c)?c:{};
+        return {...defaults,...x,title:text(x.title)||defaults.title,issue:text(x.issue)||defaults.issue,
+            accent:/^#[0-9a-f]{6}$/i.test(x.accent||'')?x.accent:defaults.accent,
+            order:Array.isArray(x.order)?x.order.filter(v=>typeof v==='string'):[],
+            exclude:Array.isArray(x.exclude)?x.exclude:[],
+            overrides:x.overrides&&typeof x.overrides==='object'?x.overrides:{}};
+    }
+    function collection() {
+        const articles=typeof articlesDB==='undefined'?{}:articlesDB;
+        let list=Object.entries(articles).map(([id,a])=>({id,category:a.category||'Research',title:loc(a.title),author:loc(a.author),date:loc(a.publishDate),sort:typeof a.publishDate==='object'?a.publishDate.en:loc(a.publishDate),excerpt:loc(a.excerpt),body:loc(a.body),image:a.coverUrl,voice:false}));
+        if(config.includeVoices!==false&&typeof getAllVoiceEntries==='function'){
+            list.push(...getAllVoiceEntries().filter(v=>v.slug).map(v=>({id:'voice:'+v.slug,category:'Voices Archive',title:loc(v.title),author:loc(v.collectedBy),date:v.recordingDate||'',sort:'',excerpt:loc(v.dialectName)+' · '+loc(v.location),body:loc(v.ethnographicNote),image:v.posterUrl,voice:true})));
+        }
+        const preferred=new Map(config.order.map((v,i)=>[v,i]));
+        return list.filter(a=>a.title&&!config.exclude.includes(a.id)&&(config.autoSync!==false||preferred.has(a.id)))
+            .sort((a,b)=>(preferred.get(a.id)??Infinity)-(preferred.get(b.id)??Infinity)||text(b.sort).localeCompare(text(a.sort)))
+            .map(a=>{const o=Object.prototype.hasOwnProperty.call(config.overrides,a.id)?config.overrides[a.id]:null;return {...a,title:loc(o?.title)||a.title,excerpt:loc(o?.excerpt)||a.excerpt,image:text(o?.coverImage)||a.image,layout:o?.layout||(/field|voice|blog/i.test(a.category)?'photo':'text')};});
+    }
+    function category(a) {
+        if(!zh())return a.category;
+        return ({research:'学术研究',writing:'观点评论',opinion:'观点评论','field notes':'田野笔记',voices:'声音档案','voices archive':'声音档案',blog:'动态博客'})[a.category.toLowerCase()]||a.category;
+    }
+    function original(a) {
+        const link=el('a','mm-mag-original',t('Read original ↗','阅读原文 ↗'));
+        link.href=(a.voice?'#voice/':'#article/')+encodeURIComponent(a.voice?a.id.slice(6):a.id);
+        link.addEventListener('click',e=>{e.preventDefault();if(a.voice){if(typeof openVoiceItem==='function')openVoiceItem(a.id.slice(6));}else if(typeof openArticle==='function')openArticle(a.id);});
+        return link;
+    }
+    function cover(small) {
+        const c=el('div',small?'mm-mag-mini':'mm-mag-page mm-mag-cover');
+        c.append(el('small','','MARGINS & MEANING'),el(small?'strong':'h2','',config.title));
+        const image=img(config.coverImage,'',config.title);if(image)c.append(image);
+        else {const mark=el('div','mm-mag-cover-mark');mark.setAttribute('aria-hidden','true');mark.textContent='M / M';c.append(mark);}
+        if(!small)c.append(el('p','',loc(config.subtitle)));
+        c.append(el('small','',config.issue));return c;
+    }
+    function renderHome(list) {
+        const c=$('mm-mag-home-cover');if(!c)return;
+        c.replaceChildren(cover(true));$('mm-mag-home-title').textContent=config.title;
+        $('mm-mag-home-subtitle').textContent=loc(config.subtitle);
+        $('mm-mag-home-count').textContent=config.issue+' · '+list.length+' '+t('contributions','篇内容');
+    }
+    function paper(section) {
+        const page=el('section','mm-mag-page');
+        const running=el('div','mm-mag-running');running.append(el('span','',config.title),el('span','',section));
+        const body=el('div','mm-mag-body');
+        const folio=el('div','mm-mag-folio');folio.append(el('span','',config.issue),el('span','mm-mag-num',''));
+        page.append(running,body,folio);return {page,body};
+    }
+    function articleBlocks(a) {
+        const arr=[el('div','mm-mag-kicker',category(a)),el('h2','',a.title),el('p','mm-mag-byline',[a.author,a.date].filter(Boolean).join(' · '))];
+        if(a.layout==='photo'){const im=img(a.image,'mm-mag-photo',a.title);if(im)arr.push(im);}
+        if(a.excerpt)arr.push(el('p','mm-mag-deck',a.excerpt));
+        arr.push(...markdown(a.body),original(a));return arr;
+    }
+    // Measure the actual line boxes and paginate between blocks. Oversized
+    // indivisible elements remain scrollable; nothing is silently truncated.
+    function paginate(blocks,section,measure) {
+        const out=[];let current=paper(section),probe=paper(section);
+        measure.replaceChildren(probe.page);
+        function finish(){out.push(current.page);current=paper(section);probe.body.replaceChildren();}
+        for(const block of blocks){
+            const cp=block.cloneNode(true);probe.body.append(cp);
+            if(probe.body.scrollHeight>probe.body.clientHeight+2 && current.body.childNodes.length){cp.remove();finish();probe.body.append(cp);}
+            current.body.append(block);
+        }
+        if(current.body.childNodes.length)finish();
+        return out;
+    }
+    function tocPage(entries,part) {
+        const p=paper(t('Contents','目录'));
+        p.body.append(el('div','mm-mag-kicker',config.issue),el('h2','',t('Contents','目录')+(part?' / '+(part+1):'')));
+        for(const a of entries){
+            const b=button('', 'mm-mag-toc-link',()=>{index=a.start;show(true);});
+            b.append(el('span','',a.title),el('span','',String(a.start+1).padStart(2,'0')));p.body.append(b);
+        }
+        if(!entries.length)p.body.append(el('p','',t('Published content will appear here when available.','已发布的内容加载后将在此显示。')));
+        return p.page;
+    }
+    function rebuild(list) {
+        const measure=el('div','mm-mag-measure');measure.setAttribute('aria-hidden','true');document.body.append(measure);
+        const contents=[], interior=[];
+        const editor=loc(config.editorial);
+        const count=Math.max(1,Math.ceil((list.length+(editor?1:0))/8));
+        function add(title,blocks,section){
+            contents.push({title,start:1+count+interior.length});
+            interior.push(...paginate(blocks,section,measure));
+        }
+        if(editor)add(t('From the editors','编辑寄语'),[el('h2','',t('From the editors','编辑寄语')),...markdown(editor)],t('Editorial','卷首语'));
+        list.forEach(a=>add(a.title,articleBlocks(a),category(a)));
+        measure.remove();
+        pages=[cover(false)];
+        for(let i=0;i<count;i++)pages.push(tocPage(contents.slice(i*8,(i+1)*8),i));
+        pages.push(...interior);
+        pages.forEach((p,i)=>{const n=p.querySelector('.mm-mag-num');if(n)n.textContent=String(i+1).padStart(2,'0');});
+        index=Math.min(index,pages.length-1);show(false);
+    }
+    function single(){return window.matchMedia('(max-width: 700px)').matches;}
+    function groupStart(i){return single()||i===0?i:i%2===0?i-1:i;}
+    function show(animate) {
+        const stage=$('mm-mag-stage'),spread=$('mm-mag-spread'),reading=$('mm-mag-reading');
+        if(!stage||!spread||!pages.length)return;
+        stage.hidden=readMode;reading.hidden=!readMode;
+        $('mm-mag-reading-toggle').textContent=readMode?t('Magazine view','杂志模式'):t('Reading view','连续阅读');
+        for(const id of ['mm-mag-prev','mm-mag-next','mm-mag-contents'])$(id).hidden=readMode;
+        $('mm-mag-page-count').hidden=readMode;
+        if(readMode)return;
+        index=groupStart(Math.max(0,Math.min(pages.length-1,index)));
+        const group=pages.slice(index,index===0||single()?index+1:index+2);
+        spread.replaceChildren(...group);
+        spread.classList.remove('mm-mag-turn');if(animate){void spread.offsetWidth;spread.classList.add('mm-mag-turn');}
+        const end=index+group.length;
+        $('mm-mag-page-count').textContent=(index+1)+(group.length>1?'–'+end:'')+' / '+pages.length;
+        $('mm-mag-prev').disabled=index===0;$('mm-mag-next').disabled=end>=pages.length;
+        fit();
+    }
+    function fit(){
+        const stage=$('mm-mag-stage'),spread=$('mm-mag-spread');if(!stage||!spread||stage.hidden||!spread.children.length||!stage.clientWidth)return;
+        const styles=getComputedStyle(stage),available=stage.clientWidth-parseFloat(styles.paddingLeft)-parseFloat(styles.paddingRight);
+        const w=420*spread.children.length,scale=Math.min(1,available/w);
+        spread.style.transform='scale('+scale+')';spread.style.marginLeft=Math.max(0,(available-w*scale)/2)+'px';
+        spread.style.marginRight='0';stage.style.height=(600*scale+parseFloat(styles.paddingTop)+parseFloat(styles.paddingBottom))+'px';
+    }
+    function renderReading(list){
+        const root=$('mm-mag-reading');root.replaceChildren();
+        if(loc(config.editorial)){const a=el('article','mm-mag-reading-article');a.append(el('h2','',t('From the editors','编辑寄语')),...markdown(loc(config.editorial)));root.append(a);}
+        list.forEach(item=>{const a=el('article','mm-mag-reading-article');a.append(...articleBlocks(item));root.append(a);});
+        if(!root.children.length)root.append(el('p','',t('No contributions available yet.','暂无可阅读内容。')));
+    }
+    function render() {
+        queued=false;const root=$('view-magazine');if(!root)return;
+        const list=collection();
+        root.style.setProperty('--mm-mag-accent',config.accent);$('home-magazine-section').style.setProperty('--mm-mag-accent',config.accent);
+        renderHome(list);
+        $('mm-mag-title').textContent=config.title;$('mm-mag-subtitle').textContent=loc(config.subtitle);
+        if(!root.classList.contains('active'))return;
+        const sig=JSON.stringify([zh(),config,list]);
+        if(sig!==revision||!pages.length){revision=sig;renderReading(list);rebuild(list);}
+        else show(false);
+    }
+    function sync(){if(!queued){queued=true;requestAnimationFrame(render);}}
+    function init(){
+        $('mm-mag-prev').addEventListener('click',()=>{index=Math.max(0,index-(single()||index===1?1:2));show(true);});
+        $('mm-mag-next').addEventListener('click',()=>{index=Math.min(pages.length-1,index+(single()||index===0?1:2));show(true);});
+        $('mm-mag-contents').addEventListener('click',()=>{index=1;show(true);});
+        $('mm-mag-reading-toggle').addEventListener('click',()=>{readMode=!readMode;show(false);});
+        $('mm-mag-stage').addEventListener('keydown',e=>{if(e.target!==$('mm-mag-stage'))return;if(e.key==='ArrowLeft'){e.preventDefault();$('mm-mag-prev').click();}if(e.key==='ArrowRight'){e.preventDefault();$('mm-mag-next').click();}});
+        window.addEventListener('resize',()=>{if($('view-magazine').classList.contains('active'))show(false);});
+        if(document.fonts?.ready)document.fonts.ready.then(()=>{revision='';sync();});
+        sync();
+        // Local editorial config is the offline/fallback source.
+        fetch('assets/magazine.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null).then(async c=>{
+            if(c)config=normalize(c);sync();
+            // Optional published JSON configuration. No management credentials.
+            if(typeof SPACE_ID==='undefined'||typeof ACCESS_TOKEN==='undefined')return;
+            try{
+                const url='https://cdn.contentful.com/spaces/'+encodeURIComponent(SPACE_ID)+'/environments/master/entries?content_type=magazineSettings&order=-sys.updatedAt&limit=1&access_token='+encodeURIComponent(ACCESS_TOKEN);
+                const r=await fetch(url);if(!r.ok)return;
+                const data=await r.json(),c=data.items?.[0]?.fields?.configuration;
+                if(c&&typeof c==='object'){config=normalize({...config,...c});sync();}
+            }catch(e){/* Optional CMS model is not required. */}
+        });
+    }
+    window.mmMagazine={sync,open(){sync();}};
+    init();
+})();

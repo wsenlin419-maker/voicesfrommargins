@@ -282,3 +282,19 @@
     font-weight:400;
 }
 @media print{#view-magazine.active .mm-mag-reading-article{font-family:"Gupter","Noto Serif SC",Georgia,serif;font-weight:400}}
+
+/* Subheadings embedded in Markdown are also Inter Bold, not display mastheads. */
+.mm-mag-feature-column :is(h1,h2,h3,h4,h5,h6),
+.mm-mag-reading-article :is(h3,h4,h5,h6) {
+    font-family:"Inter","Noto Sans SC",Arial,sans-serif;
+    font-weight:700;
+}
+.mm-mag-editorial-cover .mm-mag-cover-volume,.mm-mag-editorial-cover .mm-mag-cover-meta,
+.mm-mag-cover-number,.mm-mag-feature-heading .mm-mag-feature-byline,.mm-mag-page .mm-mag-byline {
+    font-family:"Gupter","Noto Serif SC",Georgia,serif;
+    font-weight:400;
+}
+.mm-mag-feature-column .mm-mag-feature-deck,.mm-mag-body .mm-mag-deck {
+    font-style:normal;
+    font-weight:400;
+}

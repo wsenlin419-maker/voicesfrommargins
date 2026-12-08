@@ -1,0 +1,72 @@
+// Tests actual index.html and studio with deterministic CMS fixtures.
+// External scripts are stubbed; this is a functional integration test, not visual QA.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const base='http://127.0.0.1:8765';
+const loc=(en,zh=en)=>({'en-US':en,'zh-CN':zh});
+const articles=[
+ {fields:{slug:loc('magazine-fixture-research'),category:loc('Research'),title:loc('Fixture research','测试研究'),author:loc('Fixture author'),publishDate:loc('2026-12-01'),tag:loc('Research'),excerpt:loc('Research summary'),body:loc('Research text. '.repeat(140),'中文研究。'.repeat(80)),coverUrl:loc('https://example.com/fixture.jpg')}},
+ {fields:{slug:loc('magazine-fixture-field'),category:loc('Field Notes'),title:loc('Fixture field note','测试田野'),author:loc('Fixture author'),publishDate:loc('2026-12-02'),tag:loc('Field Notes'),excerpt:loc('Field summary'),body:loc('Field text.'),coverUrl:loc('https://example.com/fixture.jpg')}}
+];
+async function test(){
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ try {
+  for(const viewport of [{width:1280,height:900},{width:390,height:844}]){
+   const context=await browser.newContext({viewport});
+   await context.route('**/*',async route=>{
+    const u=new URL(route.request().url());
+    if(u.origin===base)return route.continue();
+    if(u.hostname==='cdn.contentful.com'){
+      const type=u.searchParams.get('content_type');
+      const items=type==='article'?articles:type==='magazineSettings'?[{fields:{configuration:{title:'Integration Review',includeVoices:false}}}]:[];
+      return route.fulfill({contentType:'application/json',body:JSON.stringify({items}),headers:{'access-control-allow-origin':'*'}});
+    }
+    if(route.request().resourceType()==='script'){
+      let body='';if(u.hostname==='cdn.tailwindcss.com')body='window.tailwind={};';
+      if(u.pathname.includes('lucide'))body='window.lucide={createIcons(){}};';
+      if(u.pathname.includes('marked'))body='window.marked={parse(s){return "<p>"+String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</p>";}};';
+      if(u.pathname.includes('echarts'))body='window.echarts={registerMap(){},init(){return {setOption(){},resize(){}};}};';
+      return route.fulfill({contentType:'application/javascript',body});
+    }
+    return route.abort();
+   });
+   const p=await context.newPage();
+   const errors=[];p.on('pageerror',e=>errors.push(e.message));
+   await p.goto(base+'/',{waitUntil:'load'});
+   await p.waitForFunction(()=>document.querySelector('#mm-mag-home-count')?.textContent.includes('2 contributions')&&document.querySelector('#mm-mag-home-title')?.textContent==='Integration Review');
+   assert.equal(await p.locator('[data-target="view-data"]').count(),0);
+   assert.equal(await p.locator('#view-data').count(),1);
+   await p.locator('#home-magazine-section button').evaluate(el=>el.click());
+   await p.waitForFunction(()=>document.querySelector('#view-magazine.active #mm-mag-spread .mm-mag-cover'));
+   assert.equal(await p.locator('#mm-mag-title').textContent(),'Integration Review');
+   await p.locator('#mm-mag-next').click();
+   assert.equal(await p.locator('#mm-mag-spread > .mm-mag-page').count(),viewport.width<=700?1:2);
+   await p.locator('#mm-mag-reading-toggle').click();
+   assert.match(await p.locator('#mm-mag-reading').textContent(),/Fixture research/);
+   assert.match(await p.locator('#mm-mag-reading').textContent(),/Fixture field note/);
+   await p.evaluate(()=>window.toggleLang());
+   await p.waitForFunction(()=>document.querySelector('#mm-mag-reading')?.textContent.includes('测试研究'));
+   await p.evaluate(()=>window.toggleLang());
+   const otherViews=['view-home','view-research','view-writing','view-field','view-voices','view-blog','view-downloads','view-about'];
+   for(const id of otherViews){
+    await p.locator('[data-target="'+id+'"]').evaluate(el=>el.click());
+    assert.equal(await p.locator('#'+id+'.active').count(),1,'Existing view '+id);
+   }
+   await p.goto(base+'/magazine-studio.html',{waitUntil:'load'});
+   await p.waitForFunction(()=>!document.getElementById('apply').disabled&&document.querySelector('#entry-count')?.textContent.includes('2 available'));
+   await p.locator('#title').fill('Edited integration title');
+   await p.locator('#apply').click();
+   const frame=p.frameLocator('#preview');
+   await frame.locator('#mm-mag-title').filter({hasText:'Edited integration title'}).waitFor();
+   await p.locator('#save-local').click();
+   assert.match(await p.locator('#status').textContent(),/saved in this browser/);
+   await p.locator('#title').fill('Unsaved title');
+   await p.locator('#restore-local').click();
+   assert.equal(await p.locator('#title').inputValue(),'Edited integration title');
+   assert.deepEqual(errors,[],'Uncaught page errors');
+   console.log('PASS: full-site navigation, CMS fixture and studio ('+viewport.width+'px)');
+   await context.close();
+  }
+ } finally {await browser.close();}
+}
+test().catch(e=>{console.error(e);process.exitCode=1;});

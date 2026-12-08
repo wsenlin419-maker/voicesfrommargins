@@ -2,7 +2,8 @@
 (function () {
     'use strict';
     const defaults = {title:'The Margins Review',issue:'Living Edition',subtitle:{en:'An interdisciplinary publication by Margins & Meaning',zh:'Margins & Meaning 跨学科数字刊物'},coverImage:'',accent:'#003d5c',autoSync:true,includeVoices:true,order:[],exclude:[],overrides:{},editorial:{en:'',zh:''}};
-    let config=defaults, pages=[], index=0, readMode=false, revision='', queued=false;
+    let config=defaults, pages=[], index=0, readMode=false, revision='', queued=false, settingsReady=false;
+    const previewMode=new URLSearchParams(location.search).get('magazine-preview')==='1';
     const $=id=>document.getElementById(id);
     const zh=()=>typeof currentLang!=='undefined' && currentLang==='zh';
     const t=(en,cn)=>zh()?cn:en;
@@ -53,16 +54,16 @@
             exclude:Array.isArray(x.exclude)?x.exclude:[],
             overrides:x.overrides&&typeof x.overrides==='object'?x.overrides:{}};
     }
-    function collection() {
+    function collection(settings=config) {
         const articles=typeof articlesDB==='undefined'?{}:articlesDB;
         let list=Object.entries(articles).map(([id,a])=>({id,category:a.category||'Research',title:loc(a.title),author:loc(a.author),date:loc(a.publishDate),sort:typeof a.publishDate==='object'?a.publishDate.en:loc(a.publishDate),excerpt:loc(a.excerpt),body:loc(a.body),image:a.coverUrl,voice:false}));
-        if(config.includeVoices!==false&&typeof getAllVoiceEntries==='function'){
+        if(settings.includeVoices!==false&&typeof getAllVoiceEntries==='function'){
             list.push(...getAllVoiceEntries().filter(v=>v.slug).map(v=>({id:'voice:'+v.slug,category:'Voices Archive',title:loc(v.title),author:loc(v.collectedBy),date:v.recordingDate||'',sort:'',excerpt:loc(v.dialectName)+' · '+loc(v.location),body:loc(v.ethnographicNote),image:v.posterUrl,voice:true})));
         }
-        const preferred=new Map(config.order.map((v,i)=>[v,i]));
-        return list.filter(a=>a.title&&!config.exclude.includes(a.id)&&(config.autoSync!==false||preferred.has(a.id)))
+        const preferred=new Map(settings.order.map((v,i)=>[v,i]));
+        return list.filter(a=>a.title&&!settings.exclude.includes(a.id)&&(settings.autoSync!==false||preferred.has(a.id)))
             .sort((a,b)=>(preferred.get(a.id)??Infinity)-(preferred.get(b.id)??Infinity)||text(b.sort).localeCompare(text(a.sort)))
-            .map(a=>{const o=Object.prototype.hasOwnProperty.call(config.overrides,a.id)?config.overrides[a.id]:null;return {...a,title:loc(o?.title)||a.title,excerpt:loc(o?.excerpt)||a.excerpt,image:text(o?.coverImage)||a.image,layout:o?.layout||(/field|voice|blog/i.test(a.category)?'photo':'text')};});
+            .map(a=>{const o=Object.prototype.hasOwnProperty.call(settings.overrides,a.id)?settings.overrides[a.id]:null;return {...a,title:loc(o?.title)||a.title,excerpt:loc(o?.excerpt)||a.excerpt,image:text(o?.coverImage)||a.image,layout:o?.layout||(/field|voice|blog/i.test(a.category)?'photo':'text')};});
     }
     function category(a) {
         if(!zh())return a.category;
@@ -101,16 +102,53 @@
         if(a.excerpt)arr.push(el('p','mm-mag-deck',a.excerpt));
         arr.push(...markdown(a.body),original(a));return arr;
     }
-    // Measure the actual line boxes and paginate between blocks. Oversized
-    // indivisible elements remain scrollable; nothing is silently truncated.
+    // Split text at real rendered line boundaries without losing inline markup.
+    // Tables, images and code are kept together; oversized elements can scroll.
+    function splitTextBlock(block,probe) {
+        if(!/^(P|DIV|BLOCKQUOTE)$/.test(block.tagName)||block.querySelector('img,table,pre,ul,ol,button,iframe'))return null;
+        const raw=block.textContent;if(raw.length<2)return null;
+        const walker=document.createTreeWalker(block,NodeFilter.SHOW_TEXT), nodes=[];
+        let n,offset=0;while((n=walker.nextNode())){nodes.push({node:n,start:offset,end:offset+n.length});offset+=n.length;}
+        if(!nodes.length)return null;
+        const cuts=[];
+        let count=0;for(const c of raw){count+=c.length;if(count<raw.length)cuts.push(count);}
+        function fragment(cut,first){
+            const hit=nodes.find(x=>cut<=x.end);
+            if(!hit)return null;
+            const r=document.createRange();r.selectNodeContents(block);
+            if(first)r.setEnd(hit.node,cut-hit.start);else r.setStart(hit.node,cut-hit.start);
+            const copy=block.cloneNode(false);copy.append(r.cloneContents());return copy;
+        }
+        let lo=0,hi=cuts.length-1,best=-1;
+        while(lo<=hi){const mid=(lo+hi)>>1,part=fragment(cuts[mid],true);probe.append(part);
+            const fits=probe.scrollHeight<=probe.clientHeight+2;part.remove();
+            if(fits){best=mid;lo=mid+1;}else hi=mid-1;
+        }
+        if(best<0)return null;
+        let cut=cuts[best];
+        // Prefer a word boundary for Latin text, but allow CJK line breaks.
+        const boundary=raw.slice(0,cut).search(/\s+\S*$/);
+        if(boundary>cut-35&&boundary>0&&/[a-zA-Z]/.test(raw[cut-1]||'')&&/[a-zA-Z]/.test(raw[cut]||''))cut=boundary+1;
+        const first=fragment(cut,true),rest=fragment(cut,false);
+        if(!first||!rest||!first.textContent.trim()||!rest.textContent.trim())return null;
+        rest.classList.add('mm-mag-continuation');return [first,rest];
+    }
     function paginate(blocks,section,measure) {
         const out=[];let current=paper(section),probe=paper(section);
         measure.replaceChildren(probe.page);
         function finish(){out.push(current.page);current=paper(section);probe.body.replaceChildren();}
-        for(const block of blocks){
-            const cp=block.cloneNode(true);probe.body.append(cp);
-            if(probe.body.scrollHeight>probe.body.clientHeight+2 && current.body.childNodes.length){cp.remove();finish();probe.body.append(cp);}
-            current.body.append(block);
+        for(const originalBlock of blocks){
+            let block=originalBlock;
+            while(block){
+                const cp=block.cloneNode(true);probe.body.append(cp);
+                if(probe.body.scrollHeight<=probe.body.clientHeight+2){current.body.append(block);break;}
+                cp.remove();
+                const split=splitTextBlock(block,probe.body);
+                if(split){current.body.append(split[0]);finish();block=split[1];continue;}
+                if(current.body.childNodes.length){finish();continue;}
+                // A single oversized non-text element remains fully accessible by scrolling.
+                probe.body.append(cp);current.body.append(block);finish();break;
+            }
         }
         if(current.body.childNodes.length)finish();
         return out;
@@ -129,7 +167,8 @@
         const measure=el('div','mm-mag-measure');measure.setAttribute('aria-hidden','true');document.body.append(measure);
         const contents=[], interior=[];
         const editor=loc(config.editorial);
-        const count=Math.max(1,Math.ceil((list.length+(editor?1:0))/8));
+        const perToc=5; // Reserve space for long bilingual titles.
+        const count=Math.max(1,Math.ceil((list.length+(editor?1:0))/perToc));
         function add(title,blocks,section){
             contents.push({title,start:1+count+interior.length});
             interior.push(...paginate(blocks,section,measure));
@@ -138,7 +177,7 @@
         list.forEach(a=>add(a.title,articleBlocks(a),category(a)));
         measure.remove();
         pages=[cover(false)];
-        for(let i=0;i<count;i++)pages.push(tocPage(contents.slice(i*8,(i+1)*8),i));
+        for(let i=0;i<count;i++)pages.push(tocPage(contents.slice(i*perToc,(i+1)*perToc),i));
         pages.push(...interior);
         pages.forEach((p,i)=>{const n=p.querySelector('.mm-mag-num');if(n)n.textContent=String(i+1).padStart(2,'0');});
         index=Math.min(index,pages.length-1);show(false);
@@ -207,8 +246,12 @@
                 const data=await r.json(),c=data.items?.[0]?.fields?.configuration;
                 if(c&&typeof c==='object'){config=normalize({...config,...c});sync();}
             }catch(e){/* Optional CMS model is not required. */}
-        });
+        }).finally(()=>{settingsReady=true;});
+        if(previewMode&&typeof navigateTo==='function')navigateTo('view-magazine',false);
     }
-    window.mmMagazine={sync,open(){sync();}};
+    window.mmMagazine={sync,open(){sync();},...(previewMode?{
+        editorState(){return {ready:settingsReady,config:JSON.parse(JSON.stringify(config)),entries:collection({...defaults,includeVoices:true}).map(({id,title,category,author,excerpt})=>({id,title,category,author,excerpt}))};},
+        previewSettings(value){if(!settingsReady)return false;config=normalize(value);index=0;revision='';sync();return true;}
+    }:{})};
     init();
 })();

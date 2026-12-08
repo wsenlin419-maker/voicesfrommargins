@@ -209,7 +209,9 @@
     }
     function tocPage(entries,part,list) {
         const p=paper('Contents');p.page.classList.add('mm-mag-contents-page');
-        const image=img(config.contentsImage||editorialImage(list),'mm-mag-contents-image','');
+        const coverArt=config.coverImage||editorialImage(list);
+        const distinct=list.find(a=>safeUrl(a.image,true)&&safeUrl(a.image,true)!==safeUrl(coverArt,true))?.image;
+        const image=img(config.contentsImage||distinct||coverArt,'mm-mag-contents-image','');
         if(image&&part===0)p.body.append(image);
         p.body.append(el('h2','mm-mag-contents-title','CONTENTS'+(part?' / '+(part+1):'')));
         let last=null,links;

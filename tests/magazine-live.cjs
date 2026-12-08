@@ -2,6 +2,7 @@
 // No request URLs, access tokens, article text or screenshots are logged.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
+const fs=require('node:fs');
 const base='http://127.0.0.1:8765';
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
@@ -78,6 +79,36 @@ const base='http://127.0.0.1:8765';
     console.log('LIVE PAGE AUDIT '+width+': '+JSON.stringify(audit));
     assert.equal(audit.visited,audit.pages,'Every page reachable at '+width+'px');
   }
+  // Export a browser-rendered, read-only interactive edition for editorial review.
+  await page.setViewportSize({width:1440,height:1000});
+  const review=await page.evaluate(()=>{
+    const api=window.mmMagazine,all=api.previewPages(),pages=new Map();
+    for(const item of all){
+      api.previewJump(item.number-1);
+      for(const p of document.querySelector('#mm-mag-spread').children){
+        const n=p.querySelector('.mm-mag-num')?.textContent;const number=n?Number(n):1;
+        if(!pages.has(number)){
+          const clone=p.cloneNode(true);
+          for(const image of clone.querySelectorAll('img')){image.loading='eager';image.removeAttribute('hidden');}
+          for(const link of clone.querySelectorAll('a.mm-mag-original')){const href=link.getAttribute('href');if(href?.startsWith('#')){link.href='https://marginsmeaning.org/'+href;link.target='_blank';link.rel='noopener noreferrer';}}
+          pages.set(number,clone.outerHTML);
+        }
+      }
+    }
+    // CSS from actual site and generated Tailwind styles, not a synthetic mockup.
+    const styles=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n');
+    const state=api.editorState();
+    return {title:state.config.title,accent:state.config.accent,pages:[...pages].sort((a,b)=>a[0]-b[0]).map(([n,html])=>({number:n,label:all[n-1]?.title||'Page '+n,html})),styles};
+  });
+  assert.equal(review.pages.length,state.pages,'Review export includes every rendered page');
+  const magazineCSS=fs.readFileSync('assets/magazine.css','utf8').replace(/^@import[^;]+;\s*/,'');
+  const safeJSON=JSON.stringify({title:review.title,pages:review.pages,accent:review.accent}).replace(/</g,'\\u003c');
+  const exportCSS=fs.readFileSync('tests/magazine-review.css','utf8');
+  const exportJS=fs.readFileSync('tests/magazine-review.js','utf8');
+  const escapeHTML=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  fs.mkdirSync('magazine-review',{recursive:true});
+  fs.writeFileSync('magazine-review/The-Margins-Review.html','<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+escapeHTML(review.title)+' — Editorial preview</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gupter:wght@400;700&amp;family=Inter:wght@700&amp;display=swap"><style>'+review.styles+'\n'+magazineCSS+'\n'+exportCSS+'</style></head><body class="mm-review"><header class="review-header"><div><p class="review-kicker">MARGINS &amp; MEANING / EDITORIAL REVIEW</p><h1>'+escapeHTML(review.title)+'</h1><p>Read-only branch preview · Real published articles · Not deployed</p></div></header><main id="view-magazine" class="active"><div class="review-controls"><button id="prev">Previous</button><button id="next">Next</button><label>Page <select id="page-select"></select></label><label>Zoom <select id="zoom-select"><option value="1">Fit</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label><span id="review-count"></span></div><div id="review-stage" class="mm-mag-stage" tabindex="0"><div id="review-spread" class="mm-mag-spread"></div></div><p class="review-note">This is a fixed review snapshot, not the live magazine or editing workspace. Internet access is needed for public images and web fonts.</p></main><script id="review-data" type="application/json">'+safeJSON+'</script><script>'+exportJS+'</script></body></html>');
+  console.log('PASS: interactive editorial review export ('+review.pages.length+' pages)');
   console.log('PASS: published Contentful data and live reader');
   if(fonts.every(f=>f.loaded))console.log('PASS: all three requested web-font faces actually loaded');
   else console.log('WARN: some requested fonts could not be verified; fallback remains in place.');

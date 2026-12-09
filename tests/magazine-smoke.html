@@ -15,7 +15,7 @@ let articlesDB={
 function getAllVoiceEntries(){return [];}
 function navigateTo(){}
 window.fetch=async()=>({ok:true,json:async()=>({title:'Test Review',issue:'Fixture',autoSync:true,includeVoices:false})});
-window.marked={parse(s){if(s==='ILLUSTRATED')return '<p>Before image.</p><p><img src="https://example.com/fixture.jpg" alt="Figure one"></p><p>After image.</p>';if(s==='STRUCTURED')return '<ol>'+Array.from({length:80},(_,i)=>'<li>listitem'+i+' '+('text '.repeat(25))+'</li>').join('')+'</ol><table><thead><tr><th>Header</th></tr></thead><tbody>'+Array.from({length:60},(_,i)=>'<tr><td>tableitem'+i+' '+('data '.repeat(20))+'</td></tr>').join('')+'</tbody></table><pre>'+Array.from({length:300},(_,i)=>'codeitem'+i).join(' ')+'</pre>';return '<p><strong>'+s+'</strong></p>';}};
+window.marked={parse(s){if(s==='SHORT_ENDING')return '<p>This is a proposed study at the research-planning stage. No household data have been collected.</p><h3>Selected references</h3><p>Reference one. An article about research.</p><p>Reference two. A book about research.</p><h3>Read the full proposal</h3><p>Download the full proposal.</p>';if(s==='ILLUSTRATED')return '<p>Before image.</p><p><img src="https://example.com/fixture.jpg" alt="Figure one"></p><p>After image.</p>';if(s==='STRUCTURED')return '<ol>'+Array.from({length:80},(_,i)=>'<li>listitem'+i+' '+('text '.repeat(25))+'</li>').join('')+'</ol><table><thead><tr><th>Header</th></tr></thead><tbody>'+Array.from({length:60},(_,i)=>'<tr><td>tableitem'+i+' '+('data '.repeat(20))+'</td></tr>').join('')+'</tbody></table><pre>'+Array.from({length:300},(_,i)=>'codeitem'+i).join(' ')+'</pre>';return '<p><strong>'+s+'</strong></p>';}};
 </script>
 <script src="../assets/magazine.js"></script>
 <script>
@@ -67,7 +67,7 @@ try{
  currentLang='zh';window.mmMagazine.sync();await pause(250);
  assert($('mm-mag-reading').textContent.includes('Edited field article')&&!$('mm-mag-reading').textContent.includes('田野文章'),'Magazine stays English on site language change');
  const service=window.mmMagazine;
- assert(service.version==='20261209-contents-v7','Correct reader version');
+ assert(service.version==='20261209-leftflow-v8','Correct reader version');
  assert(service.previewAudit().every(a=>a.complete),'Current article text audit');
  for(const [layout,columns] of [['text','1'],['banner','2'],['split','3']]){
    articlesDB.a.coverUrl='https://example.com/fixture.jpg';
@@ -131,6 +131,24 @@ try{
  assert(font('.mm-mag-team-name').includes('Gupter'),'Colophon member font');
  assert(getComputedStyle(credit.querySelector('.mm-mag-team-member')).textAlign==='center','Centered colophon');
  assert(getComputedStyle(credit.querySelector('.mm-mag-team-member')).borderBottomWidth==='0px','No card separator');
+ // Regression for the real screenshot: short multi-paragraph endings
+ // must stay in the left column rather than being evenly distributed.
+ articlesDB.ending={category:'Research',title:{en:'Ending and references'},body:{en:'SHORT_ENDING'}};
+ for(const columns of ['2','3']){
+  service.previewSettings({title:'Sequential flow regression',autoSync:false,order:['ending'],includeVoices:false,overrides:{ending:{layout:'text',columns,bodyPx:10,leading:1.45}}});await pause(180);
+  service.previewArticle('ending');
+  const ending=sp.querySelector('[data-article-id="ending"]'),slots=[...ending.querySelectorAll('.mm-mag-feature-column')];
+  assert(slots.length===Number(columns),'Selected column count '+columns);
+  assert(slots[0].textContent.includes('Read the full proposal')&&slots[0].textContent.includes('Read original'),'Entire short ending fits on left '+columns);
+  assert(slots.slice(1).every(slot=>!slot.childNodes.length),'No premature flow into right column '+columns);
+  assert(service.previewAudit().every(x=>x.complete),'Complete short ending');
+  service.previewSettings({title:'Sequential long flow',autoSync:false,order:['a'],includeVoices:false,overrides:{a:{layout:'text',columns,bodyPx:10,leading:1.45}}});await pause(180);
+  const final=service.previewPages().filter(p=>p.articleId==='a').at(-1);service.previewJump(final.number-1);
+  const last=[...sp.querySelectorAll('[data-article-id="a"]')].find(p=>p.querySelector('.mm-mag-num')?.textContent===String(final.number).padStart(2,'0'));
+  assert(last,'Final page located');const cols=[...last.querySelectorAll('.mm-mag-feature-column')];
+  for(let k=0;k<cols.length-1;k++){if(cols.slice(k+1).some(c=>c.textContent.trim())){const c=cols[k],child=c.lastElementChild;assert(child&&c.getBoundingClientRect().bottom-child.getBoundingClientRect().bottom<=38*(c.getBoundingClientRect().height/c.offsetHeight)+2,'Fill preceding text column before moving right '+columns);}}
+  assert(service.previewAudit().every(x=>x.complete),'No lost text in sequential flow');
+ }
  $('test-result').textContent='PASS: magazine smoke test ('+(mobile?'mobile':'desktop')+')';
  document.body.dataset.test='pass';
 }catch(e){$('test-result').textContent='FAIL: '+e.message;document.body.dataset.test='fail';}

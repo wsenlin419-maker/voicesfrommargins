@@ -182,7 +182,7 @@ try{
  assert(service.previewNote('editor'),'Visual editor note accessible');
  let rich=sp.querySelector('[data-note="editor"]');assert(rich.querySelector('b')&&rich.querySelector('i'),'Visual bold and italic preserved');assert(!rich.querySelector('img'),'Unsafe rich content discarded');
  let signed=[...rich.querySelectorAll('.mm-mag-note-block')].find(n=>n.textContent==='Signed editor');assert(signed.style.textAlign==='right','Individual paragraph right alignment');assert(getComputedStyle(signed.querySelector('span')).fontFamily.includes('Gupter'),'Selected font preserved');assert(getComputedStyle(signed.querySelector('span')).fontSize==='16px','Selected size preserved');
- assert(service.previewNote('closing'),'Visual closing note accessible');rich=sp.querySelector('[data-note="closing"]');assert(rich.querySelector('strong'),'Closing formatting preserved');assert(rich.querySelector('p[style*="text-align: center"]'),'Closing paragraph centered');assert(getComputedStyle(rich.querySelector('span')).fontSize==='18px','Closing selection size preserved');
+ assert(service.previewNote('closing'),'Visual closing note accessible');rich=sp.querySelector('[data-note="closing"]');assert(rich.querySelector('strong'),'Closing formatting preserved');assert(rich.querySelector('p[style*="text-align: center"]'),'Closing paragraph centered');assert(getComputedStyle(rich.querySelector('.mm-mag-note-block span')).fontSize==='18px','Closing selection size preserved');
  assert(!service.noteEditorHTML('<img src=x onerror=alert(1)><b>Safe</b>','rich').includes('img'),'Safe re-open');
  $('test-result').textContent='PASS: magazine smoke test ('+(mobile?'mobile':'desktop')+')';
  document.body.dataset.test='pass';

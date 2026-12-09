@@ -2,7 +2,7 @@
 (function () {
     'use strict';
     const defaults = {title:'The Margins Review',issue:'Living Edition',subtitle:'An interdisciplinary publication by Margins & Meaning',coverImage:'',contentsImage:'',volume:'',number:'',date:'',accent:'#8c9380',autoSync:true,includeVoices:true,order:[],exclude:[],overrides:{},editorial:'',coverInk:'auto',coverLeft:'',coverTop:8,coverMastScale:100,editorialTeam:[],teamTitle:'Editorial Team',teamNote:'',editorialDesign:{},closingDesign:{}};
-    const readerVersion='20261209-richnotes-v12';
+    const readerVersion='20261209-gupter-v14';
     let paginationAudit=[];
     let config=defaults, pages=[], index=0, readMode=false, revision='', queued=false, settingsReady=false,settingsSource='github';
     const previewMode=new URLSearchParams(location.search).get('magazine-preview')==='1';
@@ -135,6 +135,17 @@
     }
     function bodyBlocks(a){
         const blocks=markdown(a.body),images=blocks.flatMap(node=>node.tagName==='IMG'?[node]:[...node.querySelectorAll('img')]);
+        // Authors use both real Markdown headings and standalone bold lines.
+        // Give both the same magazine subheading style without changing
+        // ordinary inline emphasis in prose or lists.
+        for(const block of blocks){
+            const candidates=[block,...block.querySelectorAll('h1,h2,h3,h4,h5,h6')];
+            for(const node of candidates){
+                const title=node.textContent.trim();
+                const boldOnly=node.tagName==='P'&&title.length>0&&title.length<=160&&!node.querySelector('br,img,table,ul,ol')&&[...node.childNodes].every(n=>n.nodeType===3?!n.textContent.trim():n.nodeType===1&&['B','STRONG'].includes(n.tagName));
+                if(/^H[1-6]$/.test(node.tagName)||boldOnly)node.classList.add('mm-mag-article-subheading');
+            }
+        }
         images.forEach((image,i)=>{
             const d=a.design?.inlineImages?.[String(i)]||{};
             const src=safeUrl(d.url,true);if(src)image.src=src;

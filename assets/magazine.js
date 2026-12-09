@@ -2,7 +2,7 @@
 (function () {
     'use strict';
     const defaults = {title:'The Margins Review',issue:'Living Edition',subtitle:'An interdisciplinary publication by Margins & Meaning',coverImage:'',contentsImage:'',volume:'',number:'',date:'',accent:'#8c9380',autoSync:true,includeVoices:true,order:[],exclude:[],overrides:{},editorial:'',coverInk:'auto',coverLeft:'',coverTop:8,coverMastScale:100,editorialTeam:[],teamTitle:'Editorial Team',teamNote:'',editorialDesign:{},closingDesign:{}};
-    const readerVersion='20261209-gupter-v14';
+    const readerVersion='20261209-notes-v15';
     let paginationAudit=[];
     let config=defaults, pages=[], index=0, readMode=false, revision='', queued=false, settingsReady=false,settingsSource='github';
     const previewMode=new URLSearchParams(location.search).get('magazine-preview')==='1';
@@ -442,7 +442,7 @@ function sanitizeNoteHTML(value){
         const title=typeof d.title==='string'?d.title:(isClosing?'Closing Note':'From the Editor');
         const rich=(isClosing?config.closingFormat:config.editorialFormat)==='rich';
         const raw=rich?[...sanitizeNoteHTML(source).childNodes].filter(n=>n.nodeType===1||n.textContent.trim()).map(n=>{if(n.nodeType===1)return n;const p=el('p');p.append(n);return p;}):markdown(source,true);
-        const blocks=raw.map(n=>{const inline={fontFamily:n.style.fontFamily,fontSize:n.style.fontSize,fontWeight:n.style.fontWeight,fontStyle:n.style.fontStyle};apply(n);if(inline.fontFamily)n.style.setProperty('--mm-note-font',inline.fontFamily);if(inline.fontSize)n.style.setProperty('--mm-note-size',inline.fontSize);if(inline.fontWeight)n.style.setProperty('--mm-note-weight',inline.fontWeight);if(inline.fontStyle)n.style.setProperty('--mm-note-italic',inline.fontStyle);return n;});
+        const blocks=raw.map(n=>{const inline={fontFamily:n.style.fontFamily,fontSize:n.style.fontSize,fontWeight:n.style.fontWeight,fontStyle:n.style.fontStyle};apply(n);if(inline.fontFamily)n.style.setProperty('--mm-note-font',inline.fontFamily);n.style.removeProperty('font-size');n.querySelectorAll('[style]').forEach(child=>child.style.removeProperty('font-size'));if(inline.fontWeight)n.style.setProperty('--mm-note-weight',inline.fontWeight);if(inline.fontStyle)n.style.setProperty('--mm-note-italic',inline.fontStyle);return n;});
         if(title.trim())blocks.unshift(apply(el('h2','',title),true));
         return blocks;
     }

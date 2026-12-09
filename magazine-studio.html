@@ -31,6 +31,7 @@ button.primary{background:#373b32;border-color:#373b32}
 .asset-preview{display:block;max-height:100px;max-width:100%;object-fit:contain;margin-top:6px}
 [hidden]{display:none!important}
 @media(max-width:900px){.preview iframe{height:600px;min-height:0}.page-card{flex-basis:90px}}
+.note-edit{min-height:150px;border:1px solid #c5cbd0;padding:12px;font:16px/1.55 Georgia,serif;overflow-wrap:anywhere}.note-edit :is(p,div){font-size:inherit;margin:0 0 10px}.note-edit :is(b,strong){font-weight:700}.note-edit :is(i,em){font-style:italic}.note-toolbar{display:flex;flex-wrap:wrap;gap:4px}.note-toolbar button{padding:6px 8px}.note-edit:focus{outline:2px solid #747d69}
 </style>
 </head>
 <body>
@@ -56,7 +57,7 @@ button.primary{background:#373b32;border-color:#373b32}
 </section>
 <section>
 <div class="kicker">02 / Editorial</div><h2>Editor's note</h2>
-<label for="editor-en">Editor’s note (Markdown)</label><textarea id="editor-en"></textarea>
+<label for="editor-en">Editor’s note</label><div class="note-toolbar" data-editor="editor-en"><button type="button" data-cmd="bold"><b>B</b></button><button type="button" data-cmd="italic"><i>I</i></button><button type="button" data-cmd="underline"><u>U</u></button><button type="button" data-cmd="justifyLeft">Left</button><button type="button" data-cmd="justifyCenter">Center</button><button type="button" data-cmd="justifyRight">Right</button><button type="button" data-cmd="justifyFull">Justify</button><button type="button" data-cmd="removeFormat">Clear format</button></div><div id="editor-en" class="note-edit" contenteditable="true" role="textbox" aria-multiline="true"></div><label for="closing-en">Closing Note</label><div class="note-toolbar" data-editor="closing-en"><button type="button" data-cmd="bold"><b>B</b></button><button type="button" data-cmd="italic"><i>I</i></button><button type="button" data-cmd="underline"><u>U</u></button><button type="button" data-cmd="justifyLeft">Left</button><button type="button" data-cmd="justifyCenter">Center</button><button type="button" data-cmd="justifyRight">Right</button><button type="button" data-cmd="justifyFull">Justify</button><button type="button" data-cmd="removeFormat">Clear format</button></div><div id="closing-en" class="note-edit" contenteditable="true" role="textbox" aria-multiline="true"></div>
 <div class="checks"><label><input id="auto" type="checkbox"> Automatically include new articles</label><label><input id="voices" type="checkbox"> Include voice archive entries</label></div>
 </section>
 <section>
@@ -90,11 +91,12 @@ if(!x||typeof x!=='object'||Array.isArray(x))throw Error('Settings must be a JSO
 return {...copy(base),...x,subtitle:lang(x.subtitle,'en'),editorial:lang(x.editorial,'en'),order:Array.isArray(x.order)?x.order.filter(v=>typeof v==='string'):[],exclude:Array.isArray(x.exclude)?x.exclude.filter(v=>typeof v==='string'):[],overrides:x.overrides&&typeof x.overrides==='object'&&!Array.isArray(x.overrides)?x.overrides:{},accent:/^#[0-9a-f]{6}$/i.test(x.accent||'')?x.accent:base.accent};
 }
 function writeForm(){
-for(const [id,val] of Object.entries({title:draft.title,issue:draft.issue,'subtitle-en':draft.subtitle,cover:draft.coverImage,'contents-image':draft.contentsImage,volume:draft.volume,number:draft.number,date:draft.date,accent:draft.accent,'editor-en':draft.editorial}))$(id).value=str(val);
+for(const [id,val] of Object.entries({title:draft.title,issue:draft.issue,'subtitle-en':draft.subtitle,cover:draft.coverImage,'contents-image':draft.contentsImage,volume:draft.volume,number:draft.number,date:draft.date,accent:draft.accent}))$(id).value=str(val);
+for(const [id,value,format] of [['editor-en',draft.editorial,draft.editorialFormat],['closing-en',draft.teamNote,draft.closingFormat]]){const editor=$(id),service=api();if(service?.noteEditorHTML)editor.innerHTML=service.noteEditorHTML(str(value),format);else editor.textContent=str(value);editor.dataset.ready=service?.noteEditorHTML?'1':'0';}
 $('auto').checked=draft.autoSync!==false;$('voices').checked=draft.includeVoices!==false;renderEntries();updateJSON();updateArtwork();
 }
 function readForm(){
-draft={...draft,title:$('title').value.trim(),issue:$('issue').value.trim(),subtitle:$('subtitle-en').value,editorial:$('editor-en').value,coverImage:$('cover').value.trim(),contentsImage:$('contents-image').value.trim(),volume:$('volume').value.trim(),number:$('number').value.trim(),date:$('date').value.trim(),accent:$('accent').value,autoSync:$('auto').checked,includeVoices:$('voices').checked};return draft;
+draft={...draft,title:$('title').value.trim(),issue:$('issue').value.trim(),subtitle:$('subtitle-en').value,coverImage:$('cover').value.trim(),contentsImage:$('contents-image').value.trim(),volume:$('volume').value.trim(),number:$('number').value.trim(),date:$('date').value.trim(),accent:$('accent').value,autoSync:$('auto').checked,includeVoices:$('voices').checked};for(const [id,key,format] of [['editor-en','editorial','editorialFormat'],['closing-en','teamNote','closingFormat']]){const editor=$(id);if(editor.dataset.ready==='1'){draft[key]=api()?.noteEditorHTML(editor.innerHTML,'rich')??editor.innerHTML;draft[format]='rich';}}return draft;
 }
 function updateJSON(){$('advanced').value=JSON.stringify(draft,null,2);}
 function dirty(){edited=true;readForm();updateJSON();updateArtwork();schedulePreview();}
@@ -166,7 +168,8 @@ if(data.ready&&!loaded){loaded=true;if(!edited){draft=clean(data.config);writeFo
 if(JSON.stringify(entries)!==JSON.stringify(data.entries)){entries=data.entries;renderEntries();updateArtwork();}renderPageControls(service);
 }
 function apply(automatic=false){try{readForm();if(!$('title').value.trim())throw Error('Enter a magazine title.');if(draft.coverImage&&(!/^https:\/\//i.test(draft.coverImage)||!$('cover').validity.valid))throw Error('Cover image must use a valid HTTPS URL.');if(draft.contentsImage&&(!/^https:\/\//i.test(draft.contentsImage)||!$('contents-image').validity.valid))throw Error('Contents image must use a valid HTTPS URL.');if(!api()?.previewSettings(draft))throw Error('Preview is still loading.');edited=true;updateJSON();status(automatic?'Live preview updated. Not published.':'Preview updated. Export to publish elsewhere.');}catch(e){status(e.message);}}
-for(const id of ['title','issue','subtitle-en','cover','contents-image','volume','number','date','accent','editor-en'])$(id).addEventListener('input',dirty);
+for(const id of ['title','issue','subtitle-en','cover','contents-image','volume','number','date','accent'])$(id).addEventListener('input',dirty);
+for(const toolbar of document.querySelectorAll('.note-toolbar')){const editor=$(toolbar.dataset.editor);let saved=null;document.addEventListener('selectionchange',()=>{const selection=window.getSelection();if(selection?.rangeCount&&editor.contains(selection.anchorNode)&&editor.contains(selection.focusNode))saved=selection.getRangeAt(0).cloneRange();});for(const button of toolbar.querySelectorAll('button')){button.addEventListener('mousedown',e=>e.preventDefault());button.onclick=()=>{editor.focus();if(saved){const selection=window.getSelection();selection.removeAllRanges();selection.addRange(saved);}document.execCommand('styleWithCSS',false,false);document.execCommand(button.dataset.cmd,false,null);editor.dataset.ready='1';dirty();};}editor.addEventListener('input',()=>{editor.dataset.ready='1';dirty();});editor.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'));});}
 for(const id of ['auto','voices'])$(id).addEventListener('change',()=>{dirty();renderEntries();});
 $('search').addEventListener('input',renderEntries);$('apply').onclick=()=>apply();$('auto-preview').onchange=schedulePreview;
 $('preview-page').onchange=e=>api()?.previewJump(Number(e.target.value)-1);

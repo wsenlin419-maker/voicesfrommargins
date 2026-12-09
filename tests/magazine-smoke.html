@@ -67,7 +67,7 @@ try{
  currentLang='zh';window.mmMagazine.sync();await pause(250);
  assert($('mm-mag-reading').textContent.includes('Edited field article')&&!$('mm-mag-reading').textContent.includes('田野文章'),'Magazine stays English on site language change');
  const service=window.mmMagazine;
- assert(service.version==='20261209-gupter-v14','Correct reader version');
+ assert(service.version==='20261209-note-bold-v15','Correct reader version');
  assert(service.previewAudit().every(a=>a.complete),'Current article text audit');
  for(const [layout,columns] of [['text','1'],['banner','2'],['split','3']]){
    articlesDB.a.coverUrl='https://example.com/fixture.jpg';
@@ -190,6 +190,16 @@ try{
  assert(found.size===4,'Four subheadings found: '+found.size);assert(signatures.size===1,'All heading levels and standalone bold use identical typography');
  const article=[...$('mm-mag-reading').querySelectorAll('.mm-mag-reading-article')].find(n=>n.querySelector('.mm-mag-article-subheading'));assert(article.querySelectorAll('.mm-mag-article-subheading').length===4,'Reading mode subheadings');assert(![...article.querySelectorAll('.mm-mag-article-subheading')].some(n=>n.textContent.includes('inline emphasis')||n.textContent.includes('China:')),'Inline emphasis and list labels remain ordinary body text');
  assert(service.previewAudit().every(x=>x.complete),'Subheading normalization preserves article text');
+ // Browser contenteditable may produce top-level inline elements, not just paragraphs.
+ service.previewSettings({title:'Closing bold regression',autoSync:false,order:['priya'],includeVoices:false,editorialFormat:'rich',closingFormat:'rich',editorial:'<b>Editor bold</b> followed by regular text.',teamNote:'Before <b>Closing bold</b> after. <i>Italic words.</i><div><span style="font-weight:bolder">Bold span</span></div><p><strong>Entire bold paragraph</strong></p>',closingDesign:{font:'gupter',size:14,bold:false}});await pause(200);assert(service.previewNote('closing'),'Closing note bold page');
+ const closingPage=sp.querySelector('[data-note="closing"]'),closingBold=closingPage.querySelector('.mm-mag-note-block b'),closingItalic=closingPage.querySelector('.mm-mag-note-block i');
+ assert(closingBold&&getComputedStyle(closingBold).fontWeight==='700','Root-level closing bold must actually render bold');
+ assert(closingBold.parentElement.textContent==='Before Closing bold after. Italic words.','Inline runs remain together');
+ assert(getComputedStyle(closingBold.parentElement).fontWeight==='400','Surrounding prose remains regular');
+ assert(getComputedStyle(closingItalic).fontStyle==='italic','Root-level italic actually renders italic');
+ assert(getComputedStyle(closingPage.querySelector('.mm-mag-note-block span[style*="font-weight"]')).fontWeight==='700','Browser bolder weight persists');
+ assert(getComputedStyle(closingPage.querySelector('.mm-mag-note-block strong')).fontWeight==='700','Whole paragraph bold');
+ assert(service.previewNote('editor'),'Editor bold page');const editorPage=sp.querySelector('[data-note="editor"]');assert(getComputedStyle(editorPage.querySelector('.mm-mag-note-block b')).fontWeight==='700','Editor note uses same fix');
  $('test-result').textContent='PASS: magazine smoke test ('+(mobile?'mobile':'desktop')+')';
  document.body.dataset.test='pass';
 }catch(e){$('test-result').textContent='FAIL: '+e.message;document.body.dataset.test='fail';}

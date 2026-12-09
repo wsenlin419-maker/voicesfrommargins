@@ -2,7 +2,7 @@
 (function () {
     'use strict';
     const defaults = {title:'The Margins Review',issue:'Living Edition',subtitle:'An interdisciplinary publication by Margins & Meaning',coverImage:'',contentsImage:'',volume:'',number:'',date:'',accent:'#8c9380',autoSync:true,includeVoices:true,order:[],exclude:[],overrides:{},editorial:'',coverInk:'auto',coverLeft:'',coverTop:8,coverMastScale:100,editorialTeam:[],teamTitle:'Editorial Team',teamNote:'',editorialDesign:{},closingDesign:{}};
-    const readerVersion='20261209-gupter-v14';
+    const readerVersion='20261209-note-bold-v15';
     let paginationAudit=[];
     let config=defaults, pages=[], index=0, readMode=false, revision='', queued=false, settingsReady=false,settingsSource='github';
     const previewMode=new URLSearchParams(location.search).get('magazine-preview')==='1';
@@ -413,7 +413,7 @@ function sanitizeNoteHTML(value){
    const legacySize=Number(node.getAttribute('size')),fontSize=style.fontSize;
    const size=fontSize&&/^\d+(\.\d+)?px$/.test(fontSize)?parseFloat(fontSize):tag==='FONT'&&legacySize>=1&&legacySize<=7?[9,10,12,14,16,18,20][legacySize-1]:null;
    if(size!==null&&size>=9&&size<=24)e.style.fontSize=size+'px';
-   if(['bold','700','600','normal','400'].includes(style.fontWeight))e.style.fontWeight=style.fontWeight;
+   if(['bold','bolder','700','800','900','600','normal','400','lighter'].includes(style.fontWeight))e.style.fontWeight=['bold','bolder','700','800','900','600'].includes(style.fontWeight)?'700':'400';
    if(['italic','normal'].includes(style.fontStyle))e.style.fontStyle=style.fontStyle;
    if(['underline','none'].includes(style.textDecorationLine))e.style.textDecorationLine=style.textDecorationLine;
   }
@@ -441,7 +441,18 @@ function sanitizeNoteHTML(value){
         };
         const title=typeof d.title==='string'?d.title:(isClosing?'Closing Note':'From the Editor');
         const rich=(isClosing?config.closingFormat:config.editorialFormat)==='rich';
-        const raw=rich?[...sanitizeNoteHTML(source).childNodes].filter(n=>n.nodeType===1||n.textContent.trim()).map(n=>{if(n.nodeType===1)return n;const p=el('p');p.append(n);return p;}):markdown(source,true);
+        // Browser editing commands can emit bare text, inline bold/italic nodes,
+        // and block paragraphs as siblings. Keep inline runs in one paragraph
+        // so a formatting tag never becomes a full-width block or loses weight.
+        let raw;
+        if(rich){
+            raw=[];let paragraph=null;
+            for(const node of [...sanitizeNoteHTML(source).childNodes]){
+                if(node.nodeType===1&&/^(P|DIV|H[1-6]|UL|OL|BLOCKQUOTE)$/.test(node.tagName)){paragraph=null;raw.push(node);continue;}
+                if(!paragraph){if(node.nodeType===3&&!node.textContent.trim())continue;paragraph=el('p');raw.push(paragraph);}
+                paragraph.append(node);
+            }
+        }else raw=markdown(source,true);
         const blocks=raw.map(n=>{const inline={fontFamily:n.style.fontFamily,fontSize:n.style.fontSize,fontWeight:n.style.fontWeight,fontStyle:n.style.fontStyle};apply(n);if(inline.fontFamily)n.style.setProperty('--mm-note-font',inline.fontFamily);if(inline.fontSize)n.style.setProperty('--mm-note-size',inline.fontSize);if(inline.fontWeight)n.style.setProperty('--mm-note-weight',inline.fontWeight);if(inline.fontStyle)n.style.setProperty('--mm-note-italic',inline.fontStyle);return n;});
         if(title.trim())blocks.unshift(apply(el('h2','',title),true));
         return blocks;

@@ -500,3 +500,10 @@ body.mm-mag-studio-preview>.mm-mag-measure,.mm-mag-measure{display:block!importa
     font-size:1.25em!important;line-height:1.2!important;margin:1em 0 .5em!important;
 }
 .mm-mag-page .mm-mag-feature-column .mm-mag-article-subheading.mm-mag-continuation{margin-top:0!important}
+
+/* Note inline emphasis must remain independent from the paragraph defaults. */
+.mm-mag-note-page .mm-mag-note-block{font-synthesis:weight style}
+.mm-mag-note-page .mm-mag-note-block :is(b,strong){font-weight:700!important}
+.mm-mag-note-page .mm-mag-note-block :is(i,em){font-style:italic!important}
+.mm-mag-note-page .mm-mag-note-block [style*="font-weight: 400"]{font-weight:400!important}
+.mm-mag-note-page .mm-mag-note-block [style*="font-weight: 700"]{font-weight:700!important}

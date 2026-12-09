@@ -21,6 +21,16 @@ try{
  draft=JSON.parse(doc.querySelector('#advanced').value);assert(/font-family:[^;]*Gupter/.test(draft.editorial),'Selected font persisted: '+draft.editorial);
  const closing=doc.querySelector('#team-note');closing.focus();closing.textContent='Closing words';closing.dispatchEvent(new view.Event('input',{bubbles:true}));select(closing);doc.querySelector('#closing-toolbar [data-note-command="italic"]').click();
  draft=JSON.parse(doc.querySelector('#advanced').value);assert(draft.closingFormat==='rich'&&/<(i|em)(>| )/.test(draft.teamNote),'Independent Closing Note formatting: '+draft.teamNote);
+ // Test the exact reported action: bold a portion of Closing Note, not
+ // only italic or the Editor's Note. Exercise a real mouse-down and click.
+ closing.innerHTML='<p>Before selected words after.</p>';closing.dispatchEvent(new view.Event('input',{bubbles:true}));closing.focus();
+ const tr=doc.createRange();tr.setStart(closing.firstChild.firstChild,7);tr.setEnd(closing.firstChild.firstChild,21);view.getSelection().removeAllRanges();view.getSelection().addRange(tr);
+ const boldButton=doc.querySelector('#closing-toolbar [data-note-command="bold"]');
+ boldButton.dispatchEvent(new view.MouseEvent('mousedown',{bubbles:true,cancelable:true}));boldButton.click();
+ draft=JSON.parse(doc.querySelector('#advanced').value);
+ assert(draft.closingFormat==='rich'&&/<(?:b|strong)(?:>| )selected words<\/(?:b|strong)>/.test(draft.teamNote),'Closing partial bold persisted: '+draft.teamNote);
+ const selectedBold=closing.querySelector('b,strong');assert(selectedBold&&view.getComputedStyle(selectedBold).fontWeight==='700','Selected closing words visually bold');assert(view.getComputedStyle(closing.firstElementChild).fontWeight==='400','Other words stay regular');
+ doc.querySelector('#load-json').click();assert(closing.textContent==='Before selected words after.','Reload preserves exact text');assert(view.getComputedStyle(closing.querySelector('b,strong')).fontWeight==='700','Closing bold survives reload');
  $('test-result').textContent='PASS: visual note toolbar';document.body.dataset.test='pass';
 }catch(e){$('test-result').textContent='FAIL: '+e.message;document.body.dataset.test='fail';}
 })();

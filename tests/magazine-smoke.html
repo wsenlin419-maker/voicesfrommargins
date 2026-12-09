@@ -67,7 +67,7 @@ try{
  currentLang='zh';window.mmMagazine.sync();await pause(250);
  assert($('mm-mag-reading').textContent.includes('Edited field article')&&!$('mm-mag-reading').textContent.includes('田野文章'),'Magazine stays English on site language change');
  const service=window.mmMagazine;
- assert(service.version==='20261209-colophon-v5','Correct reader version');
+ assert(service.version==='20261209-masthead-v6','Correct reader version');
  assert(service.previewAudit().every(a=>a.complete),'Current article text audit');
  for(const [layout,columns] of [['text','1'],['banner','2'],['split','3']]){
    articlesDB.a.coverUrl='https://example.com/fixture.jpg';
@@ -106,6 +106,13 @@ try{
  assert(service.previewAudit().every(a=>a.complete),'Full text remains after new editorial layout');
  service.previewJump(0);assert(sp.querySelector('.mm-mag-cover-publisher').textContent==='The','Centered THE masthead');
  assert(sp.querySelector('.mm-mag-cover-masthead').textContent==='Margins Review','Distinct magazine masthead');
+ const svg=sp.querySelector('.mm-mag-nameplate-svg');assert(svg&&svg.querySelector('text').getAttribute('textLength')==='366','Width-fitted vector masthead');
+ assert(getComputedStyle(svg.querySelector('text')).fontFamily.includes('Federo'),'Period lettering');
+ const front=sp.querySelector('.mm-mag-classic-front'),cover=sp.querySelector('.mm-mag-cover');
+ assert(parseFloat(getComputedStyle(front).paddingTop)>=cover.offsetWidth*.075,'Generous cover top margin');
+ const coverConfig=service.editorState().config;service.previewSettings({...coverConfig,coverTop:12,coverMastScale:110});await pause(250);service.previewJump(0);
+ assert(parseFloat(getComputedStyle(sp.querySelector('.mm-mag-classic-front')).paddingTop)>=cover.offsetWidth*.115,'Cover top margin control');
+ assert(sp.querySelector('.mm-mag-nameplate-svg').getBoundingClientRect().width<=sp.querySelector('.mm-mag-cover').getBoundingClientRect().width,'Masthead inside cover width');
  for(const page of service.previewPages().filter(p=>p.articleId==='a')){service.previewJump(page.number-1);for(const p of sp.querySelectorAll('[data-article-id="a"]'))if(Number(p.dataset.articlePart)>0)assert(!p.querySelector('.mm-mag-feature-heading'),'No repeated continuation headings');}
  assert(service.previewInlineImage('illustrated',0),'Inline image preview navigation');
  assert(sp.querySelector('.mm-mag-wide-figure-grid img[data-inline-image="0"]'),'Wide figure page');

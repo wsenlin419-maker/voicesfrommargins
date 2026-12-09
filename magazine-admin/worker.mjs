@@ -7,7 +7,7 @@ const keys=(v,allowed)=>Object.keys(v).every(k=>allowed.includes(k));
 const id=v=>text(v,256)&&v.length>0&&!['__proto__','prototype','constructor'].includes(v);
 const https=v=>v===''||(text(v,4096)&&(()=>{try{return new URL(v).protocol==='https:';}catch{return false;}})());
 function validConfig(c){
- if(!object(c)||!keys(c,['title','issue','subtitle','coverImage','contentsImage','volume','number','date','accent','autoSync','includeVoices','order','exclude','overrides','editorial','coverFit','coverPosition','contentsFit','contentsPosition','contentsHeight','coverInk','coverLeft','editorialTeam','teamTitle','teamNote']))return false;
+ if(!object(c)||!keys(c,['title','issue','subtitle','coverImage','contentsImage','volume','number','date','accent','autoSync','includeVoices','order','exclude','overrides','editorial','coverFit','coverPosition','contentsFit','contentsPosition','contentsHeight','coverInk','coverLeft','coverTop','coverMastScale','editorialTeam','teamTitle','teamNote']))return false;
  if(!text(c.title,200)||!c.title.trim()||!text(c.issue,200)||!c.issue.trim())return false;
  for(const k of ['subtitle','volume','number','date','coverLeft','teamTitle','teamNote'])if(c[k]!==undefined&&!text(c[k]))return false;
  if(c.editorial!==undefined&&!text(c.editorial,65536))return false;
@@ -17,6 +17,7 @@ function validConfig(c){
  for(const k of ['coverFit','contentsFit'])if(c[k]!==undefined&&!['cover','contain',''].includes(c[k]))return false;
  for(const k of ['coverPosition','contentsPosition'])if(c[k]!==undefined&&!['center','top','bottom','left','right',''].includes(c[k]))return false;
  if(c.contentsHeight!==undefined&&!['small','medium','large',''].includes(c.contentsHeight))return false;
+ for(const [k,min,max] of [['coverTop',4,14],['coverMastScale',80,115]])if(c[k]!==undefined&&(typeof c[k]!=='number'||!Number.isFinite(c[k])||c[k]<min||c[k]>max))return false;
  if(c.coverInk!==undefined&&!['auto','dark','light'].includes(c.coverInk))return false;
  if(c.editorialTeam!==undefined&&(!Array.isArray(c.editorialTeam)||c.editorialTeam.length>200||!c.editorialTeam.every(m=>object(m)&&keys(m,['name','role','affiliation'])&&text(m.name,200)&&text(m.role,200)&&text(m.affiliation,400))))return false;
  if(!object(c.overrides)||Object.keys(c.overrides).length>2000)return false;
@@ -153,7 +154,7 @@ async function handle(request,env,studio,fetcher=(input,init)=>globalThis.fetch(
   if(url.pathname==='/assets/magazine.js'&&bundle.reader)return new Response(bundle.reader,{headers:{'Content-Type':'application/javascript; charset=utf-8','Cache-Control':'no-store'}});
   if(url.pathname==='/assets/magazine.css'&&bundle.styles)return new Response(bundle.styles,{headers:{'Content-Type':'text/css; charset=utf-8','Cache-Control':'no-store'}});
   if(bundle.site&&(url.pathname==='/'||url.pathname==='/index.html')&&url.searchParams.get('magazine-preview')==='1'){
-   const html=bundle.site.replace(/assets\/magazine\.css(?:\?[^"']*)?/g,'assets/magazine.css?v=20261209-colophon-v5').replace(/assets\/magazine\.js(?:\?[^"']*)?/g,'assets/magazine.js?v=20261209-colophon-v5');
+   const html=bundle.site.replace(/assets\/magazine\.css(?:\?[^"']*)?/g,'assets/magazine.css?v=20261209-masthead-v6').replace(/assets\/magazine\.js(?:\?[^"']*)?/g,'assets/magazine.js?v=20261209-masthead-v6');
    return new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'SAMEORIGIN'}});
   }
   // The actual live reader runs in the same-origin iframe. Only known site

@@ -1,8 +1,8 @@
 /* Living digital edition. No CMS writes or secret management tokens. */
 (function () {
     'use strict';
-    const defaults = {title:'The Margins Review',issue:'Living Edition',subtitle:'An interdisciplinary publication by Margins & Meaning',coverImage:'',contentsImage:'',volume:'',number:'',date:'',accent:'#8c9380',autoSync:true,includeVoices:true,order:[],exclude:[],overrides:{},editorial:'',coverInk:'auto',coverLeft:'',editorialTeam:[],teamTitle:'Editorial Team',teamNote:''};
-    const readerVersion='20261209-colophon-v5';
+    const defaults = {title:'The Margins Review',issue:'Living Edition',subtitle:'An interdisciplinary publication by Margins & Meaning',coverImage:'',contentsImage:'',volume:'',number:'',date:'',accent:'#8c9380',autoSync:true,includeVoices:true,order:[],exclude:[],overrides:{},editorial:'',coverInk:'auto',coverLeft:'',coverTop:8,coverMastScale:100,editorialTeam:[],teamTitle:'Editorial Team',teamNote:''};
+    const readerVersion='20261209-masthead-v6';
     let paginationAudit=[];
     let config=defaults, pages=[], index=0, readMode=false, revision='', queued=false, settingsReady=false,settingsSource='github';
     const previewMode=new URLSearchParams(location.search).get('magazine-preview')==='1';
@@ -100,11 +100,19 @@
         const front=el('div','mm-mag-cover-front mm-mag-classic-front');
         const top=el('div','mm-mag-cover-top');
         const parts=config.title.match(/^(The)\s+(.+)$/i),mast=parts?parts[2]:config.title;
-        const title=el(small?'strong':'h2','mm-mag-cover-masthead',mast);
+        const title=el(small?'strong':'h2','mm-mag-cover-masthead');
         title.setAttribute('aria-label',config.title);
-        c.style.setProperty('--mm-mast-size',fitDisplay(mast,374,66,22,'Bodoni Moda')+'px');
+        // Responsive nameplate: preserve the tall glyphs while fitting the
+        // available cover width, independently of thumbnail or reader size.
+        const ns='http://www.w3.org/2000/svg',wordmark=document.createElementNS(ns,'svg'),letters=document.createElementNS(ns,'text');
+        wordmark.setAttribute('viewBox','0 0 376 72');wordmark.setAttribute('aria-hidden','true');wordmark.classList.add('mm-mag-nameplate-svg');
+        letters.setAttribute('x','188');letters.setAttribute('y','60');letters.setAttribute('text-anchor','middle');
+        letters.setAttribute('textLength','366');letters.setAttribute('lengthAdjust','spacingAndGlyphs');
+        letters.textContent=mast;wordmark.append(letters);title.append(wordmark);
+        c.style.setProperty('--mm-cover-top',numberIn(config.coverTop,4,14,8)+'%');
+        c.style.setProperty('--mm-cover-mast-scale',String(numberIn(config.coverMastScale,80,115,100)/100));
         c.dataset.coverInk=config.coverInk==='light'?'light':config.coverInk==='dark'?'dark':'auto';
-        top.append(el('span','mm-mag-cover-left',text(config.coverLeft)||[config.volume,config.number].filter(Boolean).join(' · ')),el('span','mm-mag-cover-publisher',parts?parts[1]:''),el('span','mm-mag-cover-date',text(config.date)||config.issue));
+        top.append(el('span','mm-mag-cover-left',text(config.coverLeft)||text(config.date)||config.issue),el('span','mm-mag-cover-publisher',parts?parts[1]:''),el('span','mm-mag-cover-date',[config.volume,config.number].filter(Boolean).join(' · ')||(config.date?config.issue:'')));
         front.append(top,title);c.append(front);
         if(!image)c.append(el('div','mm-mag-cover-fallback',loc(config.subtitle)));
         return c;
@@ -514,7 +522,7 @@
         $('mm-mag-stage').addEventListener('keydown',e=>{if(e.target!==$('mm-mag-stage'))return;if(e.key==='ArrowLeft'){e.preventDefault();$('mm-mag-prev').click();}if(e.key==='ArrowRight'){e.preventDefault();$('mm-mag-next').click();}});
         window.addEventListener('resize',()=>{if($('view-magazine').classList.contains('active'))show(false);});
         if(document.fonts?.ready){
-            Promise.allSettled([document.fonts.load('400 9px "Gupter"'),document.fonts.load('700 50px "Gupter"'),document.fonts.load('600 50px "Bodoni Moda"'),document.fonts.load('700 24px "Inter"')]).then(()=>{revision='';sync();});
+            Promise.allSettled([document.fonts.load('400 9px "Gupter"'),document.fonts.load('700 50px "Gupter"'),document.fonts.load('600 50px "Bodoni Moda"'),document.fonts.load('400 60px "Federo"'),document.fonts.load('400 12px "Libre Caslon Text"'),document.fonts.load('700 24px "Inter"')]).then(()=>{revision='';sync();});
         }
         sync();
         // Local editorial config is the offline/fallback source.

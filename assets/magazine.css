@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;700&family=Gupter:wght@400;700&family=Inter:wght@700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@600;700&family=Gupter:wght@400;700&family=Inter:wght@700&display=swap");
 
 /* Magazine only: inherits the existing site palette and type system. */
 .mm-mag-home { border-top:1px solid #d1d5db; border-bottom:1px solid #d1d5db; background:var(--bg,#fff); }

@@ -15,7 +15,7 @@ let articlesDB={
 function getAllVoiceEntries(){return [];}
 function navigateTo(){}
 window.fetch=async()=>({ok:true,json:async()=>({title:'Test Review',issue:'Fixture',autoSync:true,includeVoices:false})});
-window.marked={parse(s){if(s==='STRUCTURED')return '<ol>'+Array.from({length:80},(_,i)=>'<li>listitem'+i+' '+('text '.repeat(25))+'</li>').join('')+'</ol><table><thead><tr><th>Header</th></tr></thead><tbody>'+Array.from({length:60},(_,i)=>'<tr><td>tableitem'+i+' '+('data '.repeat(20))+'</td></tr>').join('')+'</tbody></table><pre>'+Array.from({length:300},(_,i)=>'codeitem'+i).join(' ')+'</pre>';return '<p><strong>'+s+'</strong></p>';}};
+window.marked={parse(s){if(s==='ILLUSTRATED')return '<p>Before image.</p><p><img src="https://example.com/fixture.jpg" alt="Figure one"></p><p>After image.</p>';if(s==='STRUCTURED')return '<ol>'+Array.from({length:80},(_,i)=>'<li>listitem'+i+' '+('text '.repeat(25))+'</li>').join('')+'</ol><table><thead><tr><th>Header</th></tr></thead><tbody>'+Array.from({length:60},(_,i)=>'<tr><td>tableitem'+i+' '+('data '.repeat(20))+'</td></tr>').join('')+'</tbody></table><pre>'+Array.from({length:300},(_,i)=>'codeitem'+i).join(' ')+'</pre>';return '<p><strong>'+s+'</strong></p>';}};
 </script>
 <script src="../assets/magazine.js"></script>
 <script>
@@ -67,7 +67,7 @@ try{
  currentLang='zh';window.mmMagazine.sync();await pause(250);
  assert($('mm-mag-reading').textContent.includes('Edited field article')&&!$('mm-mag-reading').textContent.includes('田野文章'),'Magazine stays English on site language change');
  const service=window.mmMagazine;
- assert(service.version==='20261209-contents-v3','Correct reader version');
+ assert(service.version==='20261209-editorial-v4','Correct reader version');
  assert(service.previewAudit().every(a=>a.complete),'Current article text audit');
  for(const [layout,columns] of [['text','1'],['banner','2'],['split','3']]){
    articlesDB.a.coverUrl='https://example.com/fixture.jpg';
@@ -100,6 +100,19 @@ try{
  const all=service.previewPages(),seenToc=new Map();
  for(const page of all){service.previewJump(page.number-1);for(const p of sp.querySelectorAll('.mm-mag-contents-page')){const num=p.querySelector('.mm-mag-num').textContent;if(seenToc.has(num))continue;const links=[...p.querySelectorAll('.mm-mag-toc-link')];seenToc.set(num,links.map(x=>x.dataset.targetArticle));for(const link of links){const title=link.querySelector('.mm-mag-toc-title'),folio=link.querySelector('.mm-mag-toc-page');assert(title.offsetWidth>0&&title.offsetHeight>0&&folio.offsetWidth>0&&folio.offsetHeight>0,'Visible title and folio');assert(folio.getBoundingClientRect().right<=p.getBoundingClientRect().right+1,'Folio within paper');assert(folio.textContent==='P. '+link.dataset.targetPage,'Accurate displayed folio');}}}
  assert([...seenToc.values()].flat().length===40,'Every title displayed across contents pages');
+ articlesDB.illustrated={category:'Writing',title:{en:'Illustrated article'},body:{en:'ILLUSTRATED'}};
+ service.previewSettings({title:'The Margins Review',autoSync:false,order:['a','illustrated'],includeVoices:false,coverInk:'dark',editorialTeam:[{name:'Test Editor',role:'Editor-in-Chief',affiliation:'Example'},{name:'Second Editor',role:'Managing Editor',affiliation:''}],overrides:{a:{layout:'text',columns:'2',bodyPx:12},illustrated:{layout:'text',inlineImages:{0:{placement:'wide',width:100,ratio:1.5,caption:'Figure caption'}}}}});
+ await pause(250);
+ assert(service.previewAudit().every(a=>a.complete),'Full text remains after new editorial layout');
+ service.previewJump(0);assert(sp.querySelector('.mm-mag-cover-publisher').textContent==='The','Centered THE masthead');
+ assert(sp.querySelector('.mm-mag-cover-masthead').textContent==='Margins Review','Distinct magazine masthead');
+ for(const page of service.previewPages().filter(p=>p.articleId==='a')){service.previewJump(page.number-1);for(const p of sp.querySelectorAll('[data-article-id="a"]'))if(Number(p.dataset.articlePart)>0)assert(!p.querySelector('.mm-mag-feature-heading'),'No repeated continuation headings');}
+ assert(service.previewInlineImage('illustrated',0),'Inline image preview navigation');
+ assert(sp.querySelector('.mm-mag-wide-figure-grid img[data-inline-image="0"]'),'Wide figure page');
+ assert(sp.textContent.includes('Figure caption'),'Custom image caption');
+ assert(service.previewTeam(),'Editorial team preview navigation');
+ assert(sp.textContent.includes('Test Editor')&&sp.textContent.includes('Second Editor'),'Editable credits appear in final pages');
+ assert(service.previewPages().at(-1).title==='Editorial Team','Editorial team at end');
  $('test-result').textContent='PASS: magazine smoke test ('+(mobile?'mobile':'desktop')+')';
  document.body.dataset.test='pass';
 }catch(e){$('test-result').textContent='FAIL: '+e.message;document.body.dataset.test='fail';}

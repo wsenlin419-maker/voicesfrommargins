@@ -15,7 +15,7 @@ let articlesDB={
 function getAllVoiceEntries(){return [];}
 function navigateTo(){}
 window.fetch=async()=>({ok:true,json:async()=>({title:'Test Review',issue:'Fixture',autoSync:true,includeVoices:false})});
-window.marked={parse(s){if(s==='SHORT_ENDING')return '<p>This is a proposed study at the research-planning stage. No household data have been collected.</p><h3>Selected references</h3><p>Reference one. An article about research.</p><p>Reference two. A book about research.</p><h3>Read the full proposal</h3><p>Download the full proposal.</p>';if(s==='ILLUSTRATED')return '<p>Before image.</p><p><img src="https://example.com/fixture.jpg" alt="Figure one"></p><p>After image.</p>';if(s==='STRUCTURED')return '<ol>'+Array.from({length:80},(_,i)=>'<li>listitem'+i+' '+('text '.repeat(25))+'</li>').join('')+'</ol><table><thead><tr><th>Header</th></tr></thead><tbody>'+Array.from({length:60},(_,i)=>'<tr><td>tableitem'+i+' '+('data '.repeat(20))+'</td></tr>').join('')+'</tbody></table><pre>'+Array.from({length:300},(_,i)=>'codeitem'+i).join(' ')+'</pre>';return '<p><strong>'+s+'</strong></p>';}};
+window.marked={parse(s){if(s==='NOTE_FIXTURE')return '<p>First paragraph with <strong>bold text</strong> and <em>italic text</em>.</p><div data-align="right"><p>Signed by the Editor</p></div><p>Last paragraph.</p>';if(s==='SHORT_ENDING')return '<p>This is a proposed study at the research-planning stage. No household data have been collected.</p><h3>Selected references</h3><p>Reference one. An article about research.</p><p>Reference two. A book about research.</p><h3>Read the full proposal</h3><p>Download the full proposal.</p>';if(s==='ILLUSTRATED')return '<p>Before image.</p><p><img src="https://example.com/fixture.jpg" alt="Figure one"></p><p>After image.</p>';if(s==='STRUCTURED')return '<ol>'+Array.from({length:80},(_,i)=>'<li>listitem'+i+' '+('text '.repeat(25))+'</li>').join('')+'</ol><table><thead><tr><th>Header</th></tr></thead><tbody>'+Array.from({length:60},(_,i)=>'<tr><td>tableitem'+i+' '+('data '.repeat(20))+'</td></tr>').join('')+'</tbody></table><pre>'+Array.from({length:300},(_,i)=>'codeitem'+i).join(' ')+'</pre>';return '<p><strong>'+s+'</strong></p>';}};
 </script>
 <script src="../assets/magazine.js"></script>
 <script>
@@ -67,7 +67,7 @@ try{
  currentLang='zh';window.mmMagazine.sync();await pause(250);
  assert($('mm-mag-reading').textContent.includes('Edited field article')&&!$('mm-mag-reading').textContent.includes('田野文章'),'Magazine stays English on site language change');
  const service=window.mmMagazine;
- assert(service.version==='20261209-headings-v10','Correct reader version');
+ assert(service.version==='20261209-notes-v11','Correct reader version');
  assert(service.previewAudit().every(a=>a.complete),'Current article text audit');
  for(const [layout,columns] of [['text','1'],['banner','2'],['split','3']]){
    articlesDB.a.coverUrl='https://example.com/fixture.jpg';
@@ -163,6 +163,21 @@ try{
  assert(priyaLink.closest('.mm-mag-toc-group').querySelector('.mm-mag-toc-category').textContent==='Writing','Independent grouping section');
  assert(service.previewAudit().every(x=>x.complete),'Headline changes preserve body text');
  for(const section of ['Research','Writing','Field Notes','Blog']){service.previewSettings({title:'Fixed category regression',autoSync:false,order:['priya'],includeVoices:false,overrides:{priya:{section,headlinePrefix:'Legacy incompatible heading'}}});await pause(180);service.previewArticle('priya');const head=sp.querySelector('[data-article-id="priya"] .mm-mag-feature-heading');assert(head.querySelector('.mm-mag-feature-kicker').textContent===section,'Fixed category '+section);assert(head.querySelector('.mm-mag-feature-title').textContent==='Meet our new core member —— Priya Jangra','Full default headline '+section);service.previewJump(1);const link=sp.querySelector('[data-target-article="priya"]');assert(link.closest('.mm-mag-toc-group').querySelector('.mm-mag-toc-category').textContent===section,'Contents matches heading '+section);}
+ service.previewSettings({title:'Note formatting regression',autoSync:false,order:['priya'],includeVoices:false,editorial:'NOTE_FIXTURE',teamNote:'NOTE_FIXTURE',editorialDesign:{title:'From the Editor',font:'caslon',size:14,align:'justify',headingAlign:'center',headingSize:25},closingDesign:{title:'Closing Note',font:'gupter',size:15,align:'left',italic:true},overrides:{priya:{titleAlign:'center',titleFont:'federo'}}});await pause(250);
+ assert(service.previewNote('editor'),'Editor note navigation');
+ let note=sp.querySelector('[data-note="editor"]');assert(note.querySelector('.mm-mag-note-heading').textContent==='From the Editor','Custom editor heading');
+ assert(note.querySelector('strong')&&note.querySelector('em'),'Editor note inline bold and italic');
+ assert(getComputedStyle(note.querySelector('.mm-mag-note-block:not(.mm-mag-note-heading)')).fontSize==='14px','Editor font size');
+ assert(getComputedStyle(note.querySelector('.mm-mag-note-block:not(.mm-mag-note-heading)')).textAlign==='justify','Editor body alignment');
+ assert(note.querySelector('div.mm-mag-note-block').style.textAlign==='right','Safe individual paragraph alignment');
+ assert(service.previewNote('closing'),'Closing note standalone navigation');
+ note=sp.querySelector('[data-note="closing"]');assert(note.querySelector('strong')&&note.querySelector('em'),'Closing note retains formatted paragraphs');
+ assert(getComputedStyle(note.querySelector('.mm-mag-note-block:not(.mm-mag-note-heading)')).fontFamily.includes('Gupter'),'Independent closing font');
+ assert(service.previewPages().at(-1).title==='Closing Note','Closing note is final page');
+ assert(service.previewContentsAudit().correct,'Contents and team page links stay accurate');
+ service.previewArticle('priya');let opener=sp.querySelector('[data-article-id="priya"] .mm-mag-feature-heading');assert(getComputedStyle(opener).textAlign==='center','Print-style centered heading');
+ assert(getComputedStyle(opener.querySelector('.mm-mag-feature-title')).fontFamily.includes('Federo'),'Print headline font');
+ assert(opener.scrollHeight<=opener.clientHeight+2,'Full heading visible');
  $('test-result').textContent='PASS: magazine smoke test ('+(mobile?'mobile':'desktop')+')';
  document.body.dataset.test='pass';
 }catch(e){$('test-result').textContent='FAIL: '+e.message;document.body.dataset.test='fail';}

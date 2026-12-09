@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@600;700&family=Gupter:wght@400;700&family=Inter:wght@700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@600;700&family=Federo&family=Libre+Caslon+Text:wght@400&family=Gupter:wght@400;700&family=Inter:wght@700&display=swap");
 
 /* Magazine only: inherits the existing site palette and type system. */
 .mm-mag-home { border-top:1px solid #d1d5db; border-bottom:1px solid #d1d5db; background:var(--bg,#fff); }
@@ -412,3 +412,50 @@ body.mm-mag-studio-preview>.mm-mag-measure,.mm-mag-measure{display:block!importa
 .mm-mag-team-name{font:700 18px/1.2 "Gupter",Georgia,serif}
 .mm-mag-team-affiliation,.mm-mag-team-note{font:400 11px/1.45 "Gupter",Georgia,serif;color:#555}
 .mm-mag-team-note{margin-top:20px!important}
+
+/* Colophon: restrained, centered typographic credits rather than profile cards.
+   Inspired by the publication's editorial typography, not a reproduction of a masthead. */
+.mm-mag-team-page .mm-mag-body,.mm-mag-reading-article.mm-mag-team-page{text-align:center;color:#202020}
+.mm-mag-team-imprint{font:600 16px/1.15 "Bodoni Moda",Georgia,serif;text-transform:uppercase;letter-spacing:.075em;margin:24px 0 8px;color:#202020;text-align:center}
+.mm-mag-team-page .mm-mag-team-title{font:600 26px/1.12 "Bodoni Moda",Georgia,serif!important;text-transform:uppercase;letter-spacing:.035em;text-align:center;color:#202020;border:0!important;margin:0 0 24px!important;padding:0!important}
+.mm-mag-team-page .mm-mag-team-member{padding:0 8px 13px;border:0;text-align:center}
+.mm-mag-team-page .mm-mag-team-role{font:700 9px/1.35 "Inter",Arial,sans-serif;text-transform:uppercase;letter-spacing:.095em;color:#292929;margin:0 0 3px}
+.mm-mag-team-page .mm-mag-team-name{font:400 17px/1.18 "Gupter",Georgia,serif;color:#161616}
+.mm-mag-team-page .mm-mag-team-affiliation{font:400 italic 11px/1.4 "Gupter",Georgia,serif;color:#4a4a4a;margin-top:2px}
+.mm-mag-team-page .mm-mag-team-note{font:400 12px/1.5 "Gupter",Georgia,serif;max-width:280px;margin:20px auto 0!important;text-align:center;border-top:1px solid #555;padding-top:10px;color:#333}
+
+/* Illustrated periodical nameplate: generous top margin, tall period lettering,
+   responsive fixed-width SVG wordmark, and small typographic issue details. */
+.mm-mag-editorial-cover .mm-mag-classic-front{box-sizing:border-box;width:100%;padding:var(--mm-cover-top,8%) 5% 0!important;flex:none;isolation:auto}
+.mm-mag-editorial-cover .mm-mag-classic-front .mm-mag-cover-top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:5px;align-items:center;min-height:24px}
+.mm-mag-editorial-cover .mm-mag-classic-front .mm-mag-cover-publisher{font:400 26px/.95 "Federo",Georgia,serif;letter-spacing:.04em;text-transform:uppercase;transform:scaleX(.93);color:inherit}
+.mm-mag-editorial-cover .mm-mag-classic-front .mm-mag-cover-left,.mm-mag-editorial-cover .mm-mag-classic-front .mm-mag-cover-date{font:400 10px/1.2 "Libre Caslon Text",Georgia,serif;letter-spacing:0;text-transform:none;color:inherit}
+.mm-mag-editorial-cover .mm-mag-classic-front .mm-mag-cover-masthead{display:block!important;margin:3px 0 0!important;padding:0!important;line-height:0!important;width:100%;color:inherit}
+.mm-mag-nameplate-svg{display:block;width:100%;height:auto;overflow:visible;transform:scaleY(var(--mm-cover-mast-scale,1));transform-origin:center top}
+.mm-mag-nameplate-svg text{font:400 66px/1 "Federo",Georgia,serif;fill:currentColor;text-transform:uppercase;letter-spacing:0}
+.mm-mag-editorial-cover[data-cover-ink="auto"] .mm-mag-classic-front{color:#fff;text-shadow:0 1px 2px #0006}
+.mm-mag-mini.mm-mag-editorial-cover .mm-mag-classic-front .mm-mag-cover-top{min-height:13px;gap:3px}
+.mm-mag-mini.mm-mag-editorial-cover .mm-mag-classic-front .mm-mag-cover-publisher{font-size:14px}
+.mm-mag-mini.mm-mag-editorial-cover .mm-mag-classic-front .mm-mag-cover-left,.mm-mag-mini.mm-mag-editorial-cover .mm-mag-classic-front .mm-mag-cover-date{font-size:6px}
+.mm-mag-mini.mm-mag-editorial-cover .mm-mag-classic-front .mm-mag-cover-masthead{margin-top:2px!important}
+
+/* New Yorker-inspired narrow, type-led editorial index.
+   Retain our own masthead, four departments and optional commissioned illustration. */
+.mm-mag-contents-classic .mm-mag-body{color:#151515;padding:3px 8px 0}
+.mm-mag-contents-classic .mm-mag-toc-imprint{text-align:center;font:400 28px/1.02 "Federo",Georgia,serif;text-transform:uppercase;letter-spacing:-.035em;margin:5px auto 4px}
+.mm-mag-contents-classic .mm-mag-toc-imprint-the{display:block;font-size:15px;letter-spacing:.02em}
+.mm-mag-contents-classic .mm-mag-toc-imprint-name{display:block}
+.mm-mag-contents-classic .mm-mag-body h2.mm-mag-contents-title{font:400 12px/1.2 "Federo",Georgia,serif!important;letter-spacing:.075em;text-align:center;margin:0 0 4px!important;color:#161616}
+.mm-mag-contents-classic .mm-mag-toc-date{text-align:center;font:400 8px/1.3 "Libre Caslon Text",Georgia,serif;text-transform:uppercase;letter-spacing:.06em;margin:0 0 19px}
+.mm-mag-contents-classic .mm-mag-body .mm-mag-contents-image{margin:0 auto 12px!important;max-width:100%;display:block}
+.mm-mag-contents-classic .mm-mag-body .mm-mag-toc-group{display:block!important;min-height:0;border:0;padding:0;margin:0 0 10px}
+.mm-mag-contents-classic .mm-mag-body .mm-mag-toc-category{display:block!important;margin:0 0 3px;padding-left:calc(33% + 31px);font:400 12px/1.18 "Federo",Georgia,serif!important;letter-spacing:.015em;color:#9b3027;text-transform:uppercase}
+.mm-mag-contents-classic .mm-mag-body .mm-mag-toc-articles{display:block;min-width:0}
+.mm-mag-contents-classic .mm-mag-body .mm-mag-toc-group .mm-mag-toc-link,.mm-mag-contents-classic .mm-mag-body .mm-mag-toc-team-link{display:grid!important;grid-template-columns:33% 24px minmax(0,1fr)!important;gap:6px;align-items:baseline;width:100%;margin:0;padding:0 0 4px!important;min-height:0;border:0;background:transparent;color:#151515;cursor:pointer;text-align:left}
+.mm-mag-contents-classic .mm-mag-toc-author{font:700 7.8px/1.32 "Inter",Arial,sans-serif;text-align:right;text-transform:uppercase;overflow-wrap:anywhere}
+.mm-mag-contents-classic .mm-mag-body .mm-mag-toc-page{font:400 8.5px/1.4 "Libre Caslon Text",Georgia,serif!important;text-align:right;color:#161616}
+.mm-mag-contents-classic .mm-mag-body .mm-mag-toc-title{font:400 10px/1.28 "Libre Caslon Text",Georgia,serif!important;color:#161616;overflow-wrap:anywhere}
+.mm-mag-contents-classic .mm-mag-toc-empty{display:block;margin-left:calc(33% + 31px);font:400 9px/1.2 "Libre Caslon Text",Georgia,serif;color:#555}
+.mm-mag-contents-classic .mm-mag-toc-colophon{margin-top:10px}
+.mm-mag-contents-classic .mm-mag-toc-team-title{font:400 12px/1.18 "Federo",Georgia,serif;color:#9b3027;text-transform:uppercase}
+.mm-mag-contents-classic .mm-mag-toc-link:hover,.mm-mag-contents-classic .mm-mag-toc-team-link:hover{text-decoration:underline}

@@ -2,7 +2,7 @@
 (function () {
     'use strict';
     const defaults = {title:'The Margins Review',issue:'Living Edition',subtitle:'An interdisciplinary publication by Margins & Meaning',coverImage:'',contentsImage:'',volume:'',number:'',date:'',accent:'#8c9380',autoSync:true,includeVoices:true,order:[],exclude:[],overrides:{},editorial:'',coverInk:'auto',coverLeft:'',coverTop:8,coverMastScale:100,editorialTeam:[],teamTitle:'Editorial Team',teamNote:'',editorialDesign:{},closingDesign:{}};
-    const readerVersion='20261209-notes-v11';
+    const readerVersion='20261209-richnotes-v12';
     let paginationAudit=[];
     let config=defaults, pages=[], index=0, readMode=false, revision='', queued=false, settingsReady=false,settingsSource='github';
     const previewMode=new URLSearchParams(location.search).get('magazine-preview')==='1';
@@ -385,6 +385,34 @@
         }
         return blocks;
     }
+
+function sanitizeNoteHTML(value){
+ const doc=new DOMParser().parseFromString(typeof value==='string'?value:'','text/html'),root=document.createElement('div');
+ const allowed=new Set(['P','DIV','SPAN','STRONG','B','EM','I','U','BR','UL','OL','LI','BLOCKQUOTE','H1','H2','H3','H4','FONT']);
+ const fonts=['Libre Caslon Text','Gupter','Inter','Federo','Bodoni Moda'];
+ function clean(node){
+  if(node.nodeType===3)return document.createTextNode(node.nodeValue);
+  if(node.nodeType!==1||['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','SVG','MATH','IMG','VIDEO','AUDIO','FORM','INPUT','LINK','META','TEMPLATE'].includes(node.tagName))return null;
+  const tag=node.tagName,e=allowed.has(tag)?document.createElement(tag==='FONT'?'span':tag.toLowerCase()):document.createDocumentFragment();
+  if(e.nodeType===1){
+   const style=node.style,align=style.textAlign||node.getAttribute('align')||node.getAttribute('data-align');
+   if(['left','center','right','justify'].includes(align))e.style.textAlign=align;
+   const family=(style.fontFamily||node.getAttribute('face')||'').split(',')[0].trim().replace(/["']/g,'');
+   if(fonts.includes(family))e.style.fontFamily='"'+family+'"';
+   const legacySize=Number(node.getAttribute('size')),fontSize=style.fontSize;
+   const size=fontSize&&/^\d+(\.\d+)?px$/.test(fontSize)?parseFloat(fontSize):tag==='FONT'&&legacySize>=1&&legacySize<=7?[9,10,12,14,16,18,20][legacySize-1]:null;
+   if(size!==null&&size>=9&&size<=24)e.style.fontSize=size+'px';
+   if(['bold','700','600','normal','400'].includes(style.fontWeight))e.style.fontWeight=style.fontWeight;
+   if(['italic','normal'].includes(style.fontStyle))e.style.fontStyle=style.fontStyle;
+   if(['underline','none'].includes(style.textDecorationLine))e.style.textDecorationLine=style.textDecorationLine;
+  }
+  for(const child of node.childNodes){const safe=clean(child);if(safe)e.append(safe);}
+  return e;
+ }
+ for(const child of doc.body.childNodes){const safe=clean(child);if(safe)root.append(safe);}
+ return root;
+}
+
     function noteBlocks(kind){
         const isClosing=kind==='closing',d=(isClosing?config.closingDesign:config.editorialDesign)||{},source=isClosing?text(config.teamNote):loc(config.editorial);
         if(!source.trim())return [];
@@ -401,7 +429,9 @@
             return node;
         };
         const title=typeof d.title==='string'?d.title:(isClosing?'Closing Note':'From the Editor');
-        const blocks=markdown(source,true).map(n=>apply(n));
+        const rich=(isClosing?config.closingFormat:config.editorialFormat)==='rich';
+        const raw=rich?[...sanitizeNoteHTML(source).childNodes].filter(n=>n.nodeType===1||n.textContent.trim()).map(n=>{if(n.nodeType===1)return n;const p=el('p');p.append(n);return p;}):markdown(source,true);
+        const blocks=raw.map(n=>{const inline={fontFamily:n.style.fontFamily,fontSize:n.style.fontSize,fontWeight:n.style.fontWeight,fontStyle:n.style.fontStyle};apply(n);if(inline.fontFamily)n.style.setProperty('--mm-note-font',inline.fontFamily);if(inline.fontSize)n.style.setProperty('--mm-note-size',inline.fontSize);if(inline.fontWeight)n.style.setProperty('--mm-note-weight',inline.fontWeight);if(inline.fontStyle)n.style.setProperty('--mm-note-italic',inline.fontStyle);return n;});
         if(title.trim())blocks.unshift(apply(el('h2','',title),true));
         return blocks;
     }
@@ -574,6 +604,7 @@
         previewPages(){return pages.map((p,i)=>({number:i+1,title:pageLabel(p,i)+(Number(p.dataset.articlePart)>0?' · continued '+(Number(p.dataset.articlePart)+1):''),articleId:p.dataset.articleId||'',active:i===index||(!single()&&index>0&&i===index+1)}));},
         previewJump(i){jump(i);},
         previewInlineImage(id,imageIndex){const i=pages.findIndex(p=>p.dataset.articleId===id&&[...p.querySelectorAll('img[data-inline-image]')].some(n=>n.dataset.inlineImage===String(imageIndex)));if(i>=0)jump(i,false);return i>=0;},
+        noteEditorHTML(value,format){const root=el('div');if(format==='rich')return sanitizeNoteHTML(value).innerHTML;root.append(...markdown(value,true));return sanitizeNoteHTML(root.innerHTML).innerHTML;},
         previewNote(kind){const i=pages.findIndex(p=>p.dataset.note===kind);if(i>=0)jump(i,false);return i>=0;},
         previewTeam(){const i=pages.findIndex(p=>p.classList.contains('mm-mag-team-page'));if(i>=0)jump(i,false);return i>=0;},
         previewArticle(id){const i=pages.findIndex(p=>p.dataset.articleId===id);if(i>=0)jump(i,false);return i>=0;},

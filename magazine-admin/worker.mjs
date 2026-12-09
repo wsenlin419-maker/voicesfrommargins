@@ -157,7 +157,7 @@ async function handle(request,env,studio,fetcher=(input,init)=>globalThis.fetch(
   if(url.pathname==='/assets/magazine.js'&&bundle.reader)return new Response(bundle.reader,{headers:{'Content-Type':'application/javascript; charset=utf-8','Cache-Control':'no-store'}});
   if(url.pathname==='/assets/magazine.css'&&bundle.styles)return new Response(bundle.styles,{headers:{'Content-Type':'text/css; charset=utf-8','Cache-Control':'no-store'}});
   if(bundle.site&&(url.pathname==='/'||url.pathname==='/index.html')&&url.searchParams.get('magazine-preview')==='1'){
-   const html=bundle.site.replace(/assets\/magazine\.css(?:\?[^"']*)?/g,'assets/magazine.css?v=20261209-richnotes-v12').replace(/assets\/magazine\.js(?:\?[^"']*)?/g,'assets/magazine.js?v=20261209-richnotes-v12');
+   const html=bundle.site.replace(/assets\/magazine\.css(?:\?[^"']*)?/g,'assets/magazine.css?v=20261209-subheads-v13').replace(/assets\/magazine\.js(?:\?[^"']*)?/g,'assets/magazine.js?v=20261209-subheads-v13');
    return new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'SAMEORIGIN'}});
   }
   // The actual live reader runs in the same-origin iframe. Only known site

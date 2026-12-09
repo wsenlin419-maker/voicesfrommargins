@@ -67,7 +67,7 @@ try{
  currentLang='zh';window.mmMagazine.sync();await pause(250);
  assert($('mm-mag-reading').textContent.includes('Edited field article')&&!$('mm-mag-reading').textContent.includes('田野文章'),'Magazine stays English on site language change');
  const service=window.mmMagazine;
- assert(service.version==='20261209-leftflow-v8','Correct reader version');
+ assert(service.version==='20261209-headlines-v9','Correct reader version');
  assert(service.previewAudit().every(a=>a.complete),'Current article text audit');
  for(const [layout,columns] of [['text','1'],['banner','2'],['split','3']]){
    articlesDB.a.coverUrl='https://example.com/fixture.jpg';
@@ -149,6 +149,19 @@ try{
   for(let k=0;k<cols.length-1;k++){if(cols.slice(k+1).some(c=>c.textContent.trim())){const c=cols[k],child=c.lastElementChild;assert(child&&c.getBoundingClientRect().bottom-child.getBoundingClientRect().bottom<=38*(c.getBoundingClientRect().height/c.offsetHeight)+2,'Fill preceding text column before moving right '+columns);}}
   assert(service.previewAudit().every(x=>x.complete),'No lost text in sequential flow');
  }
+ // Regression for a real title previously split at the last name.
+ articlesDB.priya={category:'Blog',title:{en:'Meet our new core member —— Priya Jangra'},body:{en:'A short member introduction.'}};
+ service.previewSettings({title:'Headline regression',autoSync:false,order:['priya'],includeVoices:false});await pause(200);service.previewArticle('priya');
+ let heading=sp.querySelector('[data-article-id="priya"] .mm-mag-feature-heading');
+ assert(heading.querySelector('.mm-mag-feature-kicker').textContent==='Blog','Category heading defaults to section');
+ assert(heading.querySelector('.mm-mag-feature-title').textContent==='Meet our new core member —— Priya Jangra','Whole title including surname; no forced split');
+ service.previewSettings({title:'Headline regression',autoSync:false,order:['priya'],includeVoices:false,overrides:{priya:{section:'Writing',headlinePrefix:'Meet our new core member',headlineDisplay:'Priya Jangra',title:'Introducing Priya Jangra'}}});await pause(200);service.previewArticle('priya');
+ heading=sp.querySelector('[data-article-id="priya"] .mm-mag-feature-heading');
+ assert(heading.querySelector('.mm-mag-feature-kicker').textContent==='Meet our new core member','Custom upper category heading');
+ assert(heading.querySelector('.mm-mag-feature-title').textContent==='Priya Jangra','Independent main article title');
+ service.previewJump(1);const priyaLink=sp.querySelector('[data-target-article="priya"]');assert(priyaLink?.querySelector('.mm-mag-toc-title').textContent==='Introducing Priya Jangra','Independent contents title');
+ assert(priyaLink.closest('.mm-mag-toc-group').querySelector('.mm-mag-toc-category').textContent==='Writing','Independent grouping section');
+ assert(service.previewAudit().every(x=>x.complete),'Headline changes preserve body text');
  $('test-result').textContent='PASS: magazine smoke test ('+(mobile?'mobile':'desktop')+')';
  document.body.dataset.test='pass';
 }catch(e){$('test-result').textContent='FAIL: '+e.message;document.body.dataset.test='fail';}

@@ -459,3 +459,6 @@ body.mm-mag-studio-preview>.mm-mag-measure,.mm-mag-measure{display:block!importa
 .mm-mag-contents-classic .mm-mag-toc-colophon{margin-top:10px}
 .mm-mag-contents-classic .mm-mag-toc-team-title{font:400 12px/1.18 "Federo",Georgia,serif;color:#9b3027;text-transform:uppercase}
 .mm-mag-contents-classic .mm-mag-toc-link:hover,.mm-mag-contents-classic .mm-mag-toc-team-link:hover{text-decoration:underline}
+
+/* Editorial headings retain the complete title and wrap it as a single heading. */
+.mm-mag-feature-page .mm-mag-feature-heading h2.mm-mag-feature-title{white-space:normal;word-break:normal;overflow-wrap:anywhere;text-wrap:balance}

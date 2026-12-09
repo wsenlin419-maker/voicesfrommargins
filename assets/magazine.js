@@ -2,7 +2,7 @@
 (function () {
     'use strict';
     const defaults = {title:'The Margins Review',issue:'Living Edition',subtitle:'An interdisciplinary publication by Margins & Meaning',coverImage:'',contentsImage:'',volume:'',number:'',date:'',accent:'#8c9380',autoSync:true,includeVoices:true,order:[],exclude:[],overrides:{},editorial:'',coverInk:'auto',coverLeft:'',editorialTeam:[],teamTitle:'Editorial Team',teamNote:''};
-    const readerVersion='20261209-editorial-v4';
+    const readerVersion='20261209-colophon-v5';
     let paginationAudit=[];
     let config=defaults, pages=[], index=0, readMode=false, revision='', queued=false, settingsReady=false,settingsSource='github';
     const previewMode=new URLSearchParams(location.search).get('magazine-preview')==='1';
@@ -364,7 +364,7 @@
     }
     function teamBlocks(){
         const title=text(config.teamTitle)||'Editorial Team';
-        const blocks=[el('h2','mm-mag-team-title',title)];
+        const imprint=el('div','mm-mag-team-imprint',config.title);const blocks=[imprint,el('h2','mm-mag-team-title',title)];
         for(const member of Array.isArray(config.editorialTeam)?config.editorialTeam:[]){
             if(!text(member?.name).trim())continue;
             const item=el('div','mm-mag-team-member');

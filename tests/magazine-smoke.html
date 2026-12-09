@@ -67,7 +67,7 @@ try{
  currentLang='zh';window.mmMagazine.sync();await pause(250);
  assert($('mm-mag-reading').textContent.includes('Edited field article')&&!$('mm-mag-reading').textContent.includes('田野文章'),'Magazine stays English on site language change');
  const service=window.mmMagazine;
- assert(service.version==='20261209-editorial-v4','Correct reader version');
+ assert(service.version==='20261209-colophon-v5','Correct reader version');
  assert(service.previewAudit().every(a=>a.complete),'Current article text audit');
  for(const [layout,columns] of [['text','1'],['banner','2'],['split','3']]){
    articlesDB.a.coverUrl='https://example.com/fixture.jpg';
@@ -113,6 +113,13 @@ try{
  assert(service.previewTeam(),'Editorial team preview navigation');
  assert(sp.textContent.includes('Test Editor')&&sp.textContent.includes('Second Editor'),'Editable credits appear in final pages');
  assert(service.previewPages().at(-1).title==='Editorial Team','Editorial team at end');
+ const credit=sp.querySelector('.mm-mag-team-page');assert(credit,'Colophon visible');
+ const font=selector=>getComputedStyle(credit.querySelector(selector)).fontFamily;
+ assert(font('.mm-mag-team-title').includes('Bodoni Moda'),'Colophon display font');
+ assert(font('.mm-mag-team-role').includes('Inter'),'Colophon role font');
+ assert(font('.mm-mag-team-name').includes('Gupter'),'Colophon member font');
+ assert(getComputedStyle(credit.querySelector('.mm-mag-team-member')).textAlign==='center','Centered colophon');
+ assert(getComputedStyle(credit.querySelector('.mm-mag-team-member')).borderBottomWidth==='0px','No card separator');
  $('test-result').textContent='PASS: magazine smoke test ('+(mobile?'mobile':'desktop')+')';
  document.body.dataset.test='pass';
 }catch(e){$('test-result').textContent='FAIL: '+e.message;document.body.dataset.test='fail';}

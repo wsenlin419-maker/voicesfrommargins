@@ -412,3 +412,14 @@ body.mm-mag-studio-preview>.mm-mag-measure,.mm-mag-measure{display:block!importa
 .mm-mag-team-name{font:700 18px/1.2 "Gupter",Georgia,serif}
 .mm-mag-team-affiliation,.mm-mag-team-note{font:400 11px/1.45 "Gupter",Georgia,serif;color:#555}
 .mm-mag-team-note{margin-top:20px!important}
+
+/* Colophon: restrained, centered typographic credits rather than profile cards.
+   Inspired by the publication's editorial typography, not a reproduction of a masthead. */
+.mm-mag-team-page .mm-mag-body,.mm-mag-reading-article.mm-mag-team-page{text-align:center;color:#202020}
+.mm-mag-team-imprint{font:600 16px/1.15 "Bodoni Moda",Georgia,serif;text-transform:uppercase;letter-spacing:.075em;margin:24px 0 8px;color:#202020;text-align:center}
+.mm-mag-team-page .mm-mag-team-title{font:600 26px/1.12 "Bodoni Moda",Georgia,serif!important;text-transform:uppercase;letter-spacing:.035em;text-align:center;color:#202020;border:0!important;margin:0 0 24px!important;padding:0!important}
+.mm-mag-team-page .mm-mag-team-member{padding:0 8px 13px;border:0;text-align:center}
+.mm-mag-team-page .mm-mag-team-role{font:700 9px/1.35 "Inter",Arial,sans-serif;text-transform:uppercase;letter-spacing:.095em;color:#292929;margin:0 0 3px}
+.mm-mag-team-page .mm-mag-team-name{font:400 17px/1.18 "Gupter",Georgia,serif;color:#161616}
+.mm-mag-team-page .mm-mag-team-affiliation{font:400 italic 11px/1.4 "Gupter",Georgia,serif;color:#4a4a4a;margin-top:2px}
+.mm-mag-team-page .mm-mag-team-note{font:400 12px/1.5 "Gupter",Georgia,serif;max-width:280px;margin:20px auto 0!important;text-align:center;border-top:1px solid #555;padding-top:10px;color:#333}

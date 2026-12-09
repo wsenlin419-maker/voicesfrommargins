@@ -30,3 +30,6 @@ jobs:
             grep -o '<pre id="test-result">[^<]*' "/tmp/mm-studio-${viewport}.html" || true
             grep -q 'data-test="pass"' "/tmp/mm-studio-${viewport}.html"
           done
+          google-chrome --headless --no-sandbox --disable-dev-shm-usage --disable-gpu --no-first-run --window-size=1280,900 --virtual-time-budget=30000 --run-all-compositor-stages-before-draw --dump-dom 'http://127.0.0.1:8765/tests/magazine-note-editor.html' > /tmp/mm-note-editor.html
+          grep -o '<pre id="test-result">[^<]*' /tmp/mm-note-editor.html || true
+          grep -q 'data-test="pass"' /tmp/mm-note-editor.html

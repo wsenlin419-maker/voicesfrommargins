@@ -139,7 +139,7 @@ function saveNote(field){
 }
 function renderNoteControls(){
 for(const [kind,field,key] of [['editor','editor-en','editorialDesign'],['closing','team-note','closingDesign']]){
- const area=$(field),bar=$(kind+'-toolbar'),root=$(kind+'-design');bar.replaceChildren();root.replaceChildren();
+ const area=$(field),bar=$(kind+'-toolbar'),root=$(kind+'-design');if(!area||!bar||!root)throw Error('Missing note editor elements: '+kind+' / '+field);bar.replaceChildren();root.replaceChildren();
  const change=()=>{edited=true;readForm();previewTarget=kind==='editor'?'editor-note':'closing-note';updateJSON();schedulePreview();};
  // Preserve the selection when toolbar controls receive focus.
  let savedRange=null;
@@ -155,10 +155,10 @@ for(const [kind,field,key] of [['editor','editor-en','editorialDesign'],['closin
  const d=draft[key]&&typeof draft[key]==='object'?draft[key]:{};
  function styleEditor(){const current=draft[key]||{},names={caslon:'Libre Caslon Text',gupter:'Gupter',inter:'Inter',federo:'Federo',bodoni:'Bodoni Moda'};area.style.fontFamily=(names[current.font]||'Libre Caslon Text')+', Georgia, serif';area.style.fontSize=(Number(current.size)||13)+'px';area.style.lineHeight=String(current.leading||1.55);area.style.textAlign=current.align||'left';area.style.fontWeight=current.bold?'700':'400';area.style.fontStyle=current.italic?'italic':'normal';}
  function set(k,v){draft[key]={...(draft[key]||{}),[k]:v};styleEditor();change();}styleEditor();
- function field(label,k,type,def,opts){const l=make('label',label),n=make(type==='select'?'select':'input');if(type==='select'){for(const [v,t] of opts){const o=make('option',t);o.value=v;n.append(o);}}else{n.type=type;if(type==='number'){n.min=opts[0];n.max=opts[1];n.step=opts[2];}}if(type==='checkbox')n.checked=d[k]??def;else n.value=d[k]??def;n.oninput=()=>{if(!n.validity.valid)return;set(k,type==='checkbox'?n.checked:type==='number'?Number(n.value):n.value);};l.append(n);root.append(l);}
+ function designField(label,k,type,def,opts){const l=make('label',label),n=make(type==='select'?'select':'input');if(type==='select'){for(const [v,t] of opts){const o=make('option',t);o.value=v;n.append(o);}}else{n.type=type;if(type==='number'){n.min=opts[0];n.max=opts[1];n.step=opts[2];}}if(type==='checkbox')n.checked=d[k]??def;else n.value=d[k]??def;n.oninput=()=>{if(!n.validity.valid)return;set(k,type==='checkbox'?n.checked:type==='number'?Number(n.value):n.value);};l.append(n);root.append(l);}
  const fonts=[['caslon','Libre Caslon Text'],['gupter','Gupter'],['inter','Inter'],['federo','Federo'],['bodoni','Bodoni Moda']],aligns=['left','center','right','justify'].map(v=>[v,v[0].toUpperCase()+v.slice(1)]);
- field('Page heading','title','text',kind==='editor'?'From the Editor':'Closing Note');field('Heading font','headingFont','select','federo',fonts);field('Heading size (px)','headingSize','number',25,[15,42,1]);field('Heading alignment','headingAlign','select','center',aligns);field('Bold heading','headingBold','checkbox',false);field('Italic heading','headingItalic','checkbox',false);
- field('Body font','font','select','caslon',fonts);field('Body size (px)','size','number',13,[9,20,.5]);field('Body alignment','align','select','left',aligns);field('Bold body','bold','checkbox',false);field('Italic body','italic','checkbox',false);field('Line spacing','leading','number',1.55,[1.2,2,.05]);field('Text width (%)','width','number',88,[60,100,1]);
+ designField('Page heading','title','text',kind==='editor'?'From the Editor':'Closing Note');designField('Heading font','headingFont','select','federo',fonts);designField('Heading size (px)','headingSize','number',25,[15,42,1]);designField('Heading alignment','headingAlign','select','center',aligns);designField('Bold heading','headingBold','checkbox',false);designField('Italic heading','headingItalic','checkbox',false);
+ designField('Body font','font','select','caslon',fonts);designField('Body size (px)','size','number',13,[9,20,.5]);designField('Body alignment','align','select','left',aligns);designField('Bold body','bold','checkbox',false);designField('Italic body','italic','checkbox',false);designField('Line spacing','leading','number',1.55,[1.2,2,.05]);designField('Text width (%)','width','number',88,[60,100,1]);
  }
 }
 function writeForm(){

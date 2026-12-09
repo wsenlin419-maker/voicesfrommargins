@@ -2,7 +2,7 @@
 (function () {
     'use strict';
     const defaults = {title:'The Margins Review',issue:'Living Edition',subtitle:'An interdisciplinary publication by Margins & Meaning',coverImage:'',contentsImage:'',volume:'',number:'',date:'',accent:'#8c9380',autoSync:true,includeVoices:true,order:[],exclude:[],overrides:{},editorial:'',coverInk:'auto',coverLeft:'',coverTop:8,coverMastScale:100,editorialTeam:[],teamTitle:'Editorial Team',teamNote:''};
-    const readerVersion='20261209-contents-v7';
+    const readerVersion='20261209-leftflow-v8';
     let paginationAudit=[];
     let config=defaults, pages=[], index=0, readMode=false, revision='', queued=false, settingsReady=false,settingsSource='github';
     const previewMode=new URLSearchParams(location.search).get('magazine-preview')==='1';
@@ -336,11 +336,10 @@
             const art=grid.querySelector('.mm-mag-feature-image');
             if(art){art.style.height=(side?Math.min(height,imageHeight):picHeight)+'px';art.style.maxHeight='none';}
             for(const slot of slots){slot.style.height=colHeight+'px';slot.style.maxHeight=colHeight+'px';slot.style.width=textWidth+'px';}
-            // Fill left to right at full capacity first. Only if all remaining
-            // content fits on this page, search for a genuinely balanced height.
-            // Every trial uses clones; the real content is moved only once.
+            // Strict column-major reading order, including the last page.
+            // Never balance or shorten a column just to occupy another one.
             const remaining=[block,...blocks].filter(Boolean);
-            function pack(queue,capacity,trial=false){
+            function pack(queue,capacity){
                 for(const slot of slots){slot.replaceChildren();slot.classList.remove('mm-mag-overflow');slot.style.height=capacity+'px';slot.style.maxHeight=capacity+'px';}
                 let next=queue.shift(),moved=false;
                 for(const slot of slots){
@@ -352,24 +351,15 @@
                         next.remove();
                         const split=splitBlock(next,slot);
                         if(split){slot.append(split[0]);moved=true;next=split[1];break;}
-                        if(!trial&&wide&&!slot.childNodes.length){slot.append(next);slot.classList.add('mm-mag-overflow');moved=true;next=queue.shift();}
+                        if(wide&&!slot.childNodes.length){slot.append(next);slot.classList.add('mm-mag-overflow');moved=true;next=queue.shift();}
                         break;
                     }
                     if(!next||figurePage)break;
                 }
                 return {next,queue,moved};
             }
-            let capacity=colHeight;
-            if(count>1&&!figurePage&&remaining.length&&!remaining.some(n=>n.dataset.wideFigure)){
-                const trial=h=>!pack(remaining.map(n=>n.cloneNode(true)),h,true).next;
-                if(trial(colHeight)){
-                    let low=Math.min(colHeight,55),high=colHeight;
-                    while(low<high){const mid=Math.floor((low+high)/2);if(trial(mid))high=mid;else low=mid+1;}
-                    capacity=Math.min(colHeight,high+5);
-                }
-            }
             if(figurePage){grid.classList.add('mm-mag-wide-figure-grid');const image=block.tagName==='IMG'?block:block.querySelector('img');if(image){image.style.maxHeight=Math.max(60,colHeight-45)+'px';image.style.setProperty('--mm-inline-width','100%');}}
-            const result=pack(remaining,capacity);
+            const result=pack(remaining,colHeight);
             block=result.next;blocks.splice(0,blocks.length,...result.queue);const advanced=result.moved;
             if(advanced||first||!block){out.push(p.page);part++;}
             if(block&&!advanced)wideNext=true;

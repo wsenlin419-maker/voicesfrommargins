@@ -67,7 +67,7 @@ try{
  currentLang='zh';window.mmMagazine.sync();await pause(250);
  assert($('mm-mag-reading').textContent.includes('Edited field article')&&!$('mm-mag-reading').textContent.includes('田野文章'),'Magazine stays English on site language change');
  const service=window.mmMagazine;
- assert(service.version==='20261209-subheads-v13','Correct reader version');
+ assert(service.version==='20261209-gupter-v14','Correct reader version');
  assert(service.previewAudit().every(a=>a.complete),'Current article text audit');
  for(const [layout,columns] of [['text','1'],['banner','2'],['split','3']]){
    articlesDB.a.coverUrl='https://example.com/fixture.jpg';
@@ -186,7 +186,7 @@ try{
  assert(!service.noteEditorHTML('<img src=x onerror=alert(1)><b>Safe</b>','rich').includes('img'),'Safe re-open');
  articlesDB.subheads={category:'Blog',title:{en:'Welcome APA Campus Ambassadors & Members: Join Our Global Research Network!'},body:{en:'SUBHEAD_FIXTURE'}};
  service.previewSettings({title:'Subheading typography regression',autoSync:false,order:['subheads'],includeVoices:false,overrides:{subheads:{layout:'text',columns:'3',bodyPx:9}}});await pause(250);
- const signatures=new Set(),found=new Set();for(const page of service.previewPages().filter(p=>p.articleId==='subheads')){service.previewJump(page.number-1);for(const node of sp.querySelectorAll('[data-article-id="subheads"] .mm-mag-article-subheading')){const style=getComputedStyle(node);assert(style.fontFamily.includes('Inter'),'Consistent subheading font');assert(style.fontWeight==='700','Consistent subheading weight');signatures.add([style.fontFamily,style.fontSize,style.fontWeight,style.lineHeight].join('|'));found.add(node.textContent);}}
+ const signatures=new Set(),found=new Set();for(const page of service.previewPages().filter(p=>p.articleId==='subheads')){service.previewJump(page.number-1);for(const node of sp.querySelectorAll('[data-article-id="subheads"] .mm-mag-article-subheading')){const style=getComputedStyle(node);assert(style.fontFamily.includes('Gupter'),'Consistent Gupter subheading font');assert(style.fontWeight==='700','Consistent subheading weight');signatures.add([style.fontFamily,style.fontSize,style.fontWeight,style.lineHeight].join('|'));found.add(node.textContent);}}
  assert(found.size===4,'Four subheadings found: '+found.size);assert(signatures.size===1,'All heading levels and standalone bold use identical typography');
  const article=[...$('mm-mag-reading').querySelectorAll('.mm-mag-reading-article')].find(n=>n.querySelector('.mm-mag-article-subheading'));assert(article.querySelectorAll('.mm-mag-article-subheading').length===4,'Reading mode subheadings');assert(![...article.querySelectorAll('.mm-mag-article-subheading')].some(n=>n.textContent.includes('inline emphasis')||n.textContent.includes('China:')),'Inline emphasis and list labels remain ordinary body text');
  assert(service.previewAudit().every(x=>x.complete),'Subheading normalization preserves article text');

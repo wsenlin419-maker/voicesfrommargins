@@ -2,9 +2,14 @@
 (async()=>{const $=id=>document.getElementById(id),pause=ms=>new Promise(r=>setTimeout(r,ms)),assert=(v,m)=>{if(!v)throw Error(m);};
 try{
  const html=await (await fetch('../magazine-studio.html')).text();
- $('studio').srcdoc=html.replace(/src="\.\/\?magazine-preview[^"]*"/,'src="magazine-smoke.html?magazine-preview=1&amp;magazine-studio=1"');
- let doc;for(let i=0;i<100;i++){doc=$('studio').contentDocument;if(doc?.querySelector('#editor-toolbar [data-note-command="bold"]'))break;await pause(50);}
+ // The toolbar test does not depend on remote fonts or the reader iframe.
+ // The separate smoke tests exercise real reader pagination and rendering.
+ const isolated=html.replace(/<link\b[^>]*>/gi,'').replace(/src="\.\/\?magazine-preview[^"]*"/,'src="about:blank"').replace('<head>','<head><script>window.addEventListener("error",function(e){document.documentElement.dataset.studioError=e.message;});<\/script>');
+ $('studio').srcdoc=isolated;
+ let doc;for(let i=0;i<200;i++){doc=$('studio').contentDocument;if(doc?.documentElement?.dataset.studioError)throw Error('Studio initialization: '+doc.documentElement.dataset.studioError);if(doc?.querySelector('#editor-toolbar [data-note-command="bold"]')&&doc.querySelector('#closing-toolbar [data-note-command="italic"]'))break;await pause(50);}
  assert(doc?.querySelector('#editor-en')?.isContentEditable,'Actual Studio visual editor');
+ assert(doc.querySelector('#editor-toolbar [data-note-command="bold"]'),'Studio editor toolbar initialized: '+(doc.documentElement.dataset.studioError||doc.readyState));
+ assert(doc.querySelector('#closing-toolbar [data-note-command="italic"]'),'Studio closing toolbar initialized');
  const view=$('studio').contentWindow,area=doc.querySelector('#editor-en');
  function select(el){el.focus();const r=doc.createRange();r.selectNodeContents(el);view.getSelection().removeAllRanges();view.getSelection().addRange(r);el.dispatchEvent(new view.Event('mouseup'));}
  area.focus();area.textContent='Selected words';area.dispatchEvent(new view.Event('input',{bubbles:true}));select(area);

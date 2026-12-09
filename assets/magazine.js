@@ -2,7 +2,7 @@
 (function () {
     'use strict';
     const defaults = {title:'The Margins Review',issue:'Living Edition',subtitle:'An interdisciplinary publication by Margins & Meaning',coverImage:'',contentsImage:'',volume:'',number:'',date:'',accent:'#8c9380',autoSync:true,includeVoices:true,order:[],exclude:[],overrides:{},editorial:'',coverInk:'auto',coverLeft:'',coverTop:8,coverMastScale:100,editorialTeam:[],teamTitle:'Editorial Team',teamNote:''};
-    const readerVersion='20261209-headlines-v9';
+    const readerVersion='20261209-headings-v10';
     let paginationAudit=[];
     let config=defaults, pages=[], index=0, readMode=false, revision='', queued=false, settingsReady=false,settingsSource='github';
     const previewMode=new URLSearchParams(location.search).get('magazine-preview')==='1';
@@ -88,7 +88,7 @@
     }
     // The kicker and main title are independent editorial fields. Never infer
     // a title split from the last word (which may be a person's surname).
-    function articleHeading(a){return {prefix:a.headlinePrefix.trim()||category(a),display:a.headlineDisplay.trim()||a.title};}
+    function articleHeading(a){return {prefix:category(a),display:a.headlineDisplay.trim()||a.title};}
     function original(a) {
         const link=el('a','mm-mag-original','Read original ↗');
         link.href=(a.voice?'#voice/':'#article/')+encodeURIComponent(a.voice?a.id.slice(6):a.id);

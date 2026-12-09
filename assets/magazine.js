@@ -442,7 +442,7 @@ function sanitizeNoteHTML(value){
         const title=typeof d.title==='string'?d.title:(isClosing?'Closing Note':'From the Editor');
         const rich=(isClosing?config.closingFormat:config.editorialFormat)==='rich';
         const raw=rich?[...sanitizeNoteHTML(source).childNodes].filter(n=>n.nodeType===1||n.textContent.trim()).map(n=>{if(n.nodeType===1)return n;const p=el('p');p.append(n);return p;}):markdown(source,true);
-        const blocks=raw.map(n=>{const inline={fontFamily:n.style.fontFamily,fontSize:n.style.fontSize,fontWeight:n.style.fontWeight,fontStyle:n.style.fontStyle};apply(n);if(inline.fontFamily)n.style.setProperty('--mm-note-font',inline.fontFamily);if(inline.fontSize)n.style.setProperty('--mm-note-size',inline.fontSize);if(inline.fontWeight)n.style.setProperty('--mm-note-weight',inline.fontWeight);if(inline.fontStyle)n.style.setProperty('--mm-note-italic',inline.fontStyle);return n;});
+        const blocks=raw.map(n=>{const inline={fontFamily:n.style.fontFamily,fontSize:n.style.fontSize,fontWeight:n.style.fontWeight,fontStyle:n.style.fontStyle};apply(n);if(inline.fontFamily)n.style.setProperty('--mm-note-font',inline.fontFamily);n.style.removeProperty('font-size');n.querySelectorAll('[style]').forEach(child=>child.style.removeProperty('font-size'));if(inline.fontWeight)n.style.setProperty('--mm-note-weight',inline.fontWeight);if(inline.fontStyle)n.style.setProperty('--mm-note-italic',inline.fontStyle);return n;});
         if(title.trim())blocks.unshift(apply(el('h2','',title),true));
         return blocks;
     }

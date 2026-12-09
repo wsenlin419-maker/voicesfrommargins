@@ -7,10 +7,11 @@ const keys=(v,allowed)=>Object.keys(v).every(k=>allowed.includes(k));
 const id=v=>text(v,256)&&v.length>0&&!['__proto__','prototype','constructor'].includes(v);
 const https=v=>v===''||(text(v,4096)&&(()=>{try{return new URL(v).protocol==='https:';}catch{return false;}})());
 function validConfig(c){
- if(!object(c)||!keys(c,['title','issue','subtitle','coverImage','contentsImage','volume','number','date','accent','autoSync','includeVoices','order','exclude','overrides','editorial','coverFit','coverPosition','contentsFit','contentsPosition','contentsHeight','coverInk','coverLeft','coverTop','coverMastScale','editorialTeam','teamTitle','teamNote','editorialDesign','closingDesign']))return false;
+ if(!object(c)||!keys(c,['title','issue','subtitle','coverImage','contentsImage','volume','number','date','accent','autoSync','includeVoices','order','exclude','overrides','editorial','coverFit','coverPosition','contentsFit','contentsPosition','contentsHeight','coverInk','coverLeft','coverTop','coverMastScale','editorialTeam','teamTitle','teamNote','editorialDesign','closingDesign','editorialFormat','closingFormat']))return false;
  if(!text(c.title,200)||!c.title.trim()||!text(c.issue,200)||!c.issue.trim())return false;
- for(const k of ['subtitle','volume','number','date','coverLeft','teamTitle','teamNote'])if(c[k]!==undefined&&!text(c[k]))return false;
- if(c.editorial!==undefined&&!text(c.editorial,65536))return false;
+ for(const k of ['subtitle','volume','number','date','coverLeft','teamTitle'])if(c[k]!==undefined&&!text(c[k]))return false;
+ for(const k of ['editorial','teamNote'])if(c[k]!==undefined&&!text(c[k],65536))return false;
+ for(const k of ['editorialFormat','closingFormat'])if(c[k]!==undefined&&!['rich','legacy'].includes(c[k]))return false;
  const noteFonts=['caslon','gupter','inter','federo','bodoni'],alignments=['left','center','right','justify'];
  for(const k of ['editorialDesign','closingDesign'])if(c[k]!==undefined){const d=c[k];if(!object(d)||!keys(d,['title','headingFont','headingSize','headingAlign','headingBold','headingItalic','font','size','align','bold','italic','leading','width']))return false;for(const [a,v] of Object.entries(d)){if(a==='title'){if(!text(v,200))return false;}else if(['font','headingFont'].includes(a)){if(!noteFonts.includes(v))return false;}else if(['align','headingAlign'].includes(a)){if(!alignments.includes(v))return false;}else if(['bold','italic','headingBold','headingItalic'].includes(a)){if(typeof v!=='boolean')return false;}else{const [min,max]={headingSize:[15,42],size:[9,20],leading:[1.2,2],width:[60,100]}[a];if(typeof v!=='number'||!Number.isFinite(v)||v<min||v>max)return false;}}}
  for(const k of ['coverImage','contentsImage'])if(c[k]!==undefined&&!https(c[k]))return false;
@@ -156,7 +157,7 @@ async function handle(request,env,studio,fetcher=(input,init)=>globalThis.fetch(
   if(url.pathname==='/assets/magazine.js'&&bundle.reader)return new Response(bundle.reader,{headers:{'Content-Type':'application/javascript; charset=utf-8','Cache-Control':'no-store'}});
   if(url.pathname==='/assets/magazine.css'&&bundle.styles)return new Response(bundle.styles,{headers:{'Content-Type':'text/css; charset=utf-8','Cache-Control':'no-store'}});
   if(bundle.site&&(url.pathname==='/'||url.pathname==='/index.html')&&url.searchParams.get('magazine-preview')==='1'){
-   const html=bundle.site.replace(/assets\/magazine\.css(?:\?[^"']*)?/g,'assets/magazine.css?v=20261209-notes-v11').replace(/assets\/magazine\.js(?:\?[^"']*)?/g,'assets/magazine.js?v=20261209-notes-v11');
+   const html=bundle.site.replace(/assets\/magazine\.css(?:\?[^"']*)?/g,'assets/magazine.css?v=20261209-richnotes-v12').replace(/assets\/magazine\.js(?:\?[^"']*)?/g,'assets/magazine.js?v=20261209-richnotes-v12');
    return new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'SAMEORIGIN'}});
   }
   // The actual live reader runs in the same-origin iframe. Only known site

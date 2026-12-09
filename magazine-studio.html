@@ -34,6 +34,7 @@ button.primary{background:#373b32;border-color:#373b32}
 @media(max-width:900px){.preview iframe{height:600px;min-height:0}.page-card{flex-basis:90px}}
  .article-heading-controls{padding:12px;border:1px solid #c5cbd0;background:#f8f8f6;margin:8px 0 14px}.article-heading-controls h3{font-size:18px}.article-heading-controls .hint{font-size:12px;margin:6px 0}.article-heading-controls label{margin-top:14px}.article-heading-controls input{background:#fff}.article-heading-controls input[data-article-field="headlineDisplay"]{font-size:16px;font-weight:600}
  .note-toolbar{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.note-toolbar button{padding:6px 9px}.note-toolbar button:first-child{font-weight:800}.note-toolbar button:nth-child(2){font-style:italic}#editor-design,#closing-design{border:1px solid #ddd;padding:10px;margin:10px 0}
+ .rich-note{min-height:225px;max-height:620px;overflow:auto;border:1px solid #c5cbd0;background:white;padding:14px;margin:6px 0 12px;white-space:normal;overflow-wrap:anywhere;outline:none}.rich-note:focus{border-color:#003d5c;box-shadow:0 0 0 1px #003d5c}.rich-note:empty::before{content:attr(data-placeholder);color:#888;pointer-events:none}.rich-note :is(p,div){margin:0 0 .6em}.rich-note :is(ul,ol){padding-left:1.5em}.note-toolbar select{width:auto!important;flex:1 1 120px;min-width:100px;padding:4px!important;margin:3px 0!important}
 </style>
 </head>
 <body>
@@ -59,7 +60,7 @@ button.primary{background:#373b32;border-color:#373b32}
 </section>
 <section>
 <div class="kicker">02 / Editorial</div><h2>Editor's note</h2>
-<label for="editor-en">Editor’s note</label><div id="editor-toolbar" class="note-toolbar"></div><textarea id="editor-en" rows="9"></textarea><div id="editor-design"></div><button type="button" id="view-editor-note">Preview Editor’s Note</button>
+<label for="editor-en">Editor’s note</label><div id="editor-toolbar" class="note-toolbar"></div><div id="editor-en" class="rich-note" contenteditable="true" role="textbox" aria-label="Editor’s note" aria-multiline="true" spellcheck="true" data-placeholder="Write your editor’s note here…"></div><div id="editor-design"></div><button type="button" id="view-editor-note">Preview Editor’s Note</button>
 <div class="checks"><label><input id="auto" type="checkbox"> Automatically include new articles</label><label><input id="voices" type="checkbox"> Include voice archive entries</label></div>
 </section>
 <section>
@@ -69,13 +70,13 @@ button.primary{background:#373b32;border-color:#373b32}
 <p id="entry-count" class="hint count"></p><div id="entries"></div>
 </section>
 <section>
-<div class="kicker">04 / Colophon</div><h2>Editorial Team</h2><p class="hint">These credits appear at the end of the magazine. Add only confirmed editorial staff; names are not taken from the website automatically.</p><label for="team-title">Heading</label><input id="team-title"><label for="team-note">Closing note (optional; separate final page)</label><div id="closing-toolbar" class="note-toolbar"></div><textarea id="team-note" rows="9"></textarea><div id="closing-design"></div><button type="button" id="view-closing-note">Preview Closing Note</button><div id="team-members"></div><div class="actions"><button type="button" id="add-team-member">+ Add member</button><button type="button" id="view-team">Preview editorial team</button></div></section><section><div class="kicker">05 / Advanced</div><h2>Configuration JSON</h2>
+<div class="kicker">04 / Colophon</div><h2>Editorial Team</h2><p class="hint">These credits appear at the end of the magazine. Add only confirmed editorial staff; names are not taken from the website automatically.</p><label for="team-title">Heading</label><input id="team-title"><label for="team-note">Closing note (optional; separate final page)</label><div id="closing-toolbar" class="note-toolbar"></div><div id="team-note" class="rich-note" contenteditable="true" role="textbox" aria-label="Closing note" aria-multiline="true" spellcheck="true" data-placeholder="Write your closing note here…"></div><div id="closing-design"></div><button type="button" id="view-closing-note">Preview Closing Note</button><div id="team-members"></div><div class="actions"><button type="button" id="add-team-member">+ Add member</button><button type="button" id="view-team">Preview editorial team</button></div></section><section><div class="kicker">05 / Advanced</div><h2>Configuration JSON</h2>
 <p class="hint">For additional settings, edit JSON directly and use Load JSON draft.</p>
 <textarea id="advanced" spellcheck="false" aria-label="Configuration JSON"></textarea>
 <button id="load-json">Load JSON draft</button>
 </section>
 </div>
-<div class="preview"><section><div class="kicker">Live draft preview</div><h2>Magazine reader</h2><p class="hint">Text flows down the full left column before continuing into the next column. Final pages are not artificially balanced.</p><p id="pagination-audit" role="status" class="hint">Checking pagination…</p><p id="contents-audit" role="status" class="hint">Checking contents…</p><p class="hint">Uses the actual magazine reader, without the website's navigation. Changes are previewed automatically and never published here.</p><div class="preview-tools"><label style="margin:0;display:flex;align-items:center;gap:5px"><input id="auto-preview" type="checkbox" checked> Live preview</label><button id="preview-prev" type="button" disabled>←</button><button id="preview-next" type="button" disabled>→</button><select id="preview-page" aria-label="Jump to page" disabled><option>Loading pages…</option></select><select id="preview-zoom" aria-label="Preview zoom"><option value="1">Fit</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></div><div id="page-strip" class="page-strip" aria-label="Magazine page navigation"></div><iframe id="preview" src="./?magazine-preview=1&amp;magazine-studio=1&amp;edition-build=20261209-notes-v11" title="Magazine draft preview"></iframe></section></div>
+<div class="preview"><section><div class="kicker">Live draft preview</div><h2>Magazine reader</h2><p class="hint">Text flows down the full left column before continuing into the next column. Final pages are not artificially balanced.</p><p id="pagination-audit" role="status" class="hint">Checking pagination…</p><p id="contents-audit" role="status" class="hint">Checking contents…</p><p class="hint">Uses the actual magazine reader, without the website's navigation. Changes are previewed automatically and never published here.</p><div class="preview-tools"><label style="margin:0;display:flex;align-items:center;gap:5px"><input id="auto-preview" type="checkbox" checked> Live preview</label><button id="preview-prev" type="button" disabled>←</button><button id="preview-next" type="button" disabled>→</button><select id="preview-page" aria-label="Jump to page" disabled><option>Loading pages…</option></select><select id="preview-zoom" aria-label="Preview zoom"><option value="1">Fit</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></div><div id="page-strip" class="page-strip" aria-label="Magazine page navigation"></div><iframe id="preview" src="./?magazine-preview=1&amp;magazine-studio=1&amp;edition-build=20261209-richnotes-v12" title="Magazine draft preview"></iframe></section></div>
 </main>
 <script>
 (function(){
@@ -92,15 +93,68 @@ function clean(x){
 if(!x||typeof x!=='object'||Array.isArray(x))throw Error('Settings must be a JSON object.');
 return {...copy(base),...x,subtitle:lang(x.subtitle,'en'),editorial:lang(x.editorial,'en'),order:Array.isArray(x.order)?x.order.filter(v=>typeof v==='string'):[],exclude:Array.isArray(x.exclude)?x.exclude.filter(v=>typeof v==='string'):[],overrides:x.overrides&&typeof x.overrides==='object'&&!Array.isArray(x.overrides)?x.overrides:{},accent:/^#[0-9a-f]{6}$/i.test(x.accent||'')?x.accent:base.accent};
 }
+
+function sanitizeNoteHTML(value){
+ const doc=new DOMParser().parseFromString(typeof value==='string'?value:'','text/html'),root=document.createElement('div');
+ const allowed=new Set(['P','DIV','SPAN','STRONG','B','EM','I','U','BR','UL','OL','LI','BLOCKQUOTE','H1','H2','H3','H4','FONT']);
+ const fonts=['Libre Caslon Text','Gupter','Inter','Federo','Bodoni Moda'];
+ function clean(node){
+  if(node.nodeType===3)return document.createTextNode(node.nodeValue);
+  if(node.nodeType!==1||['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','SVG','MATH','IMG','VIDEO','AUDIO','FORM','INPUT','LINK','META','TEMPLATE'].includes(node.tagName))return null;
+  const tag=node.tagName,e=allowed.has(tag)?document.createElement(tag==='FONT'?'span':tag.toLowerCase()):document.createDocumentFragment();
+  if(e.nodeType===1){
+   const style=node.style,align=style.textAlign||node.getAttribute('align')||node.getAttribute('data-align');
+   if(['left','center','right','justify'].includes(align))e.style.textAlign=align;
+   const family=(style.fontFamily||node.getAttribute('face')||'').split(',')[0].trim().replace(/["']/g,'');
+   if(fonts.includes(family))e.style.fontFamily='"'+family+'"';
+   const legacySize=Number(node.getAttribute('size')),fontSize=style.fontSize;
+   const size=fontSize&&/^\d+(\.\d+)?px$/.test(fontSize)?parseFloat(fontSize):tag==='FONT'&&legacySize>=1&&legacySize<=7?[9,10,12,14,16,18,20][legacySize-1]:null;
+   if(size!==null&&size>=9&&size<=24)e.style.fontSize=size+'px';
+   if(['bold','700','600','normal','400'].includes(style.fontWeight))e.style.fontWeight=style.fontWeight;
+   if(['italic','normal'].includes(style.fontStyle))e.style.fontStyle=style.fontStyle;
+   if(['underline','none'].includes(style.textDecorationLine))e.style.textDecorationLine=style.textDecorationLine;
+  }
+  for(const child of node.childNodes){const safe=clean(child);if(safe)e.append(safe);}
+  return e;
+ }
+ for(const child of doc.body.childNodes){const safe=clean(child);if(safe)root.append(safe);}
+ return root;
+}
+
+function legacyNoteHTML(source){
+ const service=api();if(service?.noteEditorHTML)return service.noteEditorHTML(source,'legacy');
+ const holder=make('div');holder.textContent=source||'';
+ const escaped=holder.innerHTML.replace(/\r\n/g,'\n').replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*\n]+)\*/g,'<em>$1</em>');
+ return sanitizeNoteHTML(escaped.split(/\n{2,}/).map(p=>'<div>'+p.replace(/\n/g,'<br>')+'</div>').join('')).innerHTML;
+}
+function loadNoteEditors(){
+ for(const [field,key,format] of [['editor-en','editorial','editorialFormat'],['team-note','teamNote','closingFormat']]){
+  const value=str(draft[key]);$(field).innerHTML=draft[format]==='rich'?sanitizeNoteHTML(value).innerHTML:legacyNoteHTML(value);
+ }
+}
+function saveNote(field){
+ const key=field==='editor-en'?'editorial':'teamNote',format=field==='editor-en'?'editorialFormat':'closingFormat',safe=sanitizeNoteHTML($(field).innerHTML);
+ draft[key]=safe.textContent.trim()?safe.innerHTML:'';
+ draft[format]='rich';
+}
 function renderNoteControls(){
 for(const [kind,field,key] of [['editor','editor-en','editorialDesign'],['closing','team-note','closingDesign']]){
  const area=$(field),bar=$(kind+'-toolbar'),root=$(kind+'-design');bar.replaceChildren();root.replaceChildren();
  const change=()=>{edited=true;readForm();previewTarget=kind==='editor'?'editor-note':'closing-note';updateJSON();schedulePreview();};
- function wrap(before,after,placeholder){const start=area.selectionStart,end=area.selectionEnd,value=area.value.slice(start,end)||placeholder;area.setRangeText(before+value+after,start,end,'end');area.focus();change();}
- for(const [label,b,a,example] of [['B','**','**','Bold text'],['I','*','*','Italic text'],['Paragraph','\n\n','',''],['Line break','  \n','','']]){const button=btn(label,()=>wrap(b,a,example));button.type='button';bar.append(button);}
- for(const align of ['left','center','right','justify']){const button=btn(align[0].toUpperCase()+align.slice(1),()=>wrap('\n\n<div data-align="'+align+'">\n\n','\n\n</div>\n\n','Paragraph'));button.type='button';bar.append(button);}
+ // Preserve the selection when toolbar controls receive focus.
+ let savedRange=null;
+ function remember(){const sel=window.getSelection();if(sel.rangeCount&&area.contains(sel.anchorNode)&&area.contains(sel.focusNode))savedRange=sel.getRangeAt(0).cloneRange();}
+ area.onkeyup=remember;area.onmouseup=remember;area.ontouchend=remember;area.onblur=remember;
+ function restore(){area.focus({preventScroll:true});const sel=window.getSelection();if(savedRange&&area.contains(savedRange.commonAncestorContainer)){sel.removeAllRanges();sel.addRange(savedRange);}else if(!sel.rangeCount||!area.contains(sel.anchorNode)){const r=document.createRange();r.selectNodeContents(area);r.collapse(false);sel.removeAllRanges();sel.addRange(r);}}
+ function command(name,value=null){restore();document.execCommand('styleWithCSS',false,false);document.execCommand(name,false,value);remember();saveNote(field);change();}
+ for(const [label,name,description] of [['B','bold','Bold'],['I','italic','Italic'],['U','underline','Underline'],['Left','justifyLeft','Align left'],['Center','justifyCenter','Align center'],['Right','justifyRight','Align right'],['Justify','justifyFull','Justify'],['• List','insertUnorderedList','Bulleted list'],['1. List','insertOrderedList','Numbered list'],['Clear','removeFormat','Clear formatting']]){const button=btn(label,()=>command(name));button.type='button';button.dataset.noteCommand=name;button.title=description;button.setAttribute('aria-label',description);button.onmousedown=e=>e.preventDefault();bar.append(button);}
+ function toolSelect(label,name,options){const select=make('select');select.setAttribute('aria-label',label);select.dataset.noteCommand=name;const prompt=make('option',label);prompt.value='';select.append(prompt);for(const [v,t] of options){const o=make('option',t);o.value=v;select.append(o);}select.onmousedown=remember;select.onchange=()=>{if(select.value)command(name,select.value);select.value='';};bar.append(select);}
+ toolSelect('Selection font','fontName',[['Libre Caslon Text','Libre Caslon Text'],['Gupter','Gupter'],['Inter','Inter'],['Federo','Federo'],['Bodoni Moda','Bodoni Moda']]);
+ toolSelect('Selection size','fontSize',[['1','9 px'],['2','10 px'],['3','12 px'],['4','14 px'],['5','16 px'],['6','18 px'],['7','20 px']]);
+ area.onpaste=event=>{event.preventDefault();const clip=event.clipboardData,html=clip?.getData('text/html'),plain=clip?.getData('text/plain')||'';if(html)document.execCommand('insertHTML',false,sanitizeNoteHTML(html).innerHTML);else document.execCommand('insertText',false,plain);remember();saveNote(field);change();};
  const d=draft[key]&&typeof draft[key]==='object'?draft[key]:{};
- function set(k,v){draft[key]={...(draft[key]||{}),[k]:v};change();}
+ function styleEditor(){const current=draft[key]||{},names={caslon:'Libre Caslon Text',gupter:'Gupter',inter:'Inter',federo:'Federo',bodoni:'Bodoni Moda'};area.style.fontFamily=(names[current.font]||'Libre Caslon Text')+', Georgia, serif';area.style.fontSize=(Number(current.size)||13)+'px';area.style.lineHeight=String(current.leading||1.55);area.style.textAlign=current.align||'left';area.style.fontWeight=current.bold?'700':'400';area.style.fontStyle=current.italic?'italic':'normal';}
+ function set(k,v){draft[key]={...(draft[key]||{}),[k]:v};styleEditor();change();}styleEditor();
  function field(label,k,type,def,opts){const l=make('label',label),n=make(type==='select'?'select':'input');if(type==='select'){for(const [v,t] of opts){const o=make('option',t);o.value=v;n.append(o);}}else{n.type=type;if(type==='number'){n.min=opts[0];n.max=opts[1];n.step=opts[2];}}if(type==='checkbox')n.checked=d[k]??def;else n.value=d[k]??def;n.oninput=()=>{if(!n.validity.valid)return;set(k,type==='checkbox'?n.checked:type==='number'?Number(n.value):n.value);};l.append(n);root.append(l);}
  const fonts=[['caslon','Libre Caslon Text'],['gupter','Gupter'],['inter','Inter'],['federo','Federo'],['bodoni','Bodoni Moda']],aligns=['left','center','right','justify'].map(v=>[v,v[0].toUpperCase()+v.slice(1)]);
  field('Page heading','title','text',kind==='editor'?'From the Editor':'Closing Note');field('Heading font','headingFont','select','federo',fonts);field('Heading size (px)','headingSize','number',25,[15,42,1]);field('Heading alignment','headingAlign','select','center',aligns);field('Bold heading','headingBold','checkbox',false);field('Italic heading','headingItalic','checkbox',false);
@@ -108,14 +162,14 @@ for(const [kind,field,key] of [['editor','editor-en','editorialDesign'],['closin
  }
 }
 function writeForm(){
-for(const [id,val] of Object.entries({'cover-ink':draft.coverInk,'cover-left':draft.coverLeft,'cover-top':draft.coverTop,'cover-mast-scale':draft.coverMastScale,'team-title':draft.teamTitle,'team-note':draft.teamNote,'cover-fit':draft.coverFit,'cover-position':draft.coverPosition,'contents-fit':draft.contentsFit,'contents-position':draft.contentsPosition,'contents-height':draft.contentsHeight,title:draft.title,issue:draft.issue,'subtitle-en':draft.subtitle,cover:draft.coverImage,'contents-image':draft.contentsImage,volume:draft.volume,number:draft.number,date:draft.date,accent:draft.accent,'editor-en':draft.editorial}))$(id).value=typeof val==='number'?String(val):str(val);
-$('auto').checked=draft.autoSync!==false;$('voices').checked=draft.includeVoices!==false;renderTeam();renderEntries();renderNoteControls();updateJSON();updateArtwork();
+for(const [id,val] of Object.entries({'cover-ink':draft.coverInk,'cover-left':draft.coverLeft,'cover-top':draft.coverTop,'cover-mast-scale':draft.coverMastScale,'team-title':draft.teamTitle,'cover-fit':draft.coverFit,'cover-position':draft.coverPosition,'contents-fit':draft.contentsFit,'contents-position':draft.contentsPosition,'contents-height':draft.contentsHeight,title:draft.title,issue:draft.issue,'subtitle-en':draft.subtitle,cover:draft.coverImage,'contents-image':draft.contentsImage,volume:draft.volume,number:draft.number,date:draft.date,accent:draft.accent}))$(id).value=typeof val==='number'?String(val):str(val);
+$('auto').checked=draft.autoSync!==false;$('voices').checked=draft.includeVoices!==false;renderTeam();renderEntries();loadNoteEditors();renderNoteControls();updateJSON();updateArtwork();
 }
 function readForm(){
-draft={...draft,coverInk:$('cover-ink').value,coverLeft:$('cover-left').value,coverTop:$('cover-top').value===''?8:Math.min(14,Math.max(4,Number($('cover-top').value))),coverMastScale:$('cover-mast-scale').value===''?100:Math.min(115,Math.max(80,Number($('cover-mast-scale').value))),teamTitle:$('team-title').value,teamNote:$('team-note').value,coverFit:$('cover-fit').value,coverPosition:$('cover-position').value,contentsFit:$('contents-fit').value,contentsPosition:$('contents-position').value,contentsHeight:$('contents-height').value,title:$('title').value.trim(),issue:$('issue').value.trim(),subtitle:$('subtitle-en').value,editorial:$('editor-en').value,coverImage:$('cover').value.trim(),contentsImage:$('contents-image').value.trim(),volume:$('volume').value.trim(),number:$('number').value.trim(),date:$('date').value.trim(),accent:$('accent').value,autoSync:$('auto').checked,includeVoices:$('voices').checked};return draft;
+draft={...draft,coverInk:$('cover-ink').value,coverLeft:$('cover-left').value,coverTop:$('cover-top').value===''?8:Math.min(14,Math.max(4,Number($('cover-top').value))),coverMastScale:$('cover-mast-scale').value===''?100:Math.min(115,Math.max(80,Number($('cover-mast-scale').value))),teamTitle:$('team-title').value,coverFit:$('cover-fit').value,coverPosition:$('cover-position').value,contentsFit:$('contents-fit').value,contentsPosition:$('contents-position').value,contentsHeight:$('contents-height').value,title:$('title').value.trim(),issue:$('issue').value.trim(),subtitle:$('subtitle-en').value,coverImage:$('cover').value.trim(),contentsImage:$('contents-image').value.trim(),volume:$('volume').value.trim(),number:$('number').value.trim(),date:$('date').value.trim(),accent:$('accent').value,autoSync:$('auto').checked,includeVoices:$('voices').checked};return draft;
 }
 function updateJSON(){$('advanced').value=JSON.stringify(draft,null,2);}
-function dirty(event){edited=true;readForm();updateJSON();updateArtwork();const id=event?.target?.id;if(id?.startsWith('cover')||['title','issue','volume','number','date','accent'].includes(id))previewTarget='cover';if(id?.startsWith('contents'))previewTarget='contents';if(id?.startsWith('team-'))previewTarget='team';if(id==='editor-en')previewTarget='editor-note';if(id==='team-note')previewTarget='closing-note';schedulePreview();}
+function dirty(event){edited=true;if(['editor-en','team-note'].includes(event?.target?.id))saveNote(event.target.id);readForm();updateJSON();updateArtwork();const id=event?.target?.id;if(id?.startsWith('cover')||['title','issue','volume','number','date','accent'].includes(id))previewTarget='cover';if(id?.startsWith('contents'))previewTarget='contents';if(id?.startsWith('team-'))previewTarget='team';if(id==='editor-en')previewTarget='editor-note';if(id==='team-note')previewTarget='closing-note';schedulePreview();}
 const sectionOrder=['Research','Writing','Field Notes','Blog'];
 function sectionOf(e){return e?(draft.overrides[e.id]?.section||e.category):'';}
 function sorted(){const order=new Map(draft.order.map((v,i)=>[v,i]));return [...entries].sort((a,b)=>sectionOrder.indexOf(sectionOf(a))-sectionOrder.indexOf(sectionOf(b))||(order.get(a.id)??Infinity)-(order.get(b.id)??Infinity));}

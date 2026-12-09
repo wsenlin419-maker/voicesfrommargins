@@ -67,7 +67,7 @@ try{
  currentLang='zh';window.mmMagazine.sync();await pause(250);
  assert($('mm-mag-reading').textContent.includes('Edited field article')&&!$('mm-mag-reading').textContent.includes('田野文章'),'Magazine stays English on site language change');
  const service=window.mmMagazine;
- assert(service.version==='20261209-notes-v11','Correct reader version');
+ assert(service.version==='20261209-richnotes-v12','Correct reader version');
  assert(service.previewAudit().every(a=>a.complete),'Current article text audit');
  for(const [layout,columns] of [['text','1'],['banner','2'],['split','3']]){
    articlesDB.a.coverUrl='https://example.com/fixture.jpg';
@@ -178,6 +178,12 @@ try{
  service.previewArticle('priya');let opener=sp.querySelector('[data-article-id="priya"] .mm-mag-feature-heading');assert(getComputedStyle(opener).textAlign==='center','Print-style centered heading');
  assert(getComputedStyle(opener.querySelector('.mm-mag-feature-title')).fontFamily.includes('Federo'),'Print headline font');
  assert(opener.scrollHeight<=opener.clientHeight+2,'Full heading visible');
+ service.previewSettings({title:'Visual note regression',autoSync:false,order:['priya'],includeVoices:false,editorialFormat:'rich',closingFormat:'rich',editorial:'<p>Editor <b>bold</b> <i>italic</i></p><div style="text-align:right"><font face="Gupter" size="5">Signed editor</font></div><img src=x onerror=evil()>',teamNote:'<p>Closing <strong>bold</strong></p><p style="text-align:center"><span style="font-family:Inter;font-size:18px">Centered ending</span></p>'});await pause(200);
+ assert(service.previewNote('editor'),'Visual editor note accessible');
+ let rich=sp.querySelector('[data-note="editor"]');assert(rich.querySelector('b')&&rich.querySelector('i'),'Visual bold and italic preserved');assert(!rich.querySelector('img'),'Unsafe rich content discarded');
+ let signed=[...rich.querySelectorAll('.mm-mag-note-block')].find(n=>n.textContent==='Signed editor');assert(signed.style.textAlign==='right','Individual paragraph right alignment');assert(getComputedStyle(signed.querySelector('span')).fontFamily.includes('Gupter'),'Selected font preserved');assert(getComputedStyle(signed.querySelector('span')).fontSize==='16px','Selected size preserved');
+ assert(service.previewNote('closing'),'Visual closing note accessible');rich=sp.querySelector('[data-note="closing"]');assert(rich.querySelector('strong'),'Closing formatting preserved');assert(rich.querySelector('p[style*="text-align: center"]'),'Closing paragraph centered');assert(getComputedStyle(rich.querySelector('span')).fontSize==='18px','Closing selection size preserved');
+ assert(!service.noteEditorHTML('<img src=x onerror=alert(1)><b>Safe</b>','rich').includes('img'),'Safe re-open');
  $('test-result').textContent='PASS: magazine smoke test ('+(mobile?'mobile':'desktop')+')';
  document.body.dataset.test='pass';
 }catch(e){$('test-result').textContent='FAIL: '+e.message;document.body.dataset.test='fail';}
